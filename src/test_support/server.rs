@@ -32,6 +32,7 @@ use std::net::{TcpListener, TcpStream};
 use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 
+use rustls::crypto::CryptoProvider;
 use rustls::pki_types::pem::PemObject;
 use rustls::pki_types::{CertificateDer, PrivateKeyDer};
 use rustls::server::WebPkiClientVerifier;
@@ -91,8 +92,19 @@ impl Server {
     /// `protocol` is what the server states as its version, so a test can make
     /// the two ends disagree without a second code path.
     pub(crate) fn start(dir: &Path, protocol: u32, script: Vec<impl Into<Answer>>) -> Self {
+        Self::offering(dir, protocol, script, tls::provider())
+    }
+
+    /// [`Self::start`], on a provider the test names — how the suite stands
+    /// up a far end that offers one key exchange group and no other.
+    pub(crate) fn offering(
+        dir: &Path,
+        protocol: u32,
+        script: Vec<impl Into<Answer>>,
+        provider: Arc<CryptoProvider>,
+    ) -> Self {
         let script: Vec<Answer> = script.into_iter().map(Into::into).collect();
-        let config = server_config(dir);
+        let config = server_config(dir, provider);
         let listener = TcpListener::bind("127.0.0.1:0").expect("a loopback port");
         let address = listener.local_addr().expect("bound").to_string();
         std::fs::write(dir.join(material::ADDRESS), address).expect("the address file");
@@ -162,8 +174,7 @@ fn serve(
 /// certificate the operator CA issued. Requiring one is the point — a stand-in
 /// that accepted an anonymous connection would prove nothing about the channel
 /// the seat actually opens.
-pub(crate) fn server_config(dir: &Path) -> Arc<ServerConfig> {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+fn server_config(dir: &Path, provider: Arc<CryptoProvider>) -> Arc<ServerConfig> {
     let anchors = tls::anchors(&dir.join(material::ANCHORS)).expect("the operator CA");
     let verifier =
         WebPkiClientVerifier::builder_with_provider(Arc::new(anchors), Arc::clone(&provider))

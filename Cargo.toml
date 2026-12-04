@@ -114,13 +114,21 @@ publish = true
 # added and on exactly what terms, and a crate not on this list needs a fresh
 # approval:
 #
-#   rustls — `default-features = false`, features `ring`, `std`, `tls12`,
-#     `logging`. The wire is mTLS (REMOTE §1.3) and nothing else may provide
-#     it. `default-features = false` is load-bearing, not tidiness: rustls'
-#     default features select `aws-lc-rs`, whose `aws-lc-sys` builds C and
-#     breaks the single-binary story that is most of why a seat installs
-#     cleanly on a laptop. `ring` is the approved provider and the one
-#     substitution that is NOT at a linking ball's discretion.
+#   rustls — `default-features = false`, features `aws_lc_rs`,
+#     `prefer-post-quantum`, `std`, `tls12`, `logging`. The wire is mTLS
+#     (REMOTE §1.3) and nothing else may provide it. `aws-lc-rs` is the
+#     approved provider, BY OPERATOR RULING 2026-12-03 (bl-e800), and it
+#     replaced `ring` for one reason: rustls' `ring` provider has no
+#     post-quantum key exchange in any version (X25519, P-256 and P-384 are
+#     the whole of it), and `aws-lc-rs` carries the hybrid group
+#     X25519MLKEM768. `prefer-post-quantum` puts that group FIRST in what
+#     this end offers, with X25519 still behind it for a peer that has
+#     nothing newer. Until that ruling `aws-lc-rs` was refused here because
+#     its `aws-lc-sys` builds C; the C toolchain is now the accepted price
+#     of a key exchange a recorded session cannot be opened by later. The
+#     features are named rather than defaulted so a rustls whose defaults
+#     move cannot move this end's key exchange with them. The provider is
+#     the one substitution that is NOT at a linking ball's discretion.
 #   serde_json — the wire is JSON: a frame is a JSON value and a gesture
 #     envelope is a JSON object carried verbatim. Hand-rolling a parser for a
 #     security boundary is worse than a dependency.
@@ -130,9 +138,10 @@ publish = true
 #   ring — named directly, first for the rendezvous (yog's docs/REMOTE.md
 #     §13.2), which is retired (§15.4), and now for the one key this box makes
 #     when it registers itself (§15.1 step 2): a P-256 pair and the SHA-256
-#     under the confirmation word. It is the provider rustls already links, so
-#     naming it adds no crate, no licence and no advisory — the lockfile gains
-#     one edge. The same argument yog made when it named it.
+#     under the confirmation word. It arrived as the provider rustls then
+#     linked, so naming it added no crate; since 2026-12-03 (bl-e800) rustls
+#     links `aws-lc-rs` instead and this is `ring`'s one use. Moving the key
+#     onto the provider is a separate act and nobody has ruled on it.
 #
 #   webpki-roots — THE ONE APPROVED NEW DEPENDENCY for registration, by
 #     operator ruling 2026-11-11 (bl-fb7f; yog's docs/REMOTE.md §15.1 step 2,
@@ -178,17 +187,19 @@ publish = true
 #     is `cfg(test)`.
 #
 # `deny.toml` bans the TLS stacks that must never arrive (openssl-sys,
-# native-tls, aws-lc-sys), so a manifest edit that quietly widened this
-# approval — dropping `default-features = false`, most of all — fails the gate
-# instead of silently re-acquiring a C toolchain.
+# native-tls), so a manifest edit that quietly brought a second stack in
+# fails the gate. `aws-lc-sys` left that list on 2026-12-03 with the ruling
+# above.
 [dependencies]
-# The wire is mTLS and nothing else may provide it. The four feature terms are
-# the approval's, not this ball's: `default-features = false` because rustls'
-# defaults select `aws-lc-rs`, whose sys crate builds C; `ring` because it is
-# the approved provider; `std` and `tls12` because the channel is synchronous
-# `std::net` and the server's safe default protocol versions include TLS 1.2.
+# The wire is mTLS and nothing else may provide it. The feature terms are the
+# approval's, not this ball's: `aws_lc_rs` because it is the approved provider
+# and the only one with a post-quantum key exchange; `prefer-post-quantum` so
+# X25519MLKEM768 is offered first; `std` and `tls12` because the channel is
+# synchronous `std::net` and the server's safe default protocol versions
+# include TLS 1.2.
 rustls = { version = "0.23", default-features = false, features = [
-    "ring",
+    "aws_lc_rs",
+    "prefer-post-quantum",
     "std",
     "tls12",
     "logging",
@@ -198,8 +209,8 @@ rustls = { version = "0.23", default-features = false, features = [
 # to route it, and reads a reply back as the kinds the window paints.
 serde_json = "1"
 # The key a registering box makes for itself and the digest under the
-# confirmation word (yog's docs/REMOTE.md §15.1), out of the provider rustls
-# already links. No new crate.
+# confirmation word (yog's docs/REMOTE.md §15.1). Its one use; the approval
+# comment above has the terms.
 ring = "0.17"
 # The public web's trust roots, for the one HTTPS request that claims an offer
 # (§15.2). Data, exact-pinned; the approval comment above has the terms.

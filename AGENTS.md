@@ -466,8 +466,11 @@ it can say.
   this tree collides with litany's own published line. `src/cli/tests.rs`
   fails the suite if it happens.
 - Never add a dependency that is not on the approved set. **`Cargo.toml`'s
-  `[dependencies]` comment is that set**: rustls with `ring` and no default
-  features, `serde_json`, `thiserror`, `ring` named directly, and
+  `[dependencies]` comment is that set**: rustls with `aws_lc_rs` and
+  `prefer-post-quantum` and no default features (the ban on `aws-lc-sys` was
+  lifted 2026-12-03, bl-e800: rustls' `ring` provider has no post-quantum key
+  exchange, `aws-lc-rs` has X25519MLKEM768, and the C build is the accepted
+  price), `serde_json`, `thiserror`, `ring` named directly, and
   `webpki-roots` (registration's one HTTPS request, bl-fb7f) — each landing in
   the manifest with the ball that first LINKS it, never in advance. `eframe`/`egui` are DEFERRED and
   deliberately not pre-granted: they are the largest approval this crate will

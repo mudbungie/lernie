@@ -229,8 +229,20 @@ The server requires a client certificate chaining to the operator CA; this end
 requires the same of the server and presents its own. No password, no token, no
 account — so there is nothing in the channel to phish, rotate or leak, and a
 connection that cannot authenticate gets a TLS refusal rather than a reply.
-`src/channel/tls.rs`. The provider is named (`ring`) rather than defaulted,
-because the default read is a panic path and prod has none.
+`src/channel/tls.rs`. The provider is named (`aws-lc-rs`) rather than
+defaulted, because the default read is a panic path and prod has none.
+
+**The key exchange is post-quantum first** (bl-e800, operator ruling
+2026-12-03). Every TLS connection this crate opens — the wire and
+registration's one HTTPS request — takes its provider from
+`channel::tls::provider`, which offers the hybrid group X25519MLKEM768 ahead
+of X25519. A server that has the hybrid group agrees it; a server that has
+only X25519 agrees X25519, in the same flight, so the seat and the server
+upgrade in either order. The provider was `ring` until that ruling and
+`aws-lc-sys` was banned for building C; `ring` has no post-quantum group in
+any version, so the ban was lifted and the C toolchain is the price. **This
+covers the key exchange only**: the certificates and their signatures are
+still classical, because no post-quantum signature exists in this stack yet.
 
 **The server's name comes off the address and from nowhere else** (§8): an IP
 literal is an IP identity, anything else a DNS name. There is no server-name

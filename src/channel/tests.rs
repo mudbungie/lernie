@@ -9,6 +9,8 @@ use crate::test_support::server::{Answer, HOLD, Server};
 use crate::test_support::{Scratch, mint};
 use serde_json::{Value, json};
 
+/// The key exchange: post-quantum first, and X25519 for a peer without it.
+mod exchange;
 /// The address list: order, fall-through and what is remembered.
 mod list;
 

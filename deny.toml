@@ -146,20 +146,22 @@ wildcards = "deny"
 
 # TLS stack ban, rustls-only. The seat's wire is mTLS (REMOTE §1.3), so exactly
 # one stack will ever be approved. OpenSSL
-# (`openssl-sys`) and the system TLS bridge (`native-tls`) are a C toolchain
-# dependency and a non-portable one; either breaks the single-binary story that
-# is most of why a seat installs cleanly on a laptop.
+# (`openssl-sys`) and the system TLS bridge (`native-tls`) are a second stack
+# and a non-portable one — each links whatever the box happens to carry —
+# and either breaks the single-binary story that is most of why a seat
+# installs cleanly on a laptop.
 #
-# `aws-lc-sys` is here for a subtler reason: rustls' DEFAULT features select
-# `aws-lc-rs`, whose sys crate builds C. The approved manifest line takes
-# `default-features = false` with `ring` for exactly that reason — but a later
-# manifest edit that dropped the flag would pull the C toolchain back in
-# silently, and no other gate would say so. Banning the sys crate makes that
-# edit fail here instead. All three match nothing today, which is the point.
+# `aws-lc-sys` WAS on this list and was taken off it on 2026-12-03, by
+# operator ruling (bl-e800). It was banned because it builds C. It is allowed
+# because rustls' `ring` provider has no post-quantum key exchange in any
+# version, and `aws-lc-rs` — whose sys crate this is — carries the hybrid
+# group X25519MLKEM768: the C toolchain is the accepted price of a key
+# exchange that a session recorded today cannot be opened by later. The ruling
+# lifted that one ban and no other. Both entries match nothing today, which is
+# the point.
 deny = [
     { crate = "openssl-sys" },
     { crate = "native-tls" },
-    { crate = "aws-lc-sys" },
 ]
 
 [sources]

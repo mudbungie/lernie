@@ -14,7 +14,9 @@
 //! passes [`web_roots`]; the suite passes the root of its own local server.
 //! This configuration is built for the one request and dropped — the wire's
 //! mTLS configuration ([`crate::channel::tls`]) is another object and is
-//! untouched.
+//! untouched. The two share one thing, the provider
+//! ([`crate::channel::tls::provider`]), so this request offers the same
+//! post-quantum key exchange first that the wire does.
 //!
 //! **Bounded three ways**: the connect ([`crate::channel::connect`]'s five
 //! seconds per address), each read ([`QUIET`]), and the answer's size
@@ -55,12 +57,11 @@ pub fn web_roots() -> RootCertStore {
 /// `roots`, and answer what it said.
 pub fn post(offer: &Offer, body: &str, roots: RootCertStore) -> Result<Answer, String> {
     let at = offer.authority();
-    let config =
-        ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
-            .with_safe_default_protocol_versions()
-            .map_err(|e| format!("tls versions: {e}"))?
-            .with_root_certificates(roots)
-            .with_no_client_auth();
+    let config = ClientConfig::builder_with_provider(crate::channel::tls::provider())
+        .with_safe_default_protocol_versions()
+        .map_err(|e| format!("tls versions: {e}"))?
+        .with_root_certificates(roots)
+        .with_no_client_auth();
     let name = ServerName::try_from(offer.host.clone())
         .map_err(|e| format!("{at}: not a server name: {e}"))?;
     let tcp = crate::channel::connect(&format!("{}:{}", offer.host(), offer.port))

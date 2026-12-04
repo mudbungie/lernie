@@ -11,25 +11,40 @@
 //!
 //! **The provider is named, never defaulted.** `ClientConfig::builder()` reads
 //! a process-global default and *panics* when none is installed or when two
-//! are — a panic path, which prod does not have. Naming `ring` outright removes
-//! the global read and the panic with it, and `ring` is the provider the
-//! dependency approval fixed (`Cargo.toml`): rustls' defaults would select
-//! `aws-lc-rs`, whose sys crate builds C and breaks the single-binary story
-//! that is most of why a seat installs cleanly on a laptop or a phone.
+//! are — a panic path, which prod does not have. Naming one outright removes
+//! the global read and the panic with it, and [`provider`] is the one place
+//! it is named: every TLS connection this crate opens, and every one the
+//! suite accepts, takes its provider from there.
+//!
+//! **The key exchange is post-quantum first** (bl-e800, operator ruling
+//! 2026-12-03). The provider is `aws-lc-rs` with rustls' `prefer-post-quantum`
+//! (`Cargo.toml`), so this end offers the hybrid group X25519MLKEM768 ahead
+//! of X25519 and sends a share for each: a server with the hybrid group
+//! agrees it, a server with only X25519 agrees X25519, and neither costs a
+//! second flight — the seat and the server upgrade in either order. It was
+//! `ring` until that ruling; `ring` has no post-quantum group in any version,
+//! which is the whole reason the C build `aws-lc-sys` brings is now accepted.
+//! The certificates and their signatures are untouched and still classical.
 
 use std::path::Path;
 use std::sync::Arc;
 
+use rustls::crypto::CryptoProvider;
 use rustls::pki_types::pem::PemObject;
 use rustls::pki_types::{CertificateDer, PrivateKeyDer};
 use rustls::{ClientConfig, RootCertStore};
 
 use super::material::Material;
 
+/// **The one provider**, and so the one statement of which key exchange
+/// groups this crate offers and in what order: X25519MLKEM768 first.
+pub(crate) fn provider() -> Arc<CryptoProvider> {
+    Arc::new(rustls::crypto::aws_lc_rs::default_provider())
+}
+
 /// The seat's end: verify the server against the operator CA, and present this
 /// box's own leaf — the certificate that **is** this client's identity.
 pub fn client_config(m: &Material) -> Result<Arc<ClientConfig>, String> {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
     let (chain, key) = identity(&m.chain, &m.key)?;
     // **The one fault this box can name before it dials** (`super::leaf`). It
     // reads the grade off the leaf already parsed above rather than opening the
@@ -41,7 +56,7 @@ pub fn client_config(m: &Material) -> Result<Arc<ClientConfig>, String> {
     {
         return Err(said);
     }
-    let config = ClientConfig::builder_with_provider(provider)
+    let config = ClientConfig::builder_with_provider(provider())
         .with_safe_default_protocol_versions()
         .map_err(|e| format!("tls versions: {e}"))?
         .with_root_certificates(anchors(&m.anchors)?)

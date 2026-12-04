@@ -35,7 +35,7 @@ impl Door {
             .expect("the server chain");
         let key = PrivateKeyDer::from_pem_file(read("key")).expect("the server key");
         let config = Arc::new(
-            ServerConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
+            ServerConfig::builder_with_provider(crate::channel::tls::provider())
                 .with_safe_default_protocol_versions()
                 .expect("tls versions")
                 .with_no_client_auth()

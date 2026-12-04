@@ -1686,7 +1686,7 @@ dependencies = [
 
 [[package]]
 name = "lernie"
-version = "0.1.146"
+version = "0.1.147"
 dependencies = [
  "eframe",
  "egui",

@@ -288,9 +288,9 @@ jobs:
     # nothing cross-compiles darwin from Linux — a Linux toolchain that
     # succeeded would be one that had acquired the SDK.
     #
-    # `macos-14` is the pinned Apple-silicon image, so the native target IS
+    # `macos-26` is the pinned Apple-silicon image, so the native target IS
     # `aarch64-apple-darwin` and no cross flag is needed.
-    runs-on: macos-14
+    runs-on: macos-26
     timeout-minutes: 45
     permissions:
       contents: read

@@ -7591,7 +7591,7 @@ frameworks, they ship only in Apple's SDK, and the SDK agreement refuses both
 hosting that SDK (§2.7) and running any part of it on non-Apple hardware
 (§2.5) — and the operator ruled that a GitHub Actions macOS runner IS
 Apple-branded hardware in the licence's sense. So the released tree is built
-natively on `macos-14` and then READ rather than trusted: `mac-verify.sh`
+natively on `macos-26` and then READ rather than trusted: `mac-verify.sh`
 reports architecture, filetype, target platform, minimum OS, every
 `LC_LOAD_DYLIB` (each must be a stock `/usr/lib` or `/System/Library` path, or
 the artifact acquired a dependency nobody chose) and whether a code signature

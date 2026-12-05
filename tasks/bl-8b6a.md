@@ -1,7 +1,8 @@
 +++
 title = "Chat UX from the HollowPliers session: the ask box is removed, an unanswered working never folds, a running turn always says what it is doing, an opened call shows its whole input"
 created = 1796444021
-updated = 1796444021
+updated = 1796444030
+claimant = "Bagpipes-lernie"
 priority = 2
 root_commit = "3efc0d263898c425a0ff2bb042938233e838f436"
 +++

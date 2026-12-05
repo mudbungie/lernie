@@ -52,6 +52,10 @@ pub const UNAIMED: [&str; 2] = [
 /// composer whose one binding has to be guessed is one they leave the
 /// keyboard for (bl-f251).
 pub const HINT: &str = "say it — Enter sends";
+/// **What the field says first while the conversation asks** (bl-8b6a): that
+/// it asks, and where it is answered — the queue pane, since no box stands
+/// over the prompt for it any more.
+pub const ASKING: &str = "it is asking — /attention answers it";
 /// The last of the hint's parts, and the first a narrow line drops.
 pub const BREAKS: &str = "Shift+Enter breaks a line";
 /// What the box does, aimed and not.
@@ -150,12 +154,12 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) {
     // **The field is the pane's focal element** (bl-f251; `docs/STYLE.md`
     // §2): three lines tall, the send inside it, and the glow under both
     // while the conversation is asking — the attention tint and the hint
-    // that says so, because the box is where the answer goes.
+    // that says so and names where it is answered.
     let asking = model.asks();
     let slashed = crate::ui::slash::parsed(&model.draft).is_some();
     let wanted = model.filling().is_some();
-    // While it asks, the field is where the answer goes, so it is where the
-    // asking is said (`docs/STYLE.md` §2; `crate::ui::ask::hint`).
+    // While it asks, the field is where the asking is said (`docs/STYLE.md`
+    // §2; [`ASKING`]).
     // **The send door stands down on a slash line**: Enter there fires the
     // menu's row, and the menu's rows are the pointer's doors for it.
     let send = pills::Send {
@@ -166,7 +170,7 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) {
     let trail = pills::Trail::new(ui, model, true, (!slashed).then_some(send));
     let reserve = trail.width(ui);
     let said = if asking {
-        crate::ui::ask::hint(model)
+        format!("{ASKING}, or {HINT}")
     } else {
         hint(ui, HINT, &parts(), reserve)
     };

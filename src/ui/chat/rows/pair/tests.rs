@@ -1,6 +1,6 @@
 //! The pairing and the head, as values.
 
-use super::{Kind, Row, head, met};
+use super::{Kind, Row, head, met, whole};
 
 /// **A call's head is its name and its input's first value**, one line,
 /// elided where it was cut — and a bare name where there is no input.
@@ -33,4 +33,24 @@ fn a_result_meets_its_call_and_the_unmet_stand_as_they_are() {
     assert_eq!(rows[1].kind, Kind::Call);
     assert_eq!(rows[2].kind, Kind::Result);
     assert_eq!(rows[2].who, "returned");
+}
+
+/// **A call's whole input is what ran, nothing elided** (bl-8b6a): an
+/// object's first string value as written, real newlines and all; any other
+/// JSON pretty-printed; anything else as itself.
+#[test]
+fn a_call_s_whole_input_is_what_ran() {
+    assert_eq!(
+        whole(r#"{"command":"date; uptime\necho hi","timeout":5}"#),
+        "date; uptime\necho hi"
+    );
+    assert_eq!(
+        whole(r#"{"n":[1,2]}"#),
+        "{\n  \"n\": [\n    1,\n    2\n  ]\n}"
+    );
+    assert_eq!(whole("[1,2]"), "[\n  1,\n  2\n]");
+    assert_eq!(whole("src/ui.rs"), "src/ui.rs");
+    assert_eq!(whole(""), "");
+    let long = "x".repeat(200);
+    assert_eq!(Row::call("w", &long, "a").input, long);
 }

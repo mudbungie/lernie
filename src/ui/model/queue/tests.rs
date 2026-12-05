@@ -2,7 +2,7 @@
 //! land, how a row resolves to an address, and the two acts a row spends.
 
 use crate::test_support::window::{queued, seated, waiting};
-use crate::ui::{Aim, Asking, Channel, Model};
+use crate::ui::{Aim, Channel, Model};
 
 /// The channel every fixture row comes down.
 fn own() -> Channel {
@@ -99,9 +99,9 @@ fn side() -> crate::ui::Chunk {
 }
 
 /// **Two servers each holding `home`: a row aims at its OWN server's**
-/// (bl-666f). Every door — the address, *go to it*, `seen`, `answer` and the
-/// ask box — resolves within the channel the row's section came down, so the
-/// second server's row never reaches the first's workspace.
+/// (bl-666f). Every door — the address, *go to it*, `seen` and `answer` —
+/// resolves within the channel the row's section came down, so the second
+/// server's row never reaches the first's workspace.
 #[test]
 fn two_servers_holding_the_same_workspace_name_each_keep_their_rows() {
     let mut model = queued();
@@ -120,15 +120,6 @@ fn two_servers_holding_the_same_workspace_name_each_keep_their_rows() {
     model.go_to(&theirs, &row);
     assert_eq!(model.aim, Some(aimed.clone()));
     assert_eq!(model.conversation.as_deref(), Some("c-401"));
-    // The ask box is the same row only on the same channel: the selected
-    // conversation's id on the OTHER server's `home` is not this one.
-    model.waiting = vec![Asking {
-        channel: theirs.clone(),
-        rows: vec![row.clone()],
-    }];
-    assert_eq!(crate::ui::ask::row(&model), Some((theirs, row)));
-    model.aim = model.workspace(&own(), "home");
-    assert_eq!(crate::ui::ask::row(&model), None);
 }
 
 /// **The answer is composed against the resolved address**, and a row this
@@ -237,4 +228,17 @@ fn seen_names_the_conversation_by_its_name() {
     model.receipt(&own(), "seen", receipt);
     let said = model.notice.map(|notice| notice.line()).unwrap_or_default();
     assert!(said.starts_with("seen IbexAzure — off the queue"), "{said}");
+}
+
+/// **A seen conversation that still asks is said to, not claimed answered**
+/// (bl-6802): the receipt's own remaining queue decides the sentence.
+#[test]
+fn a_seen_row_that_still_asks_is_said_to() {
+    let acked = crate::reply::queue::Acknowledged {
+        workspace: "home".to_owned(),
+        agent: "c-2".to_owned(),
+        rows: vec![waiting("home", "c-2")],
+    };
+    let said = crate::ui::model::Notice::seen(&acked, "c-2").line();
+    assert!(said.contains("still asking"), "{said}");
 }

@@ -129,8 +129,8 @@ impl Model {
             Reply::Attention(rows) => self.asking(channel, rows),
             // **`seen`'s receipt carries the queue that remains** (bl-6802),
             // so it is filed exactly as an attention answer from that channel
-            // is — which is what takes the ask box down on the frame the
-            // receipt lands — and the bar says what was answered.
+            // is — which is what takes the row off the queue pane on the
+            // frame the receipt lands — and the bar says what was answered.
             Reply::Acknowledged(acked) => {
                 let named = self.seen_name(channel, &acked);
                 self.notice = Some(Notice::seen(&acked, &named));

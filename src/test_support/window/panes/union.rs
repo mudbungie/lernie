@@ -33,7 +33,7 @@ pub(crate) fn waiting(workspace: &str, agent: &str) -> crate::reply::queue::Queu
 
 /// **The server's own hold sentence on the parked call** — the tool, what it
 /// was about to do, the class and the evidence (yog `control::reason`), which
-/// is why the ask writes no tool name ahead of it (bl-9f2b).
+/// is why the queue writes no tool name ahead of it (bl-9f2b).
 pub(crate) const HELD_SAYS: &str = r#"Bash {"command":"git push"} classified writes (…)"#;
 
 /// **The seated model with the decision queue open and answered** (bl-f0ef):
@@ -74,8 +74,8 @@ pub(crate) fn queued() -> Model {
 }
 
 /// **The seated model with its conversation asking** (DESIGN §4.42, item
-/// 8): the queue's rows answered and no pane open, so the ask stands above
-/// the prompt.
+/// 8): the queue's rows answered and no pane open — and since bl-8b6a
+/// nothing stands between the transcript and the prompt for it.
 pub(crate) fn asked() -> Model {
     let mut model = queued();
     model.listing = None;

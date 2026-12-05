@@ -23,7 +23,10 @@ fn runs(entries: Vec<Entry>) -> bool {
         .rposition(|row| row.bubble == Bubble::Operator)
         .map_or(0, |i| i + 1);
     let turn = shown.get(from..).unwrap_or(&[]);
-    let live = turn.iter().filter(|row| row.live).count();
+    let live = turn
+        .iter()
+        .filter(|row| row.turn == crate::ui::chat::rows::Turn::Running)
+        .count();
     assert!(live == 0 || live == turn.len(), "{shown:?}");
     if live > 0 {
         assert!(

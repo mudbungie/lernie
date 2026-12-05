@@ -17,7 +17,7 @@ use crate::ui::{Channel, Chunk, Model, Unmaking};
 
 /// The bar open, and its foot's list.
 mod bar;
-/// The column's own states: the ask, the dock, the tabs, the notice.
+/// The column's own states: a conversation asking, the dock, the tabs, the notice.
 mod column;
 /// The connections page: a duplicate, and a removal armed.
 mod connections;

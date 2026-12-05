@@ -47,9 +47,9 @@ fn the_prompt_and_the_rule_stand_down_under_an_overlay() {
 
 /// **The rule is the lowest painted line and the box stands directly under
 /// the transcript, at every size the matrix renders** (DESIGN §4.45 item 3):
-/// between the transcript and the box stands the ask while the conversation
-/// asks and nothing else; between the box and the rule the dock while
-/// anything runs and nothing else.
+/// between the transcript and the box stands nothing — even while the
+/// conversation asks, since the ask box is gone (bl-8b6a); between the box
+/// and the rule the dock while anything runs and nothing else.
 #[test]
 fn the_rule_is_lowest_and_the_box_stands_directly_under_the_transcript() {
     let mut docked = seated();
@@ -64,25 +64,14 @@ fn the_rule_is_lowest_and_the_box_stands_directly_under_the_transcript() {
             let at = format!("{world} at {size}");
             let (prompt, rule, above, under) = shape(&at, model.clone(), w, h);
             assert!(prompt < rule, "{at}: the box is above the rule");
-            match *world {
-                "docked" => {
-                    assert!(above.is_empty(), "{at}: {above:?} stands over the box");
-                    assert!(
-                        !under.is_empty() && under.iter().all(|t| t.contains("running")),
-                        "{at}: the dock alone is under the box: {under:?}"
-                    );
-                }
-                "asked" => {
-                    assert!(
-                        above.iter().any(|t| t == crate::ui::ask::HEADING),
-                        "{at}: the ask stands over the box: {above:?}"
-                    );
-                    assert!(under.is_empty(), "{at}: {under:?} stands under the box");
-                }
-                _ => {
-                    assert!(above.is_empty(), "{at}: {above:?} stands over the box");
-                    assert!(under.is_empty(), "{at}: {under:?} stands under the box");
-                }
+            assert!(above.is_empty(), "{at}: {above:?} stands over the box");
+            if *world == "docked" {
+                assert!(
+                    !under.is_empty() && under.iter().all(|t| t.contains("running")),
+                    "{at}: the dock alone is under the box: {under:?}"
+                );
+            } else {
+                assert!(under.is_empty(), "{at}: {under:?} stands under the box");
             }
         }
     }

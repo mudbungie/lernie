@@ -67,8 +67,8 @@ fn a_verdict_composes_the_answer_and_names_no_invocation() {
 /// bl-94a5). They are written out per scope rather than picked from a
 /// selector, which is what makes *wider* impossible to arrive at by accident:
 /// a sticky picker fires the next row at whatever the last one was set to, and
-/// the wire refuses a default for that same reason. **And they are the ask's
-/// own list** (bl-da16): every row the pane paints is a choice `ask::choices`
+/// the wire refuses a default for that same reason. **And they are the one
+/// list** (bl-da16): every row the pane paints is a choice `choices`
 /// offers the row, so a held row that lists `call` alone stands no wider row
 /// and no line for one.
 #[test]
@@ -78,8 +78,8 @@ fn the_wider_reaches_are_offered_as_rows_that_say_what_they_settle() {
         render(ui, &mut model);
     });
     assert!(painted.contains(WIDER), "{painted}");
-    let (_, held) = crate::ui::ask::row(&crate::test_support::window::asked()).expect("a row");
-    for choice in crate::ui::ask::choices(&held) {
+    let held = model.waiting[0].rows[0].clone();
+    for choice in super::super::choices(&held) {
         assert!(painted.contains(&choice.word()), "{choice:?}:\n{painted}");
     }
     for scope in crate::verbs::SCOPES.into_iter().skip(1) {
@@ -95,7 +95,7 @@ fn the_wider_reaches_are_offered_as_rows_that_say_what_they_settle() {
         }
     }
     // A row whose server permits the one call offers no reach either — on
-    // the same list the ask reads, so the two surfaces cannot disagree.
+    // the one list (`choices`), which decides it once.
     let mut narrow = queued();
     narrow.waiting[0].rows[0]
         .held

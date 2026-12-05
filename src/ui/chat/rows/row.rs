@@ -7,6 +7,20 @@ use super::{FAILED, Kind, RETURNED, pair, role};
 use crate::ui::chat::Fold;
 use crate::ui::theme::{Bubble, Speaker};
 
+/// **Which state a row's turn is in** (§4.45 item 5), read off the turn's
+/// shape by [`role`] and never stored anywhere else.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Turn {
+    /// Its final model prose stands: the counted line is for this turn.
+    #[default]
+    Answered,
+    /// At rest with no final model prose after its working — it died, was
+    /// stopped, or the operator spoke again first (bl-8b6a).
+    Unanswered,
+    /// The last turn, still running (bl-2101).
+    Running,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Row {
     /// **The transcript entry this row was projected from**, by its name —
@@ -41,15 +55,20 @@ pub struct Row {
     /// **The fill this row stands on** (§4.45 item 7), decided here and not
     /// by the painter — see [`role`].
     pub bubble: Bubble,
-    /// **Whether this row belongs to the turn that has not settled** — what a
-    /// trail's fold reads for its default (§4.45 item 5).
-    pub live: bool,
+    /// **Which state this row's turn is in** — running, at rest with its
+    /// answer, or at rest without one (§4.45 item 5; bl-8b6a): what a
+    /// working's fold and a step's stage read. Decided by [`role`].
+    pub turn: Turn,
     /// **The exit code a call's result states**, where it states one — read
     /// off the result's own first line on the committed route (litany's
     /// envelope opens every result `Exit code: N`) and off the lane's own
     /// field on the live one, never inferred from the failure flag. The
     /// card's badge (DESIGN §4.48 item 2); `None` paints no badge.
     pub exit: Option<i32>,
+    /// **A call's whole input**, as its opened card shows it above the
+    /// output (bl-8b6a; [`pair::whole`]) — the head on the call line is
+    /// elided, and this is everything it cut. Empty on every other row.
+    pub input: String,
 }
 
 impl Row {
@@ -69,8 +88,9 @@ impl Row {
             call: None,
             pending: false,
             bubble: role::born(weight, Kind::Said),
-            live: false,
+            turn: Turn::default(),
             exit: None,
+            input: String::new(),
         }
     }
 
@@ -92,6 +112,7 @@ impl Row {
     pub(in crate::ui::chat) fn call(name: &str, input: &str, id: &str) -> Self {
         Self {
             call: Some(id.to_owned()),
+            input: pair::whole(input),
             ..Self::plain(pair::head(name, input), String::new(), Speaker::Model).as_(Kind::Call)
         }
     }
@@ -117,8 +138,9 @@ impl Row {
             call: Some(id.to_owned()),
             pending: false,
             bubble: Bubble::Trail,
-            live: false,
+            turn: Turn::default(),
             exit,
+            input: String::new(),
         }
     }
 }

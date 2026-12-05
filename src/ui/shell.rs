@@ -8,10 +8,10 @@
 //! baseline's column with one order reversed (§4.45 item 3; operator ruling
 //! 2026-10-14: *flip all the chat controls to under the conversation box, so
 //! the box is right next to the chat*): the words an operator types stand
-//! beside the words they answer, with no line of facts between. The ask
-//! ([`crate::ui::ask`]) is the one thing that stands between them, while the
-//! selected conversation asks: it is the model's question and not a control
-//! of the chat, and the box under it is where its answer is typed. Nothing
+//! beside the words they answer, with no line of facts between — **and
+//! nothing stands between them** (bl-8b6a, which removed the ask box that
+//! stood there while a conversation asked: a parked call is said in the
+//! transcript and answered from the queue pane, `/attention`). Nothing
 //! else is on the glass until it is asked for — by a slash verb
 //! ([`crate::ui::slash`]) or Ctrl+X ([`crate::ui::switcher`]) — and what is
 //! asked for floats in the overlay's frame ([`crate::ui::overlay`]) over the
@@ -23,8 +23,8 @@
 //! its panes floating whatever the mode.
 //!
 //! **The Tab order is the laying order**: the status bar's doors, the bar,
-//! the dock, the box — its field, its pills, its send door — the ask, then
-//! the column. So a Shift+Tab off the box lands on the bar, and a Tab off
+//! the dock, the box — its field, its pills, its send door — then the
+//! column. So a Shift+Tab off the box lands on the bar, and a Tab off
 //! the send door goes on up into the transcript (`crate::ui::keys`).
 //!
 //! **The composer and the status bar stand down under an overlay**, the
@@ -35,7 +35,7 @@
 //! them needs there; the overlay's name line says where you are meanwhile.
 
 use crate::ui::{
-    Model, ask, bar, chat, composer, dock, keys, overlay, rail, slash, status, tabs, theme,
+    Model, bar, chat, composer, dock, keys, overlay, rail, slash, status, tabs, theme,
 };
 
 /// Paint one frame of the whole window.
@@ -72,8 +72,8 @@ pub fn render(ctx: &egui::Context, model: &mut Model) {
     // height above the status bar and the box stays the column's.
     rail::render(ctx, model);
     // **Bottom panels stack upward in the order they are laid** (§4.45 item
-    // 3): the dock stands on the status bar while anything runs, the box on
-    // those, and the ask on the box.
+    // 3): the dock stands on the status bar while anything runs, and the
+    // box on those.
     let box_top = (!covered).then(|| {
         // **The dock stands between the status bar and the box while
         // anything runs** (§4.42, item 9): one line, or a row apiece when
@@ -93,7 +93,7 @@ pub fn render(ctx: &egui::Context, model: &mut Model) {
             .rect
             .top();
         // **A deletion's confirmation stands on the box** (§4.44 item 1;
-        // bl-e837), where the ask stands: the question a trashcan asked.
+        // bl-e837): the question a trashcan asked.
         if let Some(id) = model.deleting.clone() {
             egui::TopBottomPanel::bottom("confirm")
                 .frame(
@@ -101,17 +101,6 @@ pub fn render(ctx: &egui::Context, model: &mut Model) {
                         .inner_margin(egui::Margin::symmetric(theme::space::L, theme::space::XS)),
                 )
                 .show(ctx, |ui| bar::confirm::render(ui, model, &id));
-        }
-        // **The ask stands above the box while the selected conversation
-        // asks** (§4.42, item 8): the baseline's approval panel, between the
-        // transcript and the line the answer is typed on.
-        if let Some(row) = ask::row(model) {
-            egui::TopBottomPanel::bottom("ask")
-                .frame(
-                    egui::Frame::none()
-                        .inner_margin(egui::Margin::symmetric(theme::space::L, theme::space::XS)),
-                )
-                .show(ctx, |ui| ask::render(ui, model, &row));
         }
         top
     });

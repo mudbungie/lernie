@@ -238,8 +238,9 @@ fn a_failed_step_wears_the_error_accent() {
     );
 }
 
-/// **A call still in flight is its row and nothing more**: the call's mark
-/// and head, no mark of how it ended and no body under it (bl-eb4e).
+/// **A call still in flight wears no ending**: the call's mark and head and
+/// its whole input on the card (bl-8b6a), no mark of how it ended and no
+/// output under it (bl-eb4e).
 #[test]
 fn a_call_in_flight_wears_no_ending() {
     let mut model = with(vec![working(), running("")]);

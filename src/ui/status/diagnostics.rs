@@ -30,7 +30,7 @@ pub fn state(model: &Model) -> super::Run {
 
 /// **Why the server this conversation is on will not dial**, where it will
 /// not (bl-4cac): the one dial-state fact about THIS conversation, said at
-/// the status bar's right end (`super::seat`) and read by the ask.
+/// the status bar's right end (`super::seat`).
 pub fn down(model: &Model) -> Option<String> {
     let aim = model.aim.as_ref()?;
     model

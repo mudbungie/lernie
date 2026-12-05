@@ -21,7 +21,7 @@
 
 use crate::ui::{Model, theme};
 
-/// The deletion's confirmation, standing on the box where the ask stands.
+/// The deletion's confirmation, standing on the box.
 pub mod confirm;
 /// The right edge, dragged: the two widths as set, clamped and written.
 pub mod drag;

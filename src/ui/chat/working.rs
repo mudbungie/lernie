@@ -16,9 +16,12 @@
 //! finished step is compact — its sub-bubble one line tall (DESIGN §4.48
 //! item 2): a call is its call line with its exit badge; a finished
 //! thinking, or an intermediate prose once its turn settled, is its first
-//! line elided. A settled turn's working is its bubble one line tall, the
-//! counts of what it hides by kind. Each compact step and the one line are
-//! doors that open what they hide in place.
+//! line elided. A working whose turn has its final prose standing is its
+//! bubble one line tall, the counts of what it hides by kind; **one with no
+//! answer after it never folds so** (bl-8b6a) — a turn that died, was
+//! stopped, or that the operator spoke over first stands open with its
+//! compact steps, as it did while running. Each compact step and the one
+//! line are doors that open what they hide in place.
 //!
 //! **The working is one bubble and each step a sub-bubble inside it**: the
 //! pane lays the working on the ground inside a hairline with `XXS` of air,
@@ -27,7 +30,7 @@
 //! that working*.
 //!
 //! **A toggle is remembered and the stages decide only where nobody toggled**:
-//! the working's default is open while any of its rows is live, and each
+//! the working's default is open unless its turn is answered, and each
 //! step's default is its stage. Both are the toolkit's memory of a view state,
 //! which no wire gesture corresponds to — and a memory of ONE conversation's
 //! row: the ids here are keyed by the row's index under the conversation's id
@@ -37,6 +40,7 @@
 
 use super::{Kind, Row, trail};
 use crate::settings::{Settings, Toggle};
+use crate::ui::chat::rows::Turn;
 use crate::ui::theme::{self, Bubble, Speaker, glyph, space};
 use trail::is_call;
 
@@ -88,7 +92,7 @@ fn is_response(row: &Row) -> bool {
 /// not: *once the tool call is done, it should collapse*.
 fn in_flight(row: &Row, last: bool) -> bool {
     row.kind == Kind::Call
-        || (row.live && (is_response(row) || (last && row.kind == Kind::Thinking)))
+        || (row.turn == Turn::Running && (is_response(row) || (last && row.kind == Kind::Thinking)))
 }
 
 /// **The working as one block**: its line as a door, then — while open —
@@ -100,8 +104,9 @@ fn in_flight(row: &Row, last: bool) -> bool {
 /// the working and each finished step stand whole until clicked shut.
 pub(super) fn working(ui: &mut egui::Ui, at: usize, steps: &[Row], settings: &Settings) -> bool {
     let id = ui.make_persistent_id(("working", at));
-    let live = steps.iter().any(|row| row.live) || !settings.on(Toggle::Fold);
-    let mut open = ui.data(|d| d.get_temp::<bool>(id)).unwrap_or(live);
+    let unanswered =
+        steps.iter().any(|row| row.turn != Turn::Answered) || !settings.on(Toggle::Fold);
+    let mut open = ui.data(|d| d.get_temp::<bool>(id)).unwrap_or(unanswered);
     // **The line is a door the width of the bubble** (§4.45 item 6;
     // bl-db54): the row idiom, so the whole width is its seat, it lights
     // under the pointer across it and it holds the keyboard.

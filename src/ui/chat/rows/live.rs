@@ -9,9 +9,10 @@
 //! states it.
 
 use super::super::LIVE;
-use super::{Kind, Row};
-use crate::reply::stream::Stream;
+use super::{Kind, Row, Turn};
 use crate::reply::stream::window::Window;
+use crate::reply::stream::{Delta, Stream};
+use crate::reply::transcript::{EntryKind, Transcript};
 use crate::ui::theme::Speaker;
 
 /// The live fold's rows: the two halves of the turn, then the tool window
@@ -125,6 +126,59 @@ pub(super) fn live_rows(thinking: &str, text: &str) -> Vec<Row> {
     .into_iter()
     .filter_map(|(mark, said, kind)| half(LIVE, mark, said).map(|row| row.as_(kind)))
     .collect()
+}
+
+/// What the line says while the model is waited on and nothing is open.
+pub const WAITING: &str = "waiting on the model";
+/// What it says while the response is open and has said nothing yet.
+pub const OPEN: &str = "the model is responding — nothing said yet";
+/// What it says while the response is open on reasoning that sends no words.
+pub const THINKING: &str = "the model is thinking — no words of it have arrived";
+
+/// **What the running turn is doing where none of its rows says** (DESIGN
+/// §4.45 item 5; bl-8b6a): a row for the transcript's foot, or none.
+///
+/// None where the turn is at rest ([`super::running`]) or where a row of it
+/// is in flight — a call unanswered or parked, or a thought or prose
+/// streaming — since that row already says it. Otherwise the shape says
+/// which: an open response whose halves are empty is the model responding,
+/// or thinking where the stream's last delta was reasoning; anything else —
+/// a result the model has yet to answer — is the model being waited on. It
+/// invents no thinking text: the row says the fact and nothing under it
+/// (bl-beb7).
+pub fn doing(transcript: &Transcript, live: Option<&Stream>, rows: &[Row]) -> Option<Row> {
+    let flying = rows
+        .iter()
+        .any(|row| row.turn == Turn::Running && row.kind == Kind::Call);
+    if flying || !super::running(transcript) {
+        return None;
+    }
+    let words = match transcript.entries.last().map(|entry| &entry.kind) {
+        Some(EntryKind::Streaming { thinking, text }) => {
+            let (thinking, text, delta) =
+                live.map_or((thinking.as_str(), text.as_str(), None), |fold| {
+                    (
+                        fold.thinking.as_deref().unwrap_or_default(),
+                        fold.text.as_deref().unwrap_or_default(),
+                        fold.last_delta.as_ref(),
+                    )
+                });
+            if !thinking.is_empty() || !text.is_empty() {
+                return None;
+            }
+            if matches!(delta, Some(Delta::Thinking)) {
+                THINKING
+            } else {
+                OPEN
+            }
+        }
+        _ => WAITING,
+    };
+    Some(Row::plain(
+        format!("{LIVE} {words}"),
+        String::new(),
+        Speaker::Model,
+    ))
 }
 
 #[cfg(test)]

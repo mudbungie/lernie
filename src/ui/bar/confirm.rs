@@ -1,9 +1,9 @@
 //! **The deletion's confirmation** (DESIGN §4.44 item 1; §4.42 item 5;
-//! bl-e837): the box that stands on the prompt, where the ask stands, while
+//! bl-e837): the box that stands on the prompt while
 //! a trashcan's click waits on its answer — the conversation named, and the
 //! two doors, `keep` and `delete`, Esc and Enter.
 //!
-//! It is the ask's shape and not a covering pane because it is a question
+//! It is a framed box on the prompt and not a covering pane because it is a question
 //! the row asked a moment ago, answered where the hands are: a pane over the
 //! transcript would take the eye off the row that was clicked. **The way
 //! out comes first**, on the glass and in the Tab order, as the unmaking

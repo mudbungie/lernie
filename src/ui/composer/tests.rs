@@ -219,7 +219,7 @@ fn the_field_glows_while_the_conversation_is_asking_and_the_glyph_wears_the_bran
             .iter()
             .any(|(_, ink)| *ink == glow);
         assert_eq!(glowing, glows, "attention {attention}");
-        let hint = if glows { crate::ui::ask::HEADING } else { HINT };
+        let hint = if glows { super::ASKING } else { HINT };
         assert!(
             crate::paint_probe::seen_of(&output)
                 .iter()

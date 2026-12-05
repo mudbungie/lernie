@@ -8,7 +8,7 @@
 //! never by the painter counting. The weight of a delivered message is the
 //! same kind of fact, read off the sender, so it stands beside the bubble.
 
-use super::{Kind, Row};
+use super::{Kind, Row, Turn};
 use crate::ui::theme::{Bubble, Speaker};
 
 /// **The senders that are the operator's own.** litany writes a deposit from
@@ -49,8 +49,10 @@ pub(super) fn born(weight: Speaker, kind: Kind) -> Bubble {
 /// the transcript's shape and never off the open response alone). Within a turn,
 /// prose a further step follows is intermediate; in the running turn every
 /// prose is, since what follows it is not known yet; and every row of the
-/// running turn is [`Row::live`], which is what a trail's fold reads for its
-/// default (§4.45 item 5).
+/// running turn is [`Turn::Running`]; every row of a settled turn with no
+/// final model prose standing — it died, was stopped, or the operator spoke
+/// again first — is [`Turn::Unanswered`], and the rest [`Turn::Answered`]:
+/// what a working's fold reads for its default (§4.45 item 5; bl-8b6a).
 pub(super) fn settle(rows: &mut [Row], running: bool) {
     let mut rest = rows;
     while !rest.is_empty() {
@@ -64,11 +66,23 @@ pub(super) fn settle(rows: &mut [Row], running: bool) {
         // Read back to front, so *a step follows* is one bit carried along.
         let mut followed = false;
         for row in turn.iter_mut().rev() {
-            row.live = live;
             if row.bubble == Bubble::Final && (followed || live) {
                 row.bubble = Bubble::Intermediate;
             }
             followed |= row.kind != Kind::Said;
+        }
+        let answered = turn
+            .iter()
+            .any(|row| row.bubble == Bubble::Final && row.weight == Speaker::Model);
+        let state = if live {
+            Turn::Running
+        } else if answered {
+            Turn::Answered
+        } else {
+            Turn::Unanswered
+        };
+        for row in turn.iter_mut() {
+            row.turn = state;
         }
         rest = after;
     }

@@ -24,7 +24,7 @@ it looks like and where a person's eye goes first.
    person needs is the one wearing green.
 2. **No outlines, except on what floats** (amended by DESIGN §4.42). No
    control is bordered and no pane is boxed; an overlay, the completion
-   menu, the ask and the panel at the head of a transcript wear a one-point
+   menu and the panel at the head of a transcript wear a one-point
    frame in `HAIRLINE`, because a stroke on a thing that floats says what is
    over what. The sentence that follows is the rule as it stood. The three
    columns meet at a `HAIRLINE`; a row is bare ground and tints under the
@@ -218,7 +218,7 @@ pointer is over it — `🗑` in `INK_FAINT` at the head's right end under a sea
 of its own (`theme::paint::Row::door`; bl-e837), lit with the wash like every
 door, the age stepping left of it; the row keeps its wash while the pointer
 is on the trashcan. Collapsed, the glyph and the display alone, one line. **The deletion's confirmation**
-(`bar::confirm`): the ask's box in the error accent, on the prompt — its name
+(`bar::confirm`): the overlay's box in the error accent, on the prompt — its name
 on the first line with *Enter deletes · Esc keeps* at the line's other end in
 `INK_WEAK` at `SMALL`, the conversation's name in `INK`, then `keep` in
 `INK_WEAK` and `delete` in the error accent, two tab doors, the way out first.
@@ -274,21 +274,31 @@ them around the chosen one, never a scroll — with the keys said in one
 `SMALL` line above them; a row is the row above, its line `/word  summary`,
 and the chosen one wears `RAISED`.
 
-**The ask** (`ask`): the overlay's box with its frame and its name in the
-attention accent, standing between the transcript and the prompt line
-while the selected conversation asks — the rule is under the prompt
-(DESIGN §4.45): the queue row's words in the queue's own inks,
-then its choices as numbered rows, `1.` to at most `6.`, the chosen one
-`RAISED`.
+**The ask is removed** (DESIGN §4.42 item 8; bl-8b6a). Operator ruling
+2026-12-04, verbatim: *"Remove this ENTIRELY. I don't want the multiselect
+shit. Models can just ask me questions."* Nothing stands between the
+transcript and the prompt line; a parked call is said in the transcript and
+answered on the queue pane (`/attention`), and the field's attention tint
+and its hint, *it is asking — /attention answers it, or say it — Enter
+sends*, are what say the conversation asks.
 
 **A working** (`chat::working`): stems `├─` `└─` `│` in `INK_FAINT`; its
 one line `+ 2 tool calls · 1 thought · 1 intermediate response` in
 `INK_WEAK` — its counts by kind, a kind with none left out — a full-width
-row that lights across the bubble and opens every step it hid; a finished
+row that lights across the bubble and opens every step it hid — and only
+where the turn's final prose stands: a working with no answer after it
+stands open on its compact steps (bl-8b6a); a finished
 call compact as a row, `✓ name("preview")` with the mark in `INK_WEAK` or
 the error accent and one line of its output elided beneath; a finished note
 `· who · first line…`; a step whole `● name("preview") ✓` with the dot in
-the brand, a result folded to its head and unfolded in place.
+the brand, its card carrying the call's whole input in the monospace
+family in `INK` — as written, real newlines, nothing elided, wrapped at the
+width — above the output, a result folded to its head and unfolded in
+place (bl-8b6a). **While the last turn runs with no row of it in flight**,
+one live line at the transcript's foot, `¦ «live» waiting on the model`
+(or *the model is responding — nothing said yet*, *the model is thinking —
+no words of it have arrived*, as the stream says), the glyph in `INK_WEAK`
+and the words in the model's weight (DESIGN §4.45 item 5).
 
 **A conversation header** (`chat::subject`, retired by §4.42; the rule carries it): the name at `HEADING` in
 `INK`, the state word beside it in its accent, the model-and-spend line in

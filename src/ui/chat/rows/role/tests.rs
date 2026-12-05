@@ -2,6 +2,7 @@
 //! on the glass (DESIGN §4.45 item 7).
 
 use super::{born, delivered, settle};
+use crate::ui::chat::rows::Turn;
 use crate::ui::chat::{Kind, Row};
 use crate::ui::theme::{Bubble, Speaker};
 
@@ -52,7 +53,12 @@ fn prose_a_trail_follows_is_intermediate_and_the_last_prose_is_final() {
             Bubble::Trail,
         ]
     );
-    assert!(rows.iter().all(|row| !row.live), "nothing runs");
+    let turns: Vec<Turn> = rows.iter().map(|row| row.turn).collect();
+    assert_eq!(
+        turns,
+        [[Turn::Answered; 4].as_slice(), &[Turn::Unanswered; 2]].concat(),
+        "nothing runs; the first turn's final prose stands and the second's does not"
+    );
 }
 
 /// **While the turn runs, its prose is intermediate** — what follows is not
@@ -69,9 +75,12 @@ fn the_running_turn_s_prose_is_intermediate_and_its_rows_are_live() {
     ];
     settle(&mut rows, true);
     assert_eq!(rows[1].bubble, Bubble::Final);
-    assert!(!rows[1].live);
+    assert_eq!(rows[1].turn, Turn::Answered);
     assert_eq!(rows[4].bubble, Bubble::Intermediate);
-    assert!(rows[2].live && rows[3].live && rows[4].live, "{rows:?}");
+    assert!(
+        rows[2..].iter().all(|row| row.turn == Turn::Running),
+        "{rows:?}"
+    );
     let mut alone = vec![prose("model-a", Speaker::Model)];
     settle(&mut alone, true);
     assert_eq!(alone[0].bubble, Bubble::Intermediate);

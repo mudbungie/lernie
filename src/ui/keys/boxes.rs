@@ -93,10 +93,7 @@ pub fn typing(ctx: &egui::Context) -> bool {
 /// keystroke must land somewhere without a click first.
 ///
 /// **At rest** is the prompt standing with nothing over it: an overlay or
-/// the switcher unpaints the box. **The ask does not take the caret away**
-/// (bl-1252): a focus that is not where the words go is worse than none, so
-/// the box keeps it and lends the ask its keys while the draft is empty
-/// (`crate::ui::ask::keys`). A control the operator tabbed to holds the
+/// the switcher unpaints the box. A control the operator tabbed to holds the
 /// keyboard, so nothing is taken from it.
 pub fn rest(ctx: &egui::Context, model: &crate::ui::Model) {
     let resting = !model.covered() && model.pending().is_none();

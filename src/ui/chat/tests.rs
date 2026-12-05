@@ -37,6 +37,9 @@ mod sent;
 /// The working's three stages: whole in flight, compact once done, one line
 /// once the answer stands — and each a door.
 mod stages;
+/// When no answer comes: the working stands open, the running turn says
+/// what it waits on, and an opened call shows its whole input (bl-8b6a).
+mod unanswered;
 /// What the weight at a block's edge says about who is speaking.
 mod weight;
 
@@ -89,14 +92,16 @@ fn a_compacted_span_says_what_went() {
     });
     assert_eq!(
         rows(&gap, None),
-        vec![
-            Row::plain(
+        vec![Row {
+            // No model prose stands in the turn: it is unanswered (bl-8b6a).
+            turn: crate::ui::chat::rows::Turn::Unanswered,
+            ..Row::plain(
                 "compacted 4–9".to_owned(),
                 "six were squashed".to_owned(),
                 Speaker::Peer,
             )
             .from("003-model-a.json")
-        ]
+        }]
     );
 }
 

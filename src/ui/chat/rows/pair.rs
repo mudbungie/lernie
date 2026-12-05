@@ -67,5 +67,19 @@ pub(super) fn head(name: &str, input: &str) -> String {
     format!("{name}({said})")
 }
 
+/// **A call's whole input** (bl-8b6a), what an opened call's card shows
+/// above its output with nothing elided: an object whose first value is a
+/// string is that string as written — real newlines, not JSON escapes —
+/// any other JSON is pretty-printed, and input that is not JSON is itself.
+pub(super) fn whole(input: &str) -> String {
+    let Ok(value) = serde_json::from_str::<serde_json::Value>(input) else {
+        return input.to_owned();
+    };
+    match value.as_object().and_then(|map| map.values().next()) {
+        Some(serde_json::Value::String(said)) => said.clone(),
+        _ => format!("{value:#}"),
+    }
+}
+
 #[cfg(test)]
 mod tests;

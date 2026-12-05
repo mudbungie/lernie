@@ -1,4 +1,4 @@
-//! **The column's own states** — the ask above the prompt, the dock
+//! **The column's own states** — a conversation asking, the dock
 //! unfolded, two tabs open, a notice standing — split from [`super`] at the
 //! 300-line cap on the seam the names draw: these are shapes the column
 //! takes with no pane over it.
@@ -6,8 +6,9 @@
 use super::World;
 use crate::test_support::window::seated;
 
-/// **The ask above the prompt** (DESIGN §4.42, item 8): the one screen its
-/// numbered rows and their tags are on with no pane open.
+/// **A conversation asking with no pane open** (DESIGN §4.42, item 8): the
+/// field glows and nothing stands over it — the ask box that stood here is
+/// gone (bl-8b6a).
 pub(super) fn asked_world() -> World {
     World {
         name: "asked",

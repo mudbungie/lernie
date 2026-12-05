@@ -30,12 +30,13 @@ mod pair;
 mod role;
 /// The row itself — what one line of the pane is made of (bl-1d79).
 mod row;
-pub use row::Row;
+pub use row::{Row, Turn};
 /// What this seat sent, as rows after the committed ones.
 pub mod sent;
 
 use crate::reply::stream::Stream;
 use crate::reply::transcript::{Block, Entry, EntryKind, Transcript};
+pub use live::{OPEN, THINKING, WAITING, doing};
 use live::{half, live_rows, streaming};
 pub(crate) use role::OPERATOR;
 use role::delivered;

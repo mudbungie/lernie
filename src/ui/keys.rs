@@ -106,12 +106,6 @@ pub fn handle(ctx: &egui::Context, model: &mut Model) {
     // pressed where the keyboard was, and the box takes the next ones.
     let typing = boxes::typing(ctx);
     boxes::rest(ctx, model);
-    // **The ask's keys are read in the box** (§4.42, item 8; bl-1252): the
-    // caret stays in the prompt while it asks, and an empty draft lends the
-    // ask its digits, its arrows and its Enter.
-    if !model.covered() && !model.switching {
-        crate::ui::ask::keys(ctx, model);
-    }
     // **A click on a pane's way out is the Escape key** (bl-a4bd;
     // `crate::ui::overlay::way_out`): spent here, by the key's own reader,
     // and before the typing gate — a pointer is not a key a box takes.

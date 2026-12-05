@@ -19,9 +19,11 @@ fn a_delivered_message_names_its_sender_and_its_ending() {
             },
             None
         ),
-        vec![
-            Row::plain("op".to_owned(), "port it".to_owned(), Speaker::Operator,).from("001-op.md")
-        ]
+        vec![Row {
+            // The operator spoke and nothing answered yet (bl-8b6a).
+            turn: crate::ui::chat::rows::Turn::Unanswered,
+            ..Row::plain("op".to_owned(), "port it".to_owned(), Speaker::Operator).from("001-op.md")
+        }]
     );
     let ended = of(EntryKind::Delivered {
         sender: "child".to_owned(),

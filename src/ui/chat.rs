@@ -9,8 +9,11 @@
 //! reasoning and the prose between — is one block on the trail's bubble
 //! that folds in three stages ([`working`], §4.45 item 5): whole while it
 //! happens, compact once a step is done, one counted line once the answer
-//! stands. A `response` line parts an open working from the prose that
-//! follows it, and a hairline parts one turn from the next. No block wears a
+//! stands — and open, compact, where no answer ever came. While the last
+//! turn runs with nothing of it in flight, one live line at the foot says
+//! what it is waiting on ([`rows::doing`]). A `response` line parts an open
+//! working from the model's prose that follows it, and a hairline parts one
+//! turn from the next. No block wears a
 //! side rule, and **every block stands on a bubble that says its role**
 //! (§4.48 item 2; `theme::bubble`): the operator's on the brand's tint
 //! inside a hairline, the working on the ground inside a hairline with each
@@ -151,7 +154,9 @@ pub fn render(ui: &mut egui::Ui, model: &crate::ui::Model) {
                             parting(ui);
                         }
                         turns += 1;
-                    } else if opened == Some(true) {
+                    } else if opened == Some(true) && row.weight == theme::Speaker::Model {
+                        // The elbow parts a working from its ANSWER: a wound or
+                        // a note after an unanswered working is not one.
                         response(ui);
                     }
                     ui.add_space(theme::space::S);
@@ -162,6 +167,13 @@ pub fn render(ui: &mut egui::Ui, model: &crate::ui::Model) {
                     }
                     opened = None;
                     at += 1;
+                }
+                // **A running turn always says what it is doing** (§4.45
+                // item 5; bl-8b6a): where no row of it is in flight, one live
+                // line at the foot says what the shape gives.
+                if let Some(row) = rows::doing(&model.transcript, model.live.as_ref(), &all) {
+                    ui.add_space(theme::space::S);
+                    trail::step(ui, at, &row, false, false);
                 }
             })
         });

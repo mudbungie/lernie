@@ -12,9 +12,11 @@
 //! is the whole step, one line tall, and opens it; whole, it heads the step
 //! and shuts it. A call's line carries its **exit badge** at the right end —
 //! the code the result stated (`Row::exit`), in the attention accent for
-//! zero and the error accent otherwise — and its output stands beneath on
-//! the ground in the monospace family: the baseline's command card. A step
-//! in flight is not a door; its line is its mark and its name.
+//! zero and the error accent otherwise — and on the ground beneath, in the
+//! monospace family, its whole input then its output: the baseline's
+//! command card (the input since bl-8b6a, since the line's head is elided).
+//! A step in flight is not a door; its line is its mark and its name, and
+//! its card stands under it the same.
 
 use super::{Fold, Kind, Row, code, fold};
 use crate::ui::theme::{self, Bubble, Speaker, State, glyph, space};
@@ -87,13 +89,23 @@ pub(super) fn step(ui: &mut egui::Ui, at: usize, row: &Row, door: bool, bubbles:
         flying(ui, row);
         false
     };
-    if row.said.is_empty() {
+    if row.said.is_empty() && row.input.is_empty() {
         return shut;
     }
-    if matches!(row.kind, Kind::Answered | Kind::Result) {
+    // **A call's card carries its whole input above its output** (bl-8b6a):
+    // the line's head is elided, so opened — or in flight — the card says
+    // everything that ran, in the monospace family, wrapped at its width.
+    if matches!(row.kind, Kind::Answered | Kind::Result) || !row.input.is_empty() {
         inset(ui, (space::XS, space::XS), |ui| {
             let role = bubbles.then_some(Bubble::Card);
-            theme::paint::nested(ui, role, space::S, |ui| output(ui, at, row));
+            theme::paint::nested(ui, role, space::S, |ui| {
+                if !row.input.is_empty() {
+                    mono(ui, &row.input, theme::INK);
+                }
+                if !row.said.is_empty() {
+                    output(ui, at, row);
+                }
+            });
         });
     } else {
         inset(ui, (theme::RULE + space::M, space::S), |ui| {

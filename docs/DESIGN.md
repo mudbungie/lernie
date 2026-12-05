@@ -2268,17 +2268,17 @@ that somebody *wrote* rather than something the server observed.
 **Why a row asks is the server's sentence, not its tokens** (bl-5507). Every
 queue row has carried `says` since PROTOCOL 12 — the signals read out with the
 remedy, *was cut off at its output cap — nothing was committed; raise the
-role's max_output_tokens…* — and the pane, the ask box (§4.42 item 8) and
-`lernie attention` all paint it in place of the signal list. The signals stand
+role's max_output_tokens…* — and the pane and
+`lernie attention` paint it (the ask box did too until bl-8b6a removed it) in place of the signal list. The signals stand
 in only where `says` is absent or empty, and `QueueRow::why` is the one place
 that choice is made. **The parked call's line keeps the same rule** (bl-9f2b):
 the hold's `reason` is the server's own sentence and already opens with the
 tool and what it was about to do (yog `control::reason`: *Bash {"command":…}
-classified open-world (…)*), so the ask box and the queue pane write *waiting
+classified open-world (…)*), so the queue pane writes *waiting
 for your approval:* and that sentence, naming the tool once; the bare tool
 name stands in only where the server wrote no sentence. `reply::queue::Held::what`
 is the one place that choice is made, and every surface that names a hold
-spends it (bl-bf80): the ask box and the queue pane (`ui::queue::parked`), the
+spends it (bl-bf80): the queue pane (`ui::queue::parked`), the
 records header (`ui::records::header::parked`), `lernie attention`'s listing
 (`render::workspaces::parked`) and the line a watch ends on when the call is
 parked (`render::held_at`). The sentence is never parsed (REMOTE §9.26). The
@@ -2317,9 +2317,8 @@ Five decisions, and each is a choice rather than a mechanism:
   `Model::workspace(channel, workspace)` asks it there, **in that channel's roster
   chunk alone** (bl-666f): workspace names are per server and `home` is every fresh
   server's bootstrap workspace, so a walk of the whole roster aimed a second server's
-  rows at the first's `home`. Every door — *go to it*, `seen`, `answer`, and the
-  ask box (§4.42 item 8, which also requires the row's workspace to resolve to the
-  aim, not merely its id to match the selection) — carries the section's
+  rows at the first's `home`. Every door — *go to it*, `seen` and `answer` (the
+  ask box that was the fourth is gone, §4.42 item 8, bl-8b6a) — carries the section's
   channel beside the row. Resolving within the stamp is sound because the
   stamp is the channel that ANSWERED: it once was the *aimed* channel instead
   (`src/offframe/poster.rs`), which is why this bullet used to call it a
@@ -3823,7 +3822,8 @@ controls, one per verdict, offered on a row that is holding a call and on no
 other — the wire's own three words, painted as themselves for
 `crate::verbs::tuning::levels`'s reason — and, under their own line, `pass` at
 each wider reach the held row's `scopes` lists (§4.42 item 8; bl-da16): the
-pane paints the ask's own `choices`, one list for both surfaces.
+pane paints `ui::queue::choices`, the one list (moved from the retired ask
+box, bl-8b6a).
 
 **Nothing names the invocation, and that is the gesture's own shape.** The
 server reads the held `tool_use` off the conversation's hold mark at fire time,
@@ -4917,8 +4917,8 @@ parts, in its vertical order, each with what it becomes here.
    that copied with a selection and killed a driver without one would be
    two acts under one key, which `crate::ui::keys` refuses; the verbs are
    typed, and the hint over the box says so. The draft's glow while the
-   conversation is asking stays, and the ask itself stands above the field
-   (6).
+   conversation is asking stays; the ask that stood above the field (8) is
+   removed (bl-8b6a).
 
 4. **The transcript idiom** (`src/ui/chat.rs`; bl-a40c). **Amended by
    §4.45 items 4, 5 and 7 (bl-4792): every block stands on a bubble by
@@ -5086,55 +5086,41 @@ parts, in its vertical order, each with what it becomes here.
    and ranks (§4.39, `model/servers.rs`) are what the overlay paints, so the
    place file keeps those keys and loses the two layout ones.
 
-8. **The ask stands above the field** (`src/ui/ask.rs`; bl-dc3d): while the
-   selected conversation is asking, a framed box in the attention accent
-   stands between the transcript and the rule carrying the queue row's own
-   words — the parked call, the flag, why it asks (the server's own `says`
-   sentence, carrying its remedy, and the raw signal words only where the
-   server wrote none; bl-5507), the failure, the last words — and its choices as numbered rows: `1. seen`, and where a call is
-   parked `2. pass · 3. pass for this conversation · 4. pass for this
-   workspace · 5. refuse · 6. hold` — the three scopes being the baseline's
-   *once*, *this session* and *always* in this wire's own words, §4.19's
-   acts and no others; `go to it` is not among them because the operator is
-   there. **The `pass` rows are the reaches the held row lists** (`scopes`,
-   yog bl-0da6; bl-da16): a secret or destructive call lists `call` alone
-   and is offered `2. pass · 3. refuse · 4. hold`, since the server refuses
-   every wider answer to it and the seat never re-derives the class from the
-   reason's prose; a row that lists none is an older server and offers all
-   three; and the queue pane paints this same list (`ask::choices`), so the
-   two surfaces cannot drift. **The prompt keeps the caret while it asks** (bl-1252; STYLE §1 —
-   a focus that is not where the words go is worse than none): a digit
-   picks, ↑↓ walk the choices and Enter answers the chosen row **only while
-   the draft is empty**, each taken out of the frame before the box reads
-   it (`ask::keys`); with words in the draft every key is the box's and
-   Enter sends them, or fires the slash line — typed words never go
-   nowhere. The field's hint while it asks says both: *it is asking — 1–6
-   answers, or say it — Enter sends* (`ask::hint`; *Enter or 1 marks it
-   seen, or say it — Enter sends* where only `seen` is offered, since one
-   cell is no range (bl-0531); no digits before the queue's row lands). Round 2 found the
-   caret held out of the box so a digit could answer, which sent typed
-   words nowhere and spent Enter on the question. A click on a row is the
-   same answer. **While the aimed server will not dial nothing is answered**
-   (bl-8d6d): the choices go faint and take no click, digit or Enter, the
-   box's key line goes, and the field's hint is the server's own sentence
-   (`diagnostics::down`, bl-4cac's reading) — a box saying *Enter sends*
-   over an answer that cannot land was a promise the seat could not keep. It is §4.19's
-   queue entry for the one conversation on the glass, painted where the
-   answer is typed; the queue itself (`/attention`) is the same rows for
-   every conversation, and the count on the rule is its door. **The queue's
-   read stands while the selected conversation asks** (`Standing::asking`),
-   **on a lane of its own** (`offframe::queue`, bl-5439: a server can take
-   half a minute to answer `attention`, and the serial pass that asked it
-   starved every other pane and the transcript for as long),
-   so the box is answered on the frame the row lands — the roster's own
-   word says it asks before the queue has said what. **And it goes down on
-   the frame the answer lands** (bl-6802): `seen` answers `acknowledged`,
-   the item acted on plus the whole queue that remains on that server, and
-   it is filed as that channel's queue answer (`Model::asking`) with a
-   one-line receipt on the bar saying what was seen — by the name the panel,
-   the rule and the switcher paint, read off its queue row or its workspace's row
-   rather than the id the receipt carries (bl-c887) — and whether it is still
-   asking — read off the remaining rows, never predicted.
+8. **Removed: there is no ask box** (bl-8b6a, retiring bl-dc3d, bl-1252,
+   bl-0531 and bl-8d6d). Operator ruling 2026-12-04, verbatim: *"Then I got
+   the popup "it is asking" window with the only option "seen". Remove this
+   ENTIRELY. I don't want the multiselect shit. Models can just ask me
+   questions."* The box stood between the transcript and the prompt while
+   the selected conversation asked, carrying its queue row's words and its
+   choices as numbered rows, with the digits, ↑↓ and Enter on an empty
+   draft lent to it; in the session that drew the ruling it was the only
+   place a turn's failure was said, behind a choice list of one. **Nothing
+   stands between the transcript and the prompt now** (§4.45 item 3), and
+   nothing replaces it with another chooser:
+   - **A parked call is said in the transcript** — the live `held` row
+     (`chat::rows::live`), the control's own reason — **and answered from
+     the queue pane** (`/attention`, §4.19), whose rows and acts stand as
+     they were. The waiting count on the rule stays its door.
+   - **The choice list moved to the queue, whole** (`ui::queue::choices`,
+     `src/ui/queue/choice.rs`): `seen`, and where a call is parked `pass` at
+     each reach the held row's `scopes` lists (yog bl-0da6; bl-da16 — a
+     secret or destructive call lists `call` alone, a row listing none is an
+     older server and offers all three, the seat never re-derives the class
+     from the reason's prose), then `refuse` and `hold`. One list, moved
+     and not copied.
+   - **The field still glows while the selected conversation asks** — the
+     attention tint (STYLE §5, *the prompt line*) — and its hint says where
+     it is answered: *it is asking — /attention answers it, or say it —
+     Enter sends* (`composer::ASKING`). Typed words go where they always
+     go; no key is lent to anything.
+   - **The queue's read stands on its pane alone** (`offframe::queue`, on
+     its own lane, bl-5439): `Standing::asking` kept it up for the box and
+     is gone with it; the count on the rule is read off the roster.
+   - **`seen` still answers `acknowledged`** (bl-6802), filed as that
+     channel's queue answer (`Model::asking`) with a one-line receipt on the
+     bar saying what was seen — by the name the panel, the rule and the
+     switcher paint (bl-c887) — and whether it is still asking, read off
+     the remaining rows, never predicted.
 
 9. *Amended by §4.46 item 4: whether it stands unfolded when the window opens is the `dock` knob.* **The live dock** (`src/ui/dock.rs`; bl-e661) stands above the rule —
    **which §4.45 item 3 (bl-4792) puts under the box, so the dock stands
@@ -5237,7 +5223,7 @@ parts, in its vertical order, each with what it becomes here.
     run like any other. The signal is the op the receipt answers, never the
     server's prose. A dial that will not open leads with *cannot reach this
     server:* before the wire's own sentence (`Held::said`, `UNHELD`) on the
-    card, the slot and the ask's hint alike, because that sentence is
+    card and the slot alike, because that sentence is
     `lernie entries`' too and names files and transports. The seat's own
     sentences follow one test: a person who has never read the code knows
     what happened and what to do next, the next thing named as the slash
@@ -5341,25 +5327,25 @@ parts, in its vertical order, each with what it becomes here.
 **Colour stays the six-state ruling** (`docs/STYLE.md` §1, operator
 2026-09-06): the baseline's gold is its brand, and this seat keeps its own —
 the brand on the prompt glyph and the operator's gutter, the attention accent
-on the ask and a dropup's check, every other accent read off the wire's own
+on a dropup's check, every other accent read off the wire's own
 words, and the frames, stems, gutters and the rule's dashes in the ink scale.
 **The frame is the one new shape**, and `docs/STYLE.md` §1's *no outlines* is
 amended by exactly it: an outline marks what FLOATS — an overlay, the menu,
-a dropup, the ask — and the panel at the head of a transcript, and nothing else is boxed.
+a dropup — and the panel at the head of a transcript, and nothing else is boxed
+(the ask, once among them, is gone: bl-8b6a).
 A stroke on a thing that floats says what is over what; a stroke on a control
 was the grid of chips the rule was written against.
 
 **Keyboard, whole**: **the caret lives in the prompt line** — whenever
 nothing else holds the keyboard and nothing floats over the prompt — the
-ask standing included (bl-1252) — the box takes it back, at launch, after the switcher picks,
+box takes it back, at launch, after the switcher picks,
 after Esc and after an overlay closes (bl-b1a1); a keystroke never needs a
 click first. Enter sends; Shift+Enter breaks a line; `/` opens the
 menu and Tab takes a row; Ctrl+X opens the switcher; Ctrl+O opens the
 model's dropup, as `/model` and a click on the rule's model do (item 11); `/stop` and
 `/interrupt <words>` are typed, not chorded (item 3); Esc closes a dropup,
 then the overlay, then the menu, then the notice; ↑↓ walk whatever is open
-and Enter picks in a dropup; on an empty draft a digit, ↑↓ and Enter answer
-the ask; Ctrl+T unfolds the
+and Enter picks in a dropup; Ctrl+T unfolds the
 dock; in the switcher the arrows walk onto `+ new` and `+ new workspace`
 too, and Enter begins or founds (bl-f991). Every act is a slash verb or a
 key, and every key calls the door the verb calls.
@@ -5367,8 +5353,7 @@ key, and every key calls the door the verb calls.
 **What is proven, and how it stays proven.** Every assertion keeps reading the
 glyphs that reached the glass (`src/paint_probe.rs`): the rule's segments are
 runs, its selectors and a dropup's rows are tagged controls (a dropup is a
-world, `snapshot::worlds::dropped`), the menu's rows are tagged controls, an overlay is a world, and the
-ask's digits are controls the reach walk reaches. The reach bound (§4.11,
+world, `snapshot::worlds::dropped`), the menu's rows are tagged controls, and an overlay is a world. The reach bound (§4.11,
 `snapshot::reach`) tightens rather than loosens — every pane is two gestures
 from the field: `/`, the word.
 
@@ -5588,8 +5573,8 @@ as the keyboard's door and the whole seat's view.
    in faint ink under a seat of its own (`theme::paint::Row::door`), lit
    under the pointer as every door is, wearing `delete-agent`'s tag; the
    age steps left of it, and the row keeps its wash while the pointer is on
-   it. Its click asks — a confirmation standing on the box where the ask
-   stands (`bar/confirm.rs`), naming the conversation, `keep` first and
+   it. Its click asks — a confirmation standing on the box
+   (`bar/confirm.rs`), naming the conversation, `keep` first and
    `delete` after, Esc and Enter — and Ctrl+click fires the delete at once.
    It is §4.42 item 5's `/delete` by a second door and the same envelope
    (`Model::post_delete`, the one composition both go through), the seat
@@ -5758,8 +5743,8 @@ as the keyboard's door and the whole seat's view.
    elements in lists to show that you're actually about to select it*, and
    *the ^ arrow next to options menus should be a part of the button (it's a
    natural place to click)*). **One wash, one painter**: every pickable row —
-   the bar's, the switcher's, a dropup's, the completion menu's, the queue's,
-   the ask's choices — is `theme::paint::row`/`marked`, and every door that
+   the bar's, the switcher's, a dropup's, the completion menu's, the queue's
+   — is `theme::paint::row`/`marked`, and every door that
    is a run — the rule's selectors and name, the bar's pin, `+ new` and foot,
    a tab and its close — is `theme::paint::link`/`link_marked`/`tab`, one
    private `door` under all three. Under the pointer each wears
@@ -5877,10 +5862,9 @@ changes.
    item 9) stands on the rule while anything runs, the prompt line stands on
    those, and the transcript fills what is left — so the words an operator
    types are beside the words they are answering, with no line of facts
-   between. **The ask stays above the box** (§4.42 item 8): it is the
-   model's question and not a control of the chat, and the box under it is
-   where its answer is typed; it is also transient, standing only while the
-   selected conversation asks. A selector's dropup still opens upward from
+   between — **and nothing stands between them** (the ask box that stood
+   above the box while a conversation asked is removed, §4.42 item 8,
+   bl-8b6a). A selector's dropup still opens upward from
    its segment's left edge, which is now over the box: it is laid on a
    foreground layer anchored to the rule's rect, as the bar's foot lays the
    workspace's list inside the bar (§4.44 item 1), and it covers the box
@@ -5889,7 +5873,7 @@ changes.
    rule still stands whole above the rule (§4.42 item 11) — above the rule,
    under the box. **The Tab order follows**: egui walks widgets in the order
    they are laid, and bottom panels are laid in their stacking order read
-   upward — the rule, the dock, the box, the ask — so a Shift+Tab off the
+   upward — the rule, the dock, the box — so a Shift+Tab off the
    box lands on the rule's name and walks its selectors right to left, and
    a Tab off the box goes on up into the transcript; every control is one
    walk away, as before, and no binding is added to put the rule first.
@@ -6032,6 +6016,45 @@ changes.
      line, as before. **What it leaves open**: a transcript that ends in a
      tool result no driver will answer and no wound names reads as running,
      its working open, until its next entry says otherwise.
+
+     **An unanswered working never folds, and a running turn always says
+     what it is doing** (bl-8b6a). Operator ruling 2026-12-04, verbatim:
+     *"I'm not seeing the thinking or really any accessible "what is
+     happening" while the model is doing. I just got "3 tool calls". There
+     should be thinking, there should be invocations. I never got a final
+     response back from the model at all."* The session behind it: three
+     calls, then two steps that failed on a name lookup, so the transcript
+     ended on a tool result; the operator's next deposit made the turn read
+     settled, and its working folded to `+ 3 tool calls` with no answer
+     under it. So:
+     - **The counted line is for a turn whose final prose stands.** A
+       working with no final model prose after it in its turn — the turn
+       died, was stopped, or the operator spoke again first — stands open
+       with its compact steps, as it did while running. It is read off the
+       turn's shape in the projection (`role::settle` marks each row of a
+       settled turn with no `Final` model prose `Turn::Unanswered`, and the
+       working's default is open while any of its rows is not
+       `Turn::Answered`), and nothing new is stored. The `response` elbow after an open working stands only
+       before the model's own prose: a wound or a note after an unanswered
+       working is not its answer.
+     - **While the last turn runs and no row of it is in flight** — no call
+       unanswered or parked, no thought or prose streaming — **one live
+       line stands at the transcript's foot** (`rows::doing`), saying the
+       fact the shape gives: `«live» the model is thinking — no words of it
+       have arrived` where the response is open, its halves empty and the
+       stream's last delta (`Stream::last_delta`, the frame's `delta` word)
+       was reasoning; `«live» the model is responding —
+       nothing said yet` where it is open with nothing else to go on; and
+       `«live» waiting on the model` otherwise — a result the model has yet
+       to answer, between the response that called a tool and the one that
+       answers it. A tool-use being streamed is already a call row (the
+       live window's opening half), so it needs no line. No thinking text
+       is invented, and bl-beb7's rule — no header over nothing on the
+       committed read — stands: the line says the fact and nothing under it.
+       **What it leaves open**: a turn whose transcript ends in the
+       operator's own deposit reads at rest by the rule above (a stop
+       deposits too), so the wait between a sent message and the model's
+       first entry carries no line.
    An explicit toggle is remembered as before, the toolkit's memory of a
    view state — of ONE step's, in the conversation it was clicked in: every
    id under the transcript is pushed under the conversation's (bl-b83d), so
@@ -6045,8 +6068,8 @@ changes.
 6. **Every clickable element lights under the pointer** (`theme::paint`;
    bl-52bb). §4.44 item 5 gave the hover wash to every row an operator can
    pick; this item gives it to every seat that senses a click — the trail's
-   fold head, the panels' `▸` folds, the dock's line and rows, the ask's
-   cells, the overlay name lines, the queue's, records', config and tuning
+   fold head, the panels' `▸` folds, the dock's line and rows, the overlay
+   name lines, the queue's, records', config and tuning
    panes' controls, the offers page's — each through `theme::paint`'s door or
    the row idiom, or wearing egui's own button hover where it is already a
    button. The instrument is a test that hovers each tagged control of each
@@ -6205,10 +6228,11 @@ surface.
    | F1 | `/help` |
 
    with the eleven that stood (Enter, Shift+Enter, `/`, Tab, ↑↓, Esc's
-   order, Ctrl+X, Ctrl+O, Ctrl+T, the ask's digits). **Two kinds of row,
+   order, Ctrl+X, Ctrl+O, Ctrl+T, and the ask's digits — `1 to 6`, gone with
+   the ask box, bl-8b6a). **Two kinds of row,
    one table**: a *fired* row is a chord and the act it fires, run from the
    table from anywhere on the glass; a *told* row — the box's Enter, the
-   menu's Tab, the walk's arrows, the ask's digits, Esc's order — is read
+   menu's Tab, the walk's arrows, Esc's order — is read
    where it is read and stands in the table so the printed list is whole.
    PageUp and PageDown
    reach past the box because the box does not take them: a key the draft
@@ -6402,7 +6426,7 @@ content and the collapse model and lifts the shape, so the model-side and
 content rulings of §4.42–§4.47 stand as written: the slash verbs and the
 menu (§4.42 item 5), the one-overlay-at-a-time rule (item 6, amended in 7
 below), the switcher as the keyboard's door (item 7), the ask above the box
-(item 8), the dock (item 9), the selectors' dropups and the diagnostics'
+(item 8, since removed by bl-8b6a), the dock (item 9), the selectors' dropups and the diagnostics'
 facts (item 11, re-homed in 4 below), the bar (§4.44, extended in 5), the
 sent-message-on-the-glass rule, the three-stage fold and the hover wash
 (§4.45 items 4–6), every control told and keyed (§4.46 items 2–3), the
@@ -6522,6 +6546,21 @@ bar* is §4.42 item 11's rule, re-homed (item 4). *A Bot* is defined in item
      holds its steps `XXS` from its hairline and `XXS` apart; a step's
      prose stands at the row's inset, a call's card `XS` inside the step.
 
+   **An opened call shows its whole input** (bl-8b6a). Operator ruling
+   2026-12-04, verbatim: *"Bash tool call interface is good except that when
+   expanded I don't get to see the whole command. I'd like to be shown the
+   full "what ran"."* The call line's head (`rows::pair::head`) elides the
+   input at 60 characters and is kept as it is, compact and whole. Opened
+   whole, and in flight, the card carries the complete input above the
+   output, in the monospace family in `INK`, nothing elided, wrapped at the
+   width it has (`Row::input`, `rows::pair::whole`): for an object input
+   whose first value is a string, that string as written — real newlines,
+   not JSON escapes; otherwise the input pretty-printed; input that is not
+   JSON, as itself. The projection keeps it, so the painter decides
+   nothing about it. On the live lane the input is what the window carries,
+   which the server has already bounded and flattened to one line (REMOTE
+   §5.5); the committed read's entry carries it whole and replaces it.
+
 3. **Softer tones** (amending STYLE §3's *adopted verbatim*; `theme`). The
    palette's structure stands: the six-state accent ruling, the ground
    ladder, the ink scale, the four properties `theme::tests` holds (the
@@ -6554,7 +6593,7 @@ bar* is §4.42 item 11's rule, re-homed (item 4). *A Bot* is defined in item
    ruling calls it *pure extension*, and it is: the prompt line of §4.42
    item 3 gains a hairline frame at `RADIUS` with `S` of air inside, keeps
    its glyph, its hint, its growth, Enter and Shift+Enter, the slash menu
-   over it and the ask above it — and **the model and effort selectors
+   over it — and **the model and effort selectors
    leave the rule for the box's trailing end**, as pills: the same two
    doors (`Selector::Model`, `Selector::Effort`), the same words, the same
    `⏶ ↻ ✔` marks, the same dropups opening upward — now from the box's
@@ -7329,7 +7368,8 @@ named.
 | `src/ui/model/tuning.rs` | the tuning pane between frames — a two-state enum rather than a flag beside an option — and the four acts its controls spend. | ~190 |
 | `src/ui/tuning/offers.rs` | what a provider row offers, on the tuning pane (§4.17): the error-accent mark on a row whose model its provider's listing lacks, and the offered ids under the editor, each filling the model field. Split from `tuning.rs` on the read's seam — `roles` there, `models` here. | ~55 |
 | `src/ui/model/tuning/offers.rs` | the offerings between frames (§4.17): which provider rows the pane asks, each stamped answer filed under its row, and the one fact a listing in hand supports — absence is not evidence. | ~70 |
-| `src/ui/queue.rs` | the decision queue (§4.19): the union across channels, a section a server (bl-52d2), every line a row can carry with the flag leading, the acknowledgement, the choices `ask::choices` offers a held row — the three verdicts, and `pass` at each wider reach the row permits, each naming its reach for itself (§4.34, PROTOCOL 18; bl-da16) — and the way out to the conversation. Its beats split at the cap on the subject's own seam — `tests.rs` is what the pane says, `tests/answer.rs` the one act whose subject is the invocation behind the row. | ~250 |
+| `src/ui/queue/choice.rs` | **a row's choices** (§4.42 item 8; bl-da16): `seen`, and where a call is parked `pass` at each reach the held row's `scopes` lists, `refuse` and `hold` — the one list, moved whole from the retired ask box (bl-8b6a) — with each choice's words, help sentence and op, and `answer`, which spends one. | ~110 |
+| `src/ui/queue.rs` | the decision queue (§4.19): the union across channels, a section a server (bl-52d2), every line a row can carry with the flag leading, the acknowledgement, the choices `choices` (`queue/choice.rs`) offers a held row — the three verdicts, and `pass` at each wider reach the row permits, each naming its reach for itself (§4.34, PROTOCOL 18; bl-da16) — and the way out to the conversation. Its beats split at the cap on the subject's own seam — `tests.rs` is what the pane says, `tests/answer.rs` the one act whose subject is the invocation behind the row. | ~250 |
 | `src/ui/clear.rs` | the place a trail is cut in (§4.35): the servers the cut reaches, named; the way out first; and the act last, with no arming because the wire offers no field to arm on. | ~100 |
 | `src/ui/trail.rs` | the trail (§4.27): the union across channels, what ran and how it ended in the server's words, and the standing that is silence for a clean run and its own word for every other. | ~150 |
 | `src/ui/records.rs` | the records pane (§4.18): the frame, the steps half and the files half, every empty state its own sentence, every line a pure function beside the paint. Its five other halves are files of their own (§4.29, §4.30). | ~275 |
@@ -7405,18 +7445,16 @@ named.
 | `src/ui/model/fill.rs` | which box on the composer was asked for the cursor — the two parameter boxes a row menu names (§4.23), and the draft itself, which the server row's `+` names (§4.39) — and the one door that goes there. Taken once, by the frame that paints the box. | ~95 |
 | `src/ui/chat.rs` | the transcript read by its gutter and its bubble (§4.42, §4.45): the glyph per speaker, each block on the fill its role wears, the turn's working gathered into one block on the trail's bubble, the `response` line while that block is open and the hairline between turns, and the sent row in the pending ink at the end. | ~180 |
 | `src/ui/chat/scroll.rs` | a scroll the keyboard asked of the transcript (§4.46 item 3): the ask held in the toolkit's memory across the frame, spent inside the area as a page or an end, the area built unstuck and uneased on that frame, and how far down it stands written back for the suite. | ~70 |
-| `src/ui/chat/working.rs` | the working in three stages (§4.45 item 5): the grouping's counted line as a door, each step whole while in flight or compact once finished — a call's line and one elided line of its output, a note one elided line — each compact step a door that opens it whole in place, the defaults from the turn's state and a toggle remembered. | ~160 |
-| `src/ui/chat/trail.rs` | one step of the working, whole (§4.42 item 4, §4.45 item 5): its mark on its stem, its name — a door that shuts it where it was opened from compact — a result folded to its head, and an intermediate prose on its own fill inside the working's. | ~100 |
+| `src/ui/chat/working.rs` | the working in three stages (§4.45 item 5): the grouping's counted line as a door, each step whole while in flight or compact once finished — a call's line and one elided line of its output, a note one elided line — each compact step a door that opens it whole in place, the defaults from the turn's state (open unless its turn is answered, bl-8b6a) and a toggle remembered. | ~160 |
+| `src/ui/chat/trail.rs` | one step of the working, whole (§4.42 item 4, §4.45 item 5): its mark on its stem, its name — a door that shuts it where it was opened from compact — a result folded to its head, and an intermediate prose on its own fill inside the working's; a call's card carries its whole input above its output (bl-8b6a). | ~200 |
 | `src/ui/chat/panel.rs` | the two cards at the head of the pane (§4.42): the conversation's facts, and the seat's — each server with what it holds, the version, the two ways in — where nothing is selected. | ~120 |
-| `src/ui/ask.rs` | **the ask** (§4.42): the selected conversation's queue row above the rule while it asks — its words, its choices as numbered rows (the one list the queue pane paints too; the `pass` reaches follow the held row's `scopes`, bl-da16, `tests/scopes.rs`), faint while its server will not dial. | ~270 |
-| `src/ui/ask/keys.rs` | the digit, the arrows and Enter an empty prompt lends the ask, and the field's hint while it asks, worded from the cells on offer (bl-1252; bl-0531; `tests/hint.rs`). | ~75 |
 | `src/ui/dock.rs` | **the live dock** (§4.42): what runs under the aimed workspace, one line — a door — above the rule or a row apiece when Ctrl+T unfolds it. | ~100 |
 | `src/ui/chat/rows.rs` | one conversation as rows: every committed entry, projected, with the live fold painted in the `Streaming` entry's place and nowhere else (§4.9, bl-f6b5). | ~160 |
-| `src/ui/chat/rows/row.rs` | one row of the pane: what it is made of, the entry it was projected from (§4.47), and the few ways one is born (bl-1d79). | ~110 |
+| `src/ui/chat/rows/row.rs` | one row of the pane: what it is made of, the entry it was projected from (§4.47), its turn's state — running, answered or not (`Turn`) — and a call's whole input (bl-8b6a), and the few ways one is born (bl-1d79). | ~140 |
 | `src/ui/chat/procedures.rs` | a procedure run as a marker on the message that fired it (§4.47): the lines a `reply/rail` card with `procedure` paints above the entry its notch seats, and the one line a run reads as in either pane. | ~60 |
-| `src/ui/chat/rows/live.rs` | the turn that has not settled — the two halves of the prose and the tool window under them, plus `half`, the rule both routes share and neither may copy. | ~105 |
+| `src/ui/chat/rows/live.rs` | the turn that has not settled — the two halves of the prose and the tool window under them, plus `half`, the rule both routes share and neither may copy; and `doing`, the one live line a running turn with nothing in flight stands at the foot (§4.45 item 5; bl-8b6a). | ~180 |
 | `src/ui/chat/rows/sent.rs` | what this seat sent, as rows (§4.45 item 4): `whole`, the pane as data — the committed rows and the live fold, then one operator row per standing record for the selected conversation, pending until acknowledged — which paints what stands and retires nothing. | ~40 |
-| `src/ui/chat/rows/role.rs` | a row's role (§4.45 item 7): whose weight a delivered message is said in, the bubble a row is born on, and the pass over each turn's shape that makes prose a trail follows — or the running turn's — intermediate and marks the running turn's rows live. | ~80 |
+| `src/ui/chat/rows/role.rs` | a row's role (§4.45 item 7): whose weight a delivered message is said in, the bubble a row is born on, and the pass over each turn's shape that makes prose a trail follows — or the running turn's — intermediate, marks the running turn's rows live and a turn with no final model prose unanswered (bl-8b6a). | ~90 |
 | `src/ui/chat/code.rs` | fenced code in what was said (bl-beef): the split on fences, pure, and the block painted monospace on the surface, scrolled sideways rather than wrapped. | ~100 |
 | `src/ui/chat/code/inline.rs` | the prose between fences (bl-f5a7): code spans and heading lines split, pure, and laid as one wrapped job with each run in its face. | ~115 |
 | `src/ui/chat/fold.rs` | what a machine's answer hides when it is folded, and the two counts a reader chooses between. | ~90 |
@@ -7461,7 +7499,7 @@ named.
 | `assets/lernie.desktop` | the freedesktop entry: how a Wayland compositor finds the mark at all. | config |
 | `src/paint_probe.rs` | **the one paint walk**, and its projections. `cfg(test)`. | ~160 |
 | `src/snapshot.rs` | **the seat rendered off-screen**: the matrix's sizes, where a shot lands, and the one settled frame. Every size is judged — the width gate went with bl-dfda, the policy now answering at every width. `cfg(test)`. | ~120 |
-| `src/snapshot/worlds/column.rs` | the column's own states — the ask, the dock, the tabs, the notice — split from `worlds.rs` at the cap. `cfg(test)`. | ~60 |
+| `src/snapshot/worlds/column.rs` | the column's own states — a conversation asking, the dock, the tabs, the notice — split from `worlds.rs` at the cap. `cfg(test)`. | ~60 |
 | `src/snapshot/worlds/covered.rs` | the covered states, one world per pane that stands over the conversation, each answered because an unanswered pane offers no control at all and `PARITY.md` §5 reads unproven as red. `cfg(test)`. | ~175 |
 | `src/snapshot/worlds.rs` | the named world states the matrix photographs, each in both modes (§4.48 item 8) — the shapes the window takes with nothing covering it, the covered ones being `worlds/covered.rs`'s; built from the window fixtures rather than from a second set — the first-run one seeded the way `src/main.rs` seeds a roster, because an empty `Vec` of channels is a state no box reaches and no pane has a sentence for, and the accordion's one photographing a seat with one server open and another closed, which a one-server seat never is. The whole screen set is part of the parity instrument, which is why every pane's world is here and why each is answered. `cfg(test)`. | ~160 |
 | `src/snapshot/reach.rs` | assertion (a): the walk to each of the seat's seven covered panes and back, asked of the accessibility tree. Two legs per pane, and three in the narrow shape — the length is the bound, and the bound is a fact about the shape. `cfg(test)`. | ~175 |

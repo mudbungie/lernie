@@ -1,61 +1,47 @@
 //! **The reaches `pass` is offered at follow the held row** (yog bl-0da6;
-//! bl-da16): the rows, the digits that number them, the hint that counts
-//! them, and the queue pane reading the same list.
+//! bl-da16): the list, in the wire's order, and what each choice says and
+//! fires.
 
-use super::super::{Choice, choices, pick, row};
-use crate::paint_probe::frame::Window;
-use crate::test_support::window::asked;
-use crate::ui::Model;
-use serde_json::json;
+use super::{Choice, choices};
+use crate::reply::queue::QueueRow;
+use crate::test_support::window::queued;
 
-/// The asking model, its held row listing `scopes`.
-fn listing(scopes: &[&str]) -> Model {
-    let mut model = asked();
-    let held = model.waiting[0].rows[0]
-        .held
-        .as_mut()
-        .expect("a parked call");
+/// The queue's held row, listing `scopes`.
+fn listing(scopes: &[&str]) -> QueueRow {
+    let mut row = queued().waiting[0].rows[0].clone();
+    let held = row.held.as_mut().expect("a parked call");
     held.scopes = scopes.iter().map(|s| (*s).to_owned()).collect();
-    model
+    row
 }
 
-/// The words on the rows a model's selected conversation is offered.
-fn words(model: &Model) -> Vec<String> {
-    let (_, held) = row(model).expect("a row");
-    choices(&held).into_iter().map(Choice::word).collect()
+/// The words on the choices a row is offered.
+fn words(row: &QueueRow) -> Vec<String> {
+    choices(row).into_iter().map(Choice::word).collect()
+}
+
+/// **The choices are the queue's acts**: `seen` alone where nothing is
+/// parked; `seen`, the reaches of `pass`, then `refuse` and `hold` where a
+/// call is — each firing the queue's own op.
+#[test]
+fn the_choices_are_the_queue_s_acts() {
+    let quiet = QueueRow {
+        held: None,
+        ..listing(&[])
+    };
+    assert_eq!(choices(&quiet), vec![Choice::Seen]);
+    assert_eq!(Choice::Seen.op(), "seen");
+    assert_eq!(Choice::Verdict("pass", "call").op(), "answer");
 }
 
 /// **A row that lists `call` alone offers no wider pass**: a secret or
 /// destructive call, which the server answers for the call in front of the
-/// operator and refuses at any other reach — so the rows are the four that
-/// go through, numbered as four, with the digits and the hint counting the
-/// same.
+/// operator and refuses at any other reach.
 #[test]
 fn a_row_that_lists_call_alone_offers_no_wider_pass() {
-    let mut model = listing(&["call"]);
-    assert_eq!(words(&model), vec!["seen", "pass", "refuse", "hold"]);
     assert_eq!(
-        super::super::hint(&model),
-        "it is asking — 1–4 answers, or say it — Enter sends"
+        words(&listing(&["call"])),
+        vec!["seen", "pass", "refuse", "hold"]
     );
-    // Two frames, because a bottom panel sizes from the last one.
-    let window = Window::new();
-    window.text(|ctx| crate::ui::render(ctx, &mut model));
-    let text = window.text(|ctx| crate::ui::render(ctx, &mut model));
-    for said in ["1. seen", "2. pass", "3. refuse", "4. hold", "1–4 answers"] {
-        assert!(text.contains(said), "{said:?}:\n{text}");
-    }
-    assert!(!text.contains("for this"), "{text}");
-    assert!(pick(&mut model, 4));
-    assert_eq!(
-        model.outbox.last().map(|p| p.envelope["verdict"].clone()),
-        Some(json!("hold"))
-    );
-    assert_eq!(
-        model.outbox.last().map(|p| p.envelope["scope"].clone()),
-        Some(json!("call"))
-    );
-    assert!(!pick(&mut model, 5), "no fifth row");
 }
 
 /// **A row that lists all three offers the five verdicts**, in the wire's

@@ -30,8 +30,6 @@
 
 /// The `act:<op>` token a control carries so interface drift is catchable.
 pub mod act;
-/// The ask: the selected conversation's decision above the prompt (§4.42).
-pub mod ask;
 /// The bar: the aimed workspace's conversations down the left edge (§4.44).
 pub mod bar;
 /// The ball pane: the board, the bindings, and what the aimed workspace holds.

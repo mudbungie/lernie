@@ -28,8 +28,8 @@
 //! this seat cannot address, and the row says why in the roster's own words —
 //! `crate::ui::model::queue::Model::workspace` is the one place that resolution is
 //! asked, so this pane holds no opinion about how a workspace is addressed. **The
-//! acts are `crate::ui::ask::choices`, read and spent here as there** (bl-da16):
-//! one list, so the reaches a held row permits are decided once.
+//! acts are [`choices`]** (bl-da16; moved here whole from the retired ask box,
+//! bl-8b6a): one list, so the reaches a held row permits are decided once.
 //!
 //! # What is painted is words, computed beside the paint
 //!
@@ -179,9 +179,9 @@ fn acts(ui: &mut egui::Ui, model: &mut Model, channel: &Channel, row: &QueueRow)
         );
         return;
     }
-    let offered = crate::ui::ask::choices(row);
+    let offered = choices(row);
     let mut taken = None;
-    let mut seat = |ui: &mut egui::Ui, choice: &crate::ui::ask::Choice| {
+    let mut seat = |ui: &mut egui::Ui, choice: &Choice| {
         let seat = theme::paint::button(ui, &choice.word(), true, &choice.help());
         crate::ui::act::tag(&seat, &[choice.op()]);
         if seat.clicked() {
@@ -230,7 +230,7 @@ fn acts(ui: &mut egui::Ui, model: &mut Model, channel: &Channel, row: &QueueRow)
         });
     }
     if let Some(choice) = taken {
-        crate::ui::ask::answer(model, channel, row, choice);
+        answer(model, channel, row, choice);
     }
 }
 
@@ -288,6 +288,10 @@ pub fn parked(row: &QueueRow) -> Option<String> {
 pub fn signalled(row: &QueueRow) -> Option<String> {
     row.why("  ")
 }
+
+/// A row's choices: the one list of what can be done about it.
+mod choice;
+pub use choice::{Choice, answer, choices};
 
 #[cfg(test)]
 mod tests;

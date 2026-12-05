@@ -6,7 +6,7 @@
 //! **Two kinds of row, one table.** A *fired* row is a chord and the act it
 //! fires, run here from anywhere on the glass — the box included, because a
 //! chord is not a key a box takes. A *told* row is a key read where it is
-//! read — the box's Enter, the menu's Tab, the ask's digits, the walk's
+//! read — the box's Enter, the menu's Tab, the walk's
 //! arrows, Esc's order — and stands in the table so the printed list is
 //! whole without a second list beside it. One table rather than two because
 //! the reader's question is *what does the keyboard do*, and the answer has
@@ -110,7 +110,6 @@ pub const BINDINGS: &[Binding] = &[
         "Esc",
         "closes a dropup, then the overlay, then the menu, then a rail, then the notice",
     ),
-    Binding::told("1 to 6", "answers the question it is asking, by its number"),
     Binding::fired(
         Chord::ctrl(Key::X),
         Act::Switch,

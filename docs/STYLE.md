@@ -36,6 +36,13 @@ it looks like and where a person's eye goes first.
    seen is a focus nobody can use (DESIGN §4.11). The window
    it replaces was a grid of grey chips — every act a bordered button, every
    pane a framed box — and a grid of chips is a face with no hierarchy.
+   **Relaxed 2026-12-06 (bl-7d9f; operator ruling).** The rule above was inferred
+   from a wish for a modern look and was read more strongly than it was
+   meant. **A control may be bordered**: a button, a field or a chip may wear
+   a `HAIRLINE` wherever that is what makes it read as a thing to press. What
+   stays refused is what the rule was written against — the grid of grey
+   chips and the pane boxed for its own sake. A bare
+   control is still permitted; neither form is a defect.
 3. **One module.** `src/ui/theme.rs` holds every byte, size and gap;
    `src/ui/theme/visuals.rs` is the one adapter into egui, installing the
    tokens as a `Style` at the top of every frame; `rules/no-literal-colour.yml`

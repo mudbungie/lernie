@@ -19,21 +19,18 @@
 //! seat's leaf↔host mapping is read, and a row no roster row matches is
 //! painted as unaddressable rather than aimed by a guess.
 //!
-//! # Three optional objects, and each absence is a reading
+//! # Two optional objects, and each absence is a reading
 //!
-//! [`QueueRow::flag`] is `null` when nobody raised one, [`QueueRow::held`] is
-//! `null` when no invocation is parked at the conversation's capability
-//! boundary, and [`QueueRow::failure`] is `null` — rather than absent — when
-//! the latest model call did not fail, because the encoder that spells `held`
-//! that way spells this one the same. All three are `None` here and none is
-//! defaulted to an empty string: *nobody flagged this* and *somebody flagged it
-//! and left no words* are two claims, and the wire keeps them two.
+//! [`QueueRow::flag`] is `null` when nobody raised one, and
+//! [`QueueRow::failure`] is `null` — rather than absent — when the latest
+//! model call did not fail. Both are `None` here and neither is defaulted to
+//! an empty string: *nobody flagged this* and *somebody flagged it and left
+//! no words* are two claims, and the wire keeps them two.
 //!
 //! # The signals are a vocabulary, so they ride verbatim
 //!
 //! `signals` is the same open set the conversation list's tokens are —
-//! [`super`]'s rung 3 — and PROTOCOL 4's `flagged` joined `held` and `mail` in
-//! it. A new word in an existing vocabulary is not a shape change: the pane
+//! [`super`]'s rung 3 — and PROTOCOL 4's `flagged` joined `mail` in it. A new word in an existing vocabulary is not a shape change: the pane
 //! paints each one as itself, so a token this build has never seen costs a
 //! badge and not a decode.
 
@@ -101,8 +98,6 @@ pub struct QueueRow {
     /// **The flag somebody raised on it**, which is the whole point of a queue:
     /// a second party asking the operator to look, in their own words (§9.11).
     pub flag: Option<Flag>,
-    /// The invocation parked at the conversation's capability boundary.
-    pub held: Option<Held>,
 }
 
 /// A raised flag: when, and why in the raiser's own words.
@@ -110,49 +105,6 @@ pub struct QueueRow {
 pub struct Flag {
     pub at: String,
     pub reason: String,
-}
-
-/// **An invocation parked at the capability boundary**: the tool, the call it
-/// belongs to, and why it stopped there.
-///
-/// It is read and painted because it is what makes a row *answerable* rather
-/// than merely readable — and the control that releases or declines it is
-/// `answer`, which belongs to the tool-host surface this seat does not have
-/// (`parity.toml`, bl-e53c). The fact is on the glass; the gesture is filed.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Held {
-    pub tool: String,
-    pub tool_use: String,
-    pub reason: String,
-    /// **The scope words an answer may take for this hold** (yog bl-0da6;
-    /// bl-da16), in the wire's own order — `call` alone for a secret or
-    /// destructive call, which the server answers for the call in front of
-    /// the operator and never for a class of calls to come, all three
-    /// otherwise. It rides the row because the classification does: a seat
-    /// that read the permitted reach out of `reason`'s prose would be
-    /// re-deriving at this end what the server already decided. **Empty is
-    /// *the server did not say*** — an older server wrote no such key — and
-    /// the seat then offers every reach it knows and lets the refusal land on
-    /// the rule, as it did before the key existed.
-    pub scopes: Vec<String>,
-}
-
-impl Held {
-    /// **What is parked, as one line** — the one place that choice is made for
-    /// every surface that names a hold (bl-9f2b, bl-bf80; `QueueRow::why` one
-    /// noun over): the server's own sentence where it wrote one, which already
-    /// opens with the tool and what it was about to do (yog `control::reason`:
-    /// *Bash {"command":…} classified open-world (…)*), and the bare tool name
-    /// only where it did not. A seat that wrote the tool ahead of the sentence
-    /// named it twice. The sentence is never parsed (REMOTE §9.26); the
-    /// `tool_use` id is not in it, so a line that spends the id adds it itself.
-    pub(crate) fn what(&self) -> &str {
-        if self.reason.is_empty() {
-            &self.tool
-        } else {
-            &self.reason
-        }
-    }
 }
 
 impl QueueRow {
@@ -183,7 +135,6 @@ pub(crate) fn row(value: &Value) -> Result<QueueRow, String> {
         says: fields::opt_text(obj, "says")?.filter(|said| !said.is_empty()),
         failure: fields::opt_text(obj, "failure")?,
         flag: fields::nested(obj, "flag", flag)?,
-        held: fields::nested(obj, "held", held)?,
     })
 }
 
@@ -200,16 +151,6 @@ fn flag(obj: &Map<String, Value>) -> Result<Flag, String> {
     Ok(Flag {
         at: fields::text(obj, "at")?,
         reason: fields::text(obj, "reason")?,
-    })
-}
-
-/// The parked invocation, strictly.
-fn held(obj: &Map<String, Value>) -> Result<Held, String> {
-    Ok(Held {
-        tool: fields::text(obj, "tool")?,
-        tool_use: fields::text(obj, "tool_use")?,
-        reason: fields::text(obj, "reason")?,
-        scopes: fields::strings(obj, "scopes")?,
     })
 }
 

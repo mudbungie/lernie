@@ -1,4 +1,4 @@
-//! The table's reading: every row and rate, the three absences, and the two
+//! The table's reading: every row and rate, the two absences, and the
 //! sentences the surfaces say it in.
 
 use serde_json::{Value, json};
@@ -10,12 +10,12 @@ fn read(value: &Value) -> Result<Prices, String> {
     prices(value.as_object().expect("an object"))
 }
 
-/// A whole receipt: two rows (a wildcard and a subscription), the bound, the
-/// spend as a floor, and what the ceiling act woke.
+/// A whole receipt: two rows (a wildcard and a subscription), the bound, and
+/// the spend as a floor.
 #[test]
-fn a_whole_table_reads_with_its_bound_spend_and_release() {
+fn a_whole_table_reads_with_its_bound_and_spend() {
     let table = read(&json!({
-        "kind": "prices", "ok": true, "ceiling": 25, "released": 2,
+        "kind": "prices", "ok": true, "ceiling": 25,
         "rows": [
             { "provider": "anthropic", "model": "*", "input": 3, "output": 15,
               "cache_read": 0.3, "cache_write": 3.75 },
@@ -43,14 +43,10 @@ fn a_whole_table_reads_with_its_bound_spend_and_release() {
         })
     );
     assert_eq!(table.standing(), "at least $4.25 spent of a $25 ceiling");
-    assert_eq!(
-        table.woke().as_deref(),
-        Some("the ceiling released 2 parked conversation(s)")
-    );
 }
 
-/// **The three absences are readings**: no bound, no priced spend, and a
-/// receipt that woke nothing — each said rather than zeroed.
+/// **The two absences are readings**: no bound and no priced spend — each
+/// said rather than zeroed.
 #[test]
 fn an_empty_table_reads_its_absences_as_facts() {
     let table =
@@ -58,7 +54,6 @@ fn an_empty_table_reads_its_absences_as_facts() {
     assert!(table.rows.is_empty());
     assert_eq!(table.ceiling, None);
     assert_eq!(table.spent, None);
-    assert_eq!(table.woke(), None);
     assert_eq!(table.standing(), "nothing priced spent, no ceiling");
     let nulled = read(&json!({ "rows": [], "ceiling": null })).expect("a null bound reads");
     assert_eq!(nulled.ceiling, None);

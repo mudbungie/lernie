@@ -1,19 +1,11 @@
 //! What the decision queue says in every state it can be in, the sentences
 //! computed beside the paint read as values, and the two controls driven.
-//!
-//! The capability answer's beats — the verdicts, and the two wider reaches
-//! PROTOCOL 18 gave them — are [`answer`], on the seam that subject already
-//! has: this file is what the pane SAYS, and that one is the one act on it
-//! whose subject is the invocation behind the row rather than the row.
-
-mod answer;
 
 use super::{
-    GO, HEADING, NOT_ANSWERED, NOTHING, SEEN, WORD, flagged, headline, mark, parked, render,
-    signalled,
+    GO, HEADING, NOT_ANSWERED, NOTHING, SEEN, WORD, flagged, headline, mark, render, signalled,
 };
 use crate::paint_probe::frame::Window;
-use crate::test_support::window::{HELD_SAYS, click, escape, pane, queued, seated, seen, waiting};
+use crate::test_support::window::{click, escape, pane, queued, seated, seen, waiting};
 use crate::ui::{Asking, Model, theme};
 
 /// A closed pane paints nothing and says so, which is what lets the shell put
@@ -28,8 +20,8 @@ fn a_shut_pane_paints_nothing_and_reports_it() {
 }
 
 /// **The answered pane paints the whole ask**: the section it came down, the
-/// headline, the flag that is the point of it, the failure clause, the parked
-/// invocation, the signals, the preview and both controls.
+/// headline, the flag that is the point of it, the failure clause,
+/// the signals, the preview and both controls.
 #[test]
 fn the_answered_pane_paints_every_line_a_row_can_carry() {
     let mut model = queued();
@@ -42,8 +34,7 @@ fn the_answered_pane_paints_every_line_a_row_can_carry() {
         "2 under it",
         "flagged 2026-09-01T22:10Z — it is rewriting an unrelated crate",
         "Unauthorized",
-        &format!("waiting for your approval: {HELD_SAYS}"),
-        "held  mail  flagged",
+        "mail  flagged",
         "it stopped on the third attempt",
         crate::ui::roster::NO_NAME_HERE,
         SEEN,
@@ -86,33 +77,11 @@ fn every_empty_state_is_its_own_sentence() {
     }
 }
 
-/// **The parked line names the tool once** (bl-9f2b): the server's own hold
-/// sentence opens with the tool and what it was about to do, so it carries the
-/// line alone; the bare tool name stands in only where no sentence came.
-#[test]
-fn the_parked_line_names_the_tool_once() {
-    let model = queued();
-    let row = &model.waiting[0].rows[0];
-    let said = parked(row).expect("a parked call");
-    assert_eq!(said, format!("waiting for your approval: {HELD_SAYS}"));
-    assert_eq!(said.matches("Bash").count(), 1, "{said}");
-    let mut unsaid = row.clone();
-    unsaid.held.as_mut().expect("a parked call").reason.clear();
-    assert_eq!(
-        parked(&unsaid).as_deref(),
-        Some("waiting for your approval: Bash")
-    );
-}
-
-/// **A row nobody flagged, nothing parked and no token names says none of the
-/// three** — an absence painted as a line would state a fact nobody stated.
+/// **A row nobody flagged and no token names says neither** — an absence painted as a line would state a fact nobody stated.
 #[test]
 fn the_absences_paint_nothing_at_all() {
     let row = waiting("home", "c-2");
-    assert_eq!(
-        (flagged(&row), parked(&row), signalled(&row)),
-        (None, None, None)
-    );
+    assert_eq!((flagged(&row), signalled(&row)), (None, None));
     assert_eq!(headline(&row), "c-2  on home  7s");
     assert_eq!(
         mark(&row).0,
@@ -212,10 +181,6 @@ fn every_row_wears_the_attention_rule_and_none_wears_the_brand() {
             theme::accent(theme::State::Annotation),
         ),
         ("Unauthorized", theme::accent(theme::State::Error)),
-        (
-            "waiting for your approval",
-            theme::accent(theme::State::Annotation),
-        ),
         ("it stopped on the third attempt", theme::INK_WEAK),
     ] {
         let run = runs
@@ -259,8 +224,8 @@ fn a_row_says_why_in_the_server_s_words() {
         render(ui, &mut model);
     });
     assert!(painted.contains(says), "{painted}");
-    assert!(!painted.contains("held  mail  flagged"), "{painted}");
+    assert!(!painted.contains("mail  flagged"), "{painted}");
     let row = model.waiting[0].rows[0].clone();
     let unsaid = crate::reply::queue::QueueRow { says: None, ..row };
-    assert_eq!(signalled(&unsaid).as_deref(), Some("held  mail  flagged"));
+    assert_eq!(signalled(&unsaid).as_deref(), Some("mail  flagged"));
 }

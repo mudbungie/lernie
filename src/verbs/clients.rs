@@ -23,8 +23,7 @@
 //!   seat and foot share one identity would have its work handed to the window
 //!   and never completed, and its foot's own read refused in band as a second
 //!   reader (§5.1). The invocation rows a foot is handed are its own; what an
-//!   operator sees of one is the queue row's parked call (§4.19) and the step
-//!   drill-in's record (bl-3257).
+//!   operator sees of one is the step drill-in's record (bl-3257).
 //! - **`advertise` is the machine's statement about itself.** A seat that
 //!   presented a set would be claiming to be a tool host, and the set it
 //!   replaced would be a real machine's.

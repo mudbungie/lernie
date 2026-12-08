@@ -33,13 +33,12 @@ const ARMED: &str = "armed";
 /// what says so (bl-b8f7).
 const ACKED: &str = "acked";
 const TRAIL_CLEARED: &str = "trail-cleared";
-/// The capability boundary's two receipts (§4.34). They answer to no type of
-/// their own either: each is a handful of scalars about an act just performed,
-/// and a struct holding them would be a type with one reader and one painter.
-const ANSWERED: &str = "answered";
+/// The capability boundary's receipt (§4.34). It answers to no type of its
+/// own either: it is one scalar about an act just performed, and a struct
+/// holding it would be a type with one reader and one painter.
 const FLOORED: &str = "floored";
 /// The candidate family's two receipts (§4.36). They answer to no type of
-/// their own for [`ANSWERED`]'s reason: each is a handful of scalars about an
+/// their own for [`FLOORED`]'s reason: each is a handful of scalars about an
 /// act just performed, and the spread's own answer is a list of a type that
 /// already exists.
 const DELIVERED: &str = "delivered";
@@ -79,13 +78,6 @@ fn decode(frame: &Value) -> Result<Read, String> {
         queue::KIND => Reply::Attention(fields::rows(obj, queue::row)?),
         queue::ACKNOWLEDGED => Reply::Acknowledged(queue::acknowledged(obj)?),
         FLAGGED => Reply::Flagged,
-        ANSWERED => Reply::Answered {
-            tool: fields::text(obj, "tool")?,
-            tool_use: fields::text(obj, "tool_use")?,
-            verdict: fields::text(obj, "verdict")?,
-            scope: fields::text(obj, crate::verbs::capability::SCOPE)?,
-            advanced: fields::flag(obj, "advanced")?,
-        },
         FLOORED => Reply::Floored {
             standing: fields::flag(obj, "standing")?,
         },

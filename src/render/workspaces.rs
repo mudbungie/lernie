@@ -4,7 +4,7 @@
 //! ([`super::chat`]) because a transcript is a different shape: a listing of
 //! prose rather than a listing of rows.
 
-use crate::reply::queue::{Held, QueueRow};
+use crate::reply::queue::QueueRow;
 use crate::reply::roster::Workspaces;
 use crate::reply::spend::Cost;
 use crate::reply::stream::window::Window;
@@ -61,7 +61,7 @@ pub(super) fn attention(rows: &[QueueRow]) -> String {
     let painted = rows
         .iter()
         .map(|row| {
-            let head = line(vec![
+            line(vec![
                 Some(format!("{}/{}", row.workspace, row.display)),
                 Some(row.state.label()),
                 when(row.uncertain, "(uncertain)"),
@@ -70,18 +70,10 @@ pub(super) fn attention(rows: &[QueueRow]) -> String {
                 row.why(", "),
                 clause("flagged:", row.flag.as_ref().map(|f| f.reason.as_str())),
                 clause("failed:", row.failure.as_deref().map(brief).as_deref()),
-            ]);
-            line_over(&head, row.held.as_ref().map(parked))
+            ])
         })
         .collect();
     listing("waiting on you", painted, "nothing is waiting on you")
-}
-
-/// A parked invocation, as the sentence that says what it is waiting for —
-/// the server's own ([`Held::what`], bl-bf80), keyed by the `tool_use` id the
-/// sentence does not carry and the tool window is keyed by (REMOTE §5.5).
-pub(super) fn parked(held: &Held) -> String {
-    format!("held ({}): {}", held.tool_use, held.what())
 }
 
 /// **One frame of the live tail: what LANDED, and nothing else.**
@@ -158,35 +150,6 @@ pub(crate) fn at_rest(agent: &str, state: &str, secs: i64) -> String {
     ))
 }
 
-/// **The line a watch ends on when the conversation is HELD** (bl-3a1f; REMOTE
-/// §5.5, PROTOCOL 18) — which is a rest, and is not the rest above.
-///
-/// The state read alone says `quiescent`, and [`at_rest`]'s sentence is then
-/// false in the only two words that matter: something more *will* arrive, and
-/// neither remedy it names will make it. A park is the conversation waiting on
-/// the **operator**, who is the person reading this line, so the line names the
-/// call, the control's own reason for holding it, and the one gesture that
-/// lifts it. On a foot lane every call to a non-shell tool is held, which makes
-/// this most of the endings rather than a corner.
-///
-/// The remedy is spelled with the address the watch was aimed at, because a
-/// sentence an operator has to complete from memory is a sentence they will
-/// complete wrongly.
-///
-/// The call is named by its `tool_use` id and said in the server's own hold
-/// sentence ([`Held::what`], bl-bf80), which opens with the tool: writing the
-/// tool ahead of it named the tool twice.
-pub(crate) fn held_at(agent: &str, workspace: &str, held: &Held, secs: i64) -> String {
-    narrated(&format!(
-        "{agent} is holding call {} for your answer after {} — {}; release or decline it \
-         with `lernie answer {workspace} {agent} pass|refuse` (a third word widens the \
-         answer to every call like it)",
-        held.tool_use,
-        age(secs),
-        held.what()
-    ))
-}
-
 /// **The line a watch says while it waits for a driver to take mail** (bl-87ab,
 /// bl-3ecd) — which conversation, the rest the server reported, and how much is
 /// waiting. It is said once per watch, not once per look: the hold is the
@@ -221,32 +184,18 @@ fn running(call: &Window) -> String {
         Some(status(call)),
         Some(call.tool.clone().unwrap_or_else(|| call.tool_use.clone())),
         call.input.as_deref().map(brief),
-        call.held.as_deref().map(brief),
     ])
 }
 
-/// **The word a call is in, and the order is the order the transitions
-/// happen in** (REMOTE §5.5, PROTOCOL 18). A capture that landed is the last
-/// word about a call, so an exit code outranks the park it was released from;
-/// a park outranks *running*, because a held call is not running and saying it
-/// was is the whole defect this closes — on a foot lane every call to a
-/// non-shell tool is held, so it is most of the conversation.
+/// **The word a call is in**: a capture that landed says its exit code, and a
+/// call with none is still running (REMOTE §5.5 — presence is the status).
 fn status(call: &Window) -> String {
-    if let Some(code) = call.exit_code {
-        return format!("exit {code}");
-    }
-    if call.held.is_some() {
-        return HELD.to_owned();
-    }
-    RUNNING.to_owned()
+    call.exit_code
+        .map_or_else(|| RUNNING.to_owned(), |code| format!("exit {code}"))
 }
 
 /// What a call with no exit code yet is said to be doing.
 const RUNNING: &str = "running";
-
-/// What a call the capability boundary parked is said to be doing — the agent
-/// row's own word (`parked`, above), so one park reads the same on both reads.
-const HELD: &str = "held";
 
 /// A turn in progress: what it is thinking, and what it has said.
 pub(super) fn tail(thinking: &str, text: &str) -> String {

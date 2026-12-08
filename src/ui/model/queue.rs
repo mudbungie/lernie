@@ -1,5 +1,5 @@
 //! **The decision queue between frames** (bl-f0ef): open or not, what each
-//! channel last said was asking, and the two acts its rows spend.
+//! channel last said was asking, and the one act its rows spend.
 //!
 //! # The first pane whose subject is not a focus
 //!
@@ -29,8 +29,7 @@
 //! (bl-666f): a workspace's name is per server, and `home` is every fresh server's
 //! bootstrap workspace, so a walk of the whole roster for the first workspace of that
 //! name aimed a second server's rows at the first — *go to it* opened a
-//! conversation that did not exist there, and `seen` and `answer` went down
-//! the wrong channel. The section's stamp is the channel that answered
+//! conversation that did not exist there, and `seen` went down the wrong channel. The section's stamp is the channel that answered
 //! (`crate::offframe::poster`, bl-c70d), so it is a fact to resolve within,
 //! and every door below takes it beside the row. A row for a workspace this seat
 //! holds no name for on that channel is honestly unaddressable, and paints as
@@ -211,27 +210,6 @@ impl Model {
             self.outbox.push(super::Posted::act(crate::verbs::seen(
                 aim.address,
                 row.agent.clone(),
-            )));
-        }
-    }
-
-    /// **Answer the invocation parked at a row's conversation**, or do nothing
-    /// where this seat cannot address the workspace it names — [`Self::post_seen`]'s
-    /// gate, for its reason exactly.
-    ///
-    /// *Which* call is answered is read at the far end off the conversation's
-    /// own hold mark at fire time, so this end names no invocation and cannot
-    /// spend one that is no longer parked (`crate::verbs::capability`). What
-    /// this end does say is the two words: the verdict, and **how far it
-    /// stands** — stated on every gesture, `call` included, because the wire
-    /// requires it in both directions.
-    pub fn post_answer(&mut self, channel: &Channel, row: &QueueRow, verdict: &str, scope: &str) {
-        if let Some(aim) = self.workspace(channel, &row.workspace) {
-            self.outbox.push(super::Posted::act(crate::verbs::answer(
-                aim.address,
-                row.agent.clone(),
-                verdict.to_owned(),
-                Some(scope.to_owned()),
             )));
         }
     }

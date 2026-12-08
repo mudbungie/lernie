@@ -52,30 +52,6 @@ pub enum Reply {
     /// whole queue that remains on that server, re-derived after the write —
     /// so a reading of it is never a receipt to discard.
     Acknowledged(queue::Acknowledged),
-    /// **The parked invocation was answered** (§4.34, bl-bce2): which call the
-    /// answer landed on, the verdict written, and whether the release actually
-    /// drove the conversation on.
-    ///
-    /// It answers with the **held invocation** rather than with the queue that
-    /// remains, which is upstream's own decision and the reason the seat can
-    /// say anything at all: the mark lifts only once the re-adjudication runs,
-    /// so a queue read here would still show the park it just answered.
-    Answered {
-        tool: String,
-        tool_use: String,
-        /// The verdict written, carried verbatim ([`super`]'s rung 3).
-        verdict: String,
-        /// **How far the answer stands** (PROTOCOL 18): the held call, the
-        /// conversation and its descent, or the workspace. Read back rather
-        /// than assumed from what was asked — the server narrows a wide answer
-        /// on a destructive or credential-reaching call, so the receipt is the
-        /// only place the reach the boundary actually took is stated. Carried
-        /// verbatim on rung 3, like the verdict beside it.
-        scope: String,
-        /// Whether the releasing advance was launched. `hold` never launches
-        /// one, and that is the operator saying *stay parked*.
-        advanced: bool,
-    },
     /// **The spread's product** (§4.36): one staged body per candidate, each
     /// rebound to its own attempt worktree and ready for the ordinary
     /// `prompt`. It is a listing of exactly the value

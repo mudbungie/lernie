@@ -3,8 +3,14 @@
   "frames": [
     {
       "op": "invocations"
+    },
+    {
+      "holding": [
+        "inv-7"
+      ],
+      "op": "invocations"
     }
   ],
-  "protocol": 19,
+  "protocol": 20,
   "shape": "invocations"
 }

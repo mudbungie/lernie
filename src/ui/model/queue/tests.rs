@@ -99,7 +99,7 @@ fn side() -> crate::ui::Chunk {
 }
 
 /// **Two servers each holding `home`: a row aims at its OWN server's**
-/// (bl-666f). Every door — the address, *go to it*, `seen` and `answer` —
+/// (bl-666f). Every door — the address, *go to it* and `seen` —
 /// resolves within the channel the row's section came down, so the second
 /// server's row never reaches the first's workspace.
 #[test]
@@ -112,7 +112,6 @@ fn two_servers_holding_the_same_workspace_name_each_keep_their_rows() {
     assert_eq!(aimed.channel, "side");
     assert_ne!(aimed, model.workspace(&own(), "home").expect("our home"));
     model.post_seen(&theirs, &row);
-    model.post_answer(&theirs, &row, "pass", crate::verbs::capability::CALL);
     for posted in &model.outbox {
         assert_eq!(posted.envelope["workspace"], aimed.address.as_str());
     }

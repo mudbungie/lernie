@@ -74,14 +74,10 @@ pub(super) fn help(rows: &[HelpRow]) -> String {
 }
 
 /// **The world's price table**, the bound and the spend against it in the
-/// heading, and what a ceiling act woke where it woke anything.
+/// heading.
 pub(super) fn prices(table: &Prices) -> String {
     let rows = table.rows.iter().map(Rate::said).collect();
-    let head = line(vec![
-        Some("prices".to_owned()),
-        Some(table.standing()),
-        table.woke(),
-    ]);
+    let head = line(vec![Some("prices".to_owned()), Some(table.standing())]);
     listing(&head, rows, "no row is priced, so no count carries money")
 }
 

@@ -1,7 +1,7 @@
-//! The queue row: the strict fields, the three absences that are readings, the
+//! The queue row: the strict fields, the two absences that are readings, the
 //! nested objects, and the signal vocabulary carried verbatim.
 
-use super::{Flag, Held, KIND, QueueRow, row};
+use super::{Flag, KIND, QueueRow, row};
 use crate::reply::convs::AgentState;
 use crate::reply::{Read, Reply, read};
 use serde_json::json;
@@ -12,11 +12,10 @@ fn full() -> serde_json::Value {
         "workspace": "ws", "agent": "c-1", "display": "Cobalt",
         "state": "stopped", "uncertain": false, "preview": "p",
         "age_secs": 5, "pending": 2,
-        "signals": ["held", "mail", "flagged"],
-        "says": "parked a tool invocation for your answer",
+        "signals": ["mail", "flagged"],
+        "says": "has mail nobody has taken",
         "failure": "Unauthorized",
         "flag": {"at": "2026-01-01T00:00:00Z", "reason": "please look at this one"},
-        "held": {"tool": "Bash", "tool_use": "toolu_1", "reason": "writes", "scopes": ["call"]},
     })
 }
 
@@ -26,7 +25,7 @@ fn bare() -> serde_json::Value {
         "workspace": "ws", "agent": "c-2", "display": "Dun",
         "state": "live", "uncertain": true, "preview": "",
         "age_secs": 0, "pending": 0, "signals": [], "says": "",
-        "failure": null, "flag": null, "held": null,
+        "failure": null, "flag": null,
     })
 }
 
@@ -43,18 +42,12 @@ fn a_row_carries_the_whole_ask() {
             preview: "p".to_owned(),
             age_secs: 5,
             pending: 2,
-            signals: vec!["held".to_owned(), "mail".to_owned(), "flagged".to_owned()],
-            says: Some("parked a tool invocation for your answer".to_owned()),
+            signals: vec!["mail".to_owned(), "flagged".to_owned()],
+            says: Some("has mail nobody has taken".to_owned()),
             failure: Some("Unauthorized".to_owned()),
             flag: Some(Flag {
                 at: "2026-01-01T00:00:00Z".to_owned(),
                 reason: "please look at this one".to_owned(),
-            }),
-            held: Some(Held {
-                tool: "Bash".to_owned(),
-                tool_use: "toolu_1".to_owned(),
-                reason: "writes".to_owned(),
-                scopes: vec!["call".to_owned()],
             }),
         }
     );
@@ -62,16 +55,16 @@ fn a_row_carries_the_whole_ask() {
 
 /// **`null` is an absence and never an empty value.** *Nobody flagged this* and
 /// *somebody flagged it and left no words* are two claims, and the reading
-/// keeps them two — the same for the failure clause and the parked invocation.
+/// keeps them two — the same for the failure clause.
 #[test]
-fn the_three_nullable_facts_read_as_absences() {
+fn the_two_nullable_facts_read_as_absences() {
     let read = row(&bare()).expect("a bare queue row");
-    assert_eq!((read.failure, read.flag, read.held), (None, None, None));
+    assert_eq!((read.failure, read.flag), (None, None));
     assert!(read.signals.is_empty());
     // An absent key reads the same as an explicit null: a reader must not be
     // made to tell an encoder's two spellings of *nothing* apart.
     let mut absent = bare();
-    for key in ["failure", "flag", "held"] {
+    for key in ["failure", "flag"] {
         absent
             .as_object_mut()
             .expect("the row")
@@ -79,7 +72,7 @@ fn the_three_nullable_facts_read_as_absences() {
             .expect("the null");
     }
     let read = row(&absent).expect("a queue row with the keys left out");
-    assert_eq!((read.failure, read.flag, read.held), (None, None, None));
+    assert_eq!((read.failure, read.flag), (None, None));
 }
 
 /// **Rung 1 refuses by name**, on the row's own fields, on each nested object's,
@@ -102,54 +95,25 @@ fn every_required_field_refuses_and_says_which_one() {
         let why = row(&frame).expect_err("a row missing a required field");
         assert!(why.contains(key), "{key}: {why}");
     }
-    for (nest, key) in [
-        ("flag", "at"),
-        ("flag", "reason"),
-        ("held", "tool"),
-        ("held", "tool_use"),
-        ("held", "reason"),
-    ] {
+    for key in ["at", "reason"] {
         let mut frame = full();
-        frame[nest].as_object_mut().expect("the object").remove(key);
-        let why = row(&frame).expect_err("a nested object missing a field");
-        assert!(why.contains(key), "{nest}/{key}: {why}");
+        frame["flag"]
+            .as_object_mut()
+            .expect("the object")
+            .remove(key);
+        let why = row(&frame).expect_err("a flag missing a field");
+        assert!(why.contains(key), "flag/{key}: {why}");
     }
-    for nest in ["flag", "held"] {
-        let mut frame = full();
-        frame[nest] = json!("not an object");
-        let why = row(&frame).expect_err("a nested field of the wrong type");
-        assert!(why.contains(nest), "{nest}: {why}");
-    }
+    let mut frame = full();
+    frame["flag"] = json!("not an object");
+    let why = row(&frame).expect_err("a flag of the wrong type");
+    assert!(why.contains("flag"), "{why}");
     let why = row(&json!([])).expect_err("a row that is not an object");
     assert!(why.contains("not an object"), "{why}");
     let mut frame = full();
     frame["signals"] = json!([7]);
     let why = row(&frame).expect_err("a signal that is not a string");
     assert!(why.contains("signal"), "{why}");
-}
-
-/// **The held row's `scopes` is an absence, not a requirement** (yog
-/// bl-0da6; bl-da16): a held object without the key — every server before it
-/// — reads as an empty list, *the server did not say*; one that carries it
-/// reads verbatim, a word this build does not know included (rung 3, the
-/// filter is the offer's); and one of the wrong shape refuses by name (rung 1).
-#[test]
-fn the_held_row_s_scopes_are_read_where_said_and_empty_where_not() {
-    let mut frame = full();
-    frame["held"]
-        .as_object_mut()
-        .expect("the object")
-        .remove("scopes");
-    let read = row(&frame).expect("a queue row");
-    assert_eq!(read.held.expect("held").scopes, Vec::<String>::new());
-    frame["held"]["scopes"] = json!(["call", "everywhere"]);
-    let read = row(&frame).expect("a queue row");
-    assert_eq!(read.held.expect("held").scopes, ["call", "everywhere"]);
-    for wrong in [json!("call"), json!([7])] {
-        frame["held"]["scopes"] = wrong;
-        let why = row(&frame).expect_err("scopes of the wrong shape");
-        assert!(why.contains("scopes"), "{why}");
-    }
 }
 
 /// **Rung 3 on the state**, which is the conversation list's own vocabulary
@@ -187,13 +151,13 @@ fn the_server_s_sentence_wins_and_the_signals_stand_in_without_it() {
     let whole = row(&full()).expect("a queue row");
     assert_eq!(
         whole.why(", ").as_deref(),
-        Some("parked a tool invocation for your answer")
+        Some("has mail nobody has taken")
     );
     let mut unsaid = full();
     unsaid.as_object_mut().expect("object").remove("says");
     let unsaid = row(&unsaid).expect("a queue row");
     assert_eq!(unsaid.says, None);
-    assert_eq!(unsaid.why(", ").as_deref(), Some("held, mail, flagged"));
+    assert_eq!(unsaid.why(", ").as_deref(), Some("mail, flagged"));
     let quiet = row(&bare()).expect("a queue row");
     assert_eq!((quiet.says.clone(), quiet.why(", ")), (None, None));
 }

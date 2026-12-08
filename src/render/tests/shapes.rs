@@ -157,16 +157,6 @@ fn every_boolean_receipt_says_both_of_its_answers() {
             "not armed",
         ),
         (
-            json!({"ok": true, "kind": "answered", "tool": "Bash", "tool_use": "t1",
-                   "verdict": "allow", "scope": "workspace", "advanced": true}),
-            "advanced",
-        ),
-        (
-            json!({"ok": true, "kind": "answered", "tool": "Bash", "tool_use": "t1",
-                   "verdict": "hold", "scope": "call", "advanced": false}),
-            "still parked",
-        ),
-        (
             json!({"ok": true, "kind": "delivered", "base": "b", "target": "main",
                    "source": "work/x", "commit": "abc"}),
             "as abc",

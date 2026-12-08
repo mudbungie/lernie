@@ -12,14 +12,14 @@
 //!
 //! # Nothing here is armed, and §4.20 is why
 //!
-//! A ceiling set under the world's spend PARKS every conversation over it —
-//! conversations no control here names, which is §4.20's amended test for an
-//! arming. It is not armed because the test's other half fails: the act is
-//! undone by doing the other thing, ONCE. Raising the bound or lifting it
-//! drives every conversation it parked, and the receipt says how many woke.
-//! The cascade stop is armed because its undoing is a nudge per conversation;
-//! this one's undoing is the control beside it, and the spend line above both
-//! says what the bound is about to be measured against.
+//! A ceiling set under the world's spend has every conversation's tool calls
+//! refused in band — conversations no control here names, which is §4.20's
+//! amended test for an arming. It is not armed because the test's other half
+//! fails: the act is undone by doing the other thing, ONCE. Raising the bound
+//! or lifting it lets the next call through, and nothing was killed in
+//! between. The cascade stop is armed because its undoing is a nudge per
+//! conversation; this one's undoing is the control beside it, and the spend
+//! line above both says what the bound is about to be measured against.
 
 use crate::ui::{Model, PriceTable, theme};
 
@@ -93,9 +93,6 @@ fn drafting(ui: &mut egui::Ui, model: &mut Model) {
 /// One channel's table: the standing line, the rows, and the acts.
 fn section(ui: &mut egui::Ui, model: &mut Model, table: &PriceTable) {
     ui.label(table.prices.standing());
-    if let Some(woke) = table.prices.woke() {
-        ui.colored_label(theme::NOTICE, woke);
-    }
     if table.prices.rows.is_empty() {
         theme::paint::empty(ui, NO_ROWS);
     }

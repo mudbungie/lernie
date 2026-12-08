@@ -80,7 +80,7 @@
 pub mod balls;
 /// The n-attempt path: spread a prepared start, accept one, release the rest.
 pub mod candidates;
-/// The capability boundary's three acts: the parked call, and the floor.
+/// The capability boundary's two acts: the floor, raised and lowered.
 pub mod capability;
 /// The machines registered in one workspace — the tool-host surface's one read.
 pub mod clients;
@@ -131,7 +131,7 @@ pub use balls::{
     marks, release, workspace_balls,
 };
 pub use candidates::{DELIVER, FAN, RETIRE, deliver, fan, retire};
-pub use capability::{ANSWER, RESTORE, REVOKE, SCOPES, VERDICTS, answer, restore, revoke};
+pub use capability::{RESTORE, REVOKE, restore, revoke};
 pub use clients::{CLIENTS, clients};
 pub use config::{CONFIG, LINEAGES, Where, config, lineages, write};
 pub use conversation::{

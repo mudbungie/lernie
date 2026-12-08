@@ -1,5 +1,5 @@
 //! The conversation's own row: every optional field read as an absence, the
-//! two shapes shared with other readings, and the strictness that names one.
+//! shape shared with another reading, and the strictness that names one.
 
 use serde_json::json;
 
@@ -12,8 +12,7 @@ fn busy() -> serde_json::Value {
         "agent": "r-0-c-1", "root": "r-0", "ancestors": ["r-0"],
         "display": "pennant", "display_only": true, "tip": "aaaa",
         "state": "in-flight", "refused": false,
-        "marks": ["notified", "held"], "flight": "tools",
-        "held": {"tool": "Bash", "tool_use_id": "toolu_1", "reason": "unconfined"},
+        "marks": ["notified", "starred"], "flight": "tools",
         "present": true, "nudgeable": false, "stoppable": true, "stop_children": true,
         "seats": [{"name": "pennant", "doing": "waiting"}],
         "strip": {"class": "tools", "facts": "Bash · 5s"},
@@ -29,17 +28,15 @@ fn busy() -> serde_json::Value {
     })
 }
 
-/// **The busy row reads whole**, including the two shapes shared with other
-/// readings and the id spelling that is this encoder's own.
+/// **The busy row reads whole**, including the shape shared with another
+/// reading.
 #[test]
 fn a_busy_conversation_carries_every_fact_the_server_holds() {
     let read = agent(busy().as_object().expect("an object")).expect("a whole row reads");
     assert_eq!(read.state, AgentState::InFlight);
     assert_eq!(read.ancestors, ["r-0"]);
-    assert_eq!(read.marks, ["notified", "held"]);
+    assert_eq!(read.marks, ["notified", "starred"]);
     assert_eq!(read.flight.as_deref(), Some("tools"));
-    let held = read.held.expect("a parked invocation");
-    assert_eq!(held.tool_use, "toolu_1", "litany's own key spelling");
     assert_eq!(read.seats[0].doing, "waiting");
     assert_eq!(
         read.offers,
@@ -89,7 +86,6 @@ fn a_resting_conversation_states_none_of_the_optional_facts() {
     assert!(read.ancestors.is_empty());
     assert!(read.marks.is_empty());
     assert!(read.flight.is_none());
-    assert!(read.held.is_none());
     assert!(read.seats.is_empty());
     assert!(read.strip.is_none());
     assert!(read.context.is_none());
@@ -155,11 +151,6 @@ fn a_malformed_row_refuses_and_names_the_field() {
     let why = agent(frame.as_object().expect("an object"))
         .expect_err("a row missing one gate refuses rather than offering less");
     assert!(why.contains("stoppable"), "{why}");
-
-    let mut frame = busy();
-    frame["held"] = json!("a string");
-    let why = agent(frame.as_object().expect("an object")).expect_err("a non-object held refuses");
-    assert!(why.contains("held"), "{why}");
 
     let mut frame = busy();
     frame["spend"]["attribution"] = json!("a string");

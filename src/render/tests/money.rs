@@ -56,14 +56,12 @@ fn every_other_count_carries_its_money() {
     assert!(!unpriced.contains("spend 0 tokens —"), "{unpriced}");
 }
 
-/// **The table, the bound against the spend, and what the act woke** — and
-/// the empty table saying so rather than printing nothing.
+/// **The table and the bound against the spend** — and the empty table saying so rather than printing nothing.
 #[test]
-fn the_price_table_prints_its_rows_its_bound_and_its_release() {
+fn the_price_table_prints_its_rows_and_its_bound() {
     let said = rendered(&frame("prices", 0));
     for clause in [
         "at least $4.25 spent of a $25 ceiling",
-        "the ceiling released 2 parked conversation(s)",
         "anthropic *  in 3  out 15  cache-read 0.3  cache-write 3.75  per Mtok",
         "claude-session-direct claude-opus-4-1  in 0  out 0",
     ] {

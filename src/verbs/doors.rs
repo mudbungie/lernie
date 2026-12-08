@@ -220,13 +220,14 @@ pub const CEILING: Door = Door {
     takes: "<usd> | off [--on <channel>]",
     arity: (1, 3),
     summary: "bound the world's priced spend, or lift the bound",
-    detail: "Sets the ceiling the server parks every conversation at once \
-             the world's priced spend reaches it, and answers with the price \
-             table, the bound and the spend as they now stand. Moving the \
-             bound back over the spend — raising it, or `off` — wakes every \
-             conversation it had parked, and the answer says how many. The \
-             bound is one server's, so it is set down ONE channel, chosen as \
-             `price` chooses it.",
+    detail: "Sets the ceiling on the world's priced spend, and answers with \
+             the price table, the bound and the spend as they now stand. At \
+             or over it the server starts no new conversation and refuses \
+             every running one's tool calls in band — never a kill. Moving \
+             the bound back over the spend — raising it, or `off` — lets the \
+             next call through; a conversation that stopped on the refusal \
+             is prompted again. The bound is one server's, so it is set down \
+             ONE channel, chosen as `price` chooses it.",
 };
 
 /// **This box registering itself** (yog's `docs/REMOTE.md` §15.1) — a door

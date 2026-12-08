@@ -77,9 +77,6 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) {
         if let Some(said) = row.failure.clone() {
             ui.colored_label(theme::accent(theme::State::Error), said);
         }
-        if let Some(said) = parked(row) {
-            ui.colored_label(theme::accent(theme::State::Annotation), said);
-        }
     });
     ui.horizontal_wrapped(|ui| {
         if let Some(said) = about(row) {
@@ -168,14 +165,6 @@ pub fn flighted(row: &Agent) -> Option<String> {
         (Some(class), None) => Some(format!("in flight: {class}")),
         (None, None) => None,
     }
-}
-
-/// The invocation parked at its capability boundary, said in the server's
-/// own sentence about it ([`crate::reply::queue::Held::what`], bl-bf80) and
-/// keyed by the `tool_use` id that sentence does not carry.
-pub fn parked(row: &Agent) -> Option<String> {
-    let held = row.held.as_ref()?;
-    Some(format!("held ({}): {}", held.tool_use, held.what()))
 }
 
 /// Where it hangs, or none for a conversation that is its own root.

@@ -73,7 +73,6 @@ fn the_roster_is_the_verbs_the_seat_can_read_the_answers_to() {
             "flag",
             "seen",
             "proposal",
-            "answer",
             "revoke",
             "restore",
             "delete-agent",

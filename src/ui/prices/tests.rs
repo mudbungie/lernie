@@ -21,7 +21,7 @@ fn the_word_opens_the_pane() {
 }
 
 /// **Every sentence a section says**: the bound and the spend against it, a
-/// floor said as one, what the act woke, each row with its rates — and the
+/// floor said as one, each row with its rates — and the
 /// two disabled controls' reasons beside them.
 #[test]
 fn a_section_says_its_table_its_bound_and_why_an_act_is_not_live() {
@@ -29,7 +29,6 @@ fn a_section_says_its_table_its_bound_and_why_an_act_is_not_live() {
     let glass = painted(&mut model);
     for said in [
         "at least $4.25 spent of a $25 ceiling",
-        "the ceiling released 2 parked conversation(s)",
         "housevendor *  in 3  out 15  cache-read 0  cache-write 0  per Mtok",
         "subscription *  in 0  out 0",
         crate::ui::model::pricing::NEEDS_ROW,
@@ -54,7 +53,6 @@ fn each_emptiness_says_which_one_it_is() {
         rows: Vec::new(),
         ceiling: None,
         spent: None,
-        released: None,
     };
     let glass = painted(&mut bare);
     assert!(glass.contains(NO_ROWS), "{glass}");

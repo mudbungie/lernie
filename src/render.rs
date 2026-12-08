@@ -39,7 +39,7 @@ use crate::reply::stream::Stream;
 use crate::reply::{Read, Reply, read};
 
 pub(crate) use parts::counted;
-pub(crate) use workspaces::{at_rest, held_at, waiting_on_mail};
+pub(crate) use workspaces::{at_rest, waiting_on_mail};
 
 /// The receipts and the runs — what an ACT answers with.
 mod acts;

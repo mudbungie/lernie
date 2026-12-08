@@ -63,6 +63,22 @@ mod exact;
 /// their grows-only decoders in the same commit. After it, the two release
 /// holds fire only when the file moves, which is now rare by design.
 ///
+/// **20 is the first major cut under the new discipline** (yog bl-42c7, REMOTE
+/// §3.2's migration note; bl-72a4 here), and it is a removal. The capability
+/// control stopped parking tool calls for an operator answer — it passes or
+/// refuses in band — so four pre-floor keys that described a parked call left
+/// replies still answered, which is a break by the rule above: `held` on the
+/// `agent` row, on `attention` and `acknowledged` rows, and on `follow`'s
+/// `tools[]` entries. Retired at edition 33 in the same change, which no major
+/// was needed for: the op `answer`, the reply `answered`, `held/scopes` on the
+/// two queue replies, `released` on the prices reply, and the word `held` in
+/// the signals and the marks. The floor moves to 33, so the post-floor ledger
+/// is empty again. What this seat paid is deletion, with no shim because a
+/// server of 19 is refused at the preface: the `held` readings, the `answer`
+/// verb and its command-line grammar, the queue row's verdict controls, the
+/// park's rows in the transcript, the listing, the records header and the
+/// watch's ending, and the receipt's line (DESIGN §4.34).
+///
 /// **It is not declared here** (bl-55b1). The repo-root `PROTOCOL` file states
 /// it and `build.rs` compiles that into the constant re-exported below — the
 /// shape yog and every consumer now carry, because the gates that read this

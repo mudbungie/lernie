@@ -61,13 +61,6 @@ pub(super) fn answer(reply: &Reply) -> String {
         Reply::Providers(rows) => acts::providers(rows),
         Reply::Catalog(rows) => acts::catalog(rows),
         Reply::Models(rows) => acts::models(rows),
-        Reply::Answered {
-            tool,
-            tool_use,
-            verdict,
-            scope,
-            advanced,
-        } => acts::answered(tool, tool_use, verdict, scope, *advanced),
         Reply::Delivered {
             base,
             target,

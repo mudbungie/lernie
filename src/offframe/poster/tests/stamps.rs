@@ -42,7 +42,7 @@ fn asking() -> Value {
     json!({"ok": true, "kind": "attention", "rows": [
         {"workspace": "b", "agent": "c-2", "display": "Dun", "state": "live",
          "uncertain": false, "preview": "", "age_secs": 0, "pending": 0,
-         "signals": [], "failure": null, "flag": null, "held": null}]})
+         "signals": [], "failure": null, "flag": null}]})
 }
 
 /// `seen`'s own answer (bl-6802): the item acted on, and that same queue.

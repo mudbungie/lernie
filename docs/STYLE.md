@@ -284,10 +284,10 @@ and the chosen one wears `RAISED`.
 **The ask is removed** (DESIGN §4.42 item 8; bl-8b6a). Operator ruling
 2026-12-04, verbatim: *"Remove this ENTIRELY. I don't want the multiselect
 shit. Models can just ask me questions."* Nothing stands between the
-transcript and the prompt line; a parked call is said in the transcript and
-answered on the queue pane (`/attention`), and the field's attention tint
-and its hint, *it is asking — /attention answers it, or say it — Enter
-sends*, are what say the conversation asks.
+transcript and the prompt line; no call parks for an approval (bl-72a4; PROTOCOL
+20), so a model that needs a decision asks in prose, and the field's
+attention tint and its hint, *it is asking — /attention says why, or say it —
+Enter sends*, are what say the conversation asks.
 
 **A working** (`chat::working`): stems `├─` `└─` `│` in `INK_FAINT`; its
 one line `+ 2 tool calls · 1 thought · 1 intermediate response` in

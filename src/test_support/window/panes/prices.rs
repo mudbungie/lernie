@@ -29,7 +29,6 @@ pub(crate) fn table() -> Prices {
             usd: "$4.25".to_owned(),
             unpriced_tokens: 12,
         }),
-        released: Some(2),
     }
 }
 

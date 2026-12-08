@@ -19,9 +19,9 @@ use std::collections::BTreeMap;
 use serde_json::{Map, Value, json};
 
 use super::super::super::{
-    ANSWER, CREATE, DELIVER, DOCTOR, EFFORT, FAN, FORK, LOGIN, OPS, PREPARE, PRIORITY, PROMPT,
-    PROPOSALS, RETIRE, UPDATE, answer, create, deliver, doctor, effort, fan, find, fork, login,
-    ops, prepare, priority, prompt, proposals, retire, update,
+    CREATE, DELIVER, DOCTOR, EFFORT, FAN, FORK, LOGIN, OPS, PREPARE, PRIORITY, PROMPT, PROPOSALS,
+    RETIRE, UPDATE, create, deliver, doctor, effort, fan, find, fork, login, ops, prepare,
+    priority, prompt, proposals, retire, update,
 };
 use super::{emitted, request};
 use crate::envelope;
@@ -119,21 +119,7 @@ fn rebuilt(frame: &Value) -> Option<Value> {
     if op == PROPOSALS.word {
         return Some(proposals(text(obj, envelope::WORKSPACE), said(obj, "id")));
     }
-    // **The third row with a door beside it** (bl-c515): `answer`'s `scope` is
-    // required on the wire and optional to type, which no row of named strings
-    // can express — so the row keeps three parameters and the door states the
-    // fourth field, and the generic arm below would decline every frame on
-    // arity. It round-trips off the frame's own word, `call` included, because
-    // this seat states the field on every gesture it composes.
-    if op == ANSWER.word {
-        return Some(answer(
-            text(obj, envelope::WORKSPACE),
-            text(obj, "agent"),
-            text(obj, "verdict"),
-            said(obj, crate::verbs::capability::SCOPE),
-        ));
-    }
-    // **And the fourth** (bl-3502): `login` starts a sign-in bare and finishes
+    // **And the third** (bl-3502): `login` starts a sign-in bare and finishes
     // one with the `code` a human copied back, one op at two depths.
     if op == LOGIN.word {
         let (workspace, provider) = (text(obj, envelope::WORKSPACE), text(obj, "provider"));

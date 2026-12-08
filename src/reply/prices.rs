@@ -16,12 +16,10 @@
 //! a row of zeros is a priced row (a subscription), which paints `$0`, never
 //! blank.
 //!
-//! # Three absences, each a fact
+//! # Two absences, each a fact
 //!
 //! No `ceiling` is no bound. No `spent` is no priced spend, which is not a
-//! zero. No `released` is a receipt from an act that wakes nothing — only a
-//! `ceiling` act carries it, counting the conversations the bound had parked
-//! and the move released.
+//! zero.
 
 use serde_json::{Map, Number, Value};
 
@@ -31,8 +29,8 @@ use super::spend::Cost;
 /// The kind token this reading answers to.
 pub(crate) const KIND: &str = "prices";
 
-/// The table whole: its rows, the bound, the world's spend against it, and
-/// what a ceiling act woke.
+/// The table whole: its rows, the bound, and the world's spend against
+/// it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Prices {
     /// The table, flattened, in the server's own order.
@@ -41,8 +39,6 @@ pub struct Prices {
     pub ceiling: Option<Number>,
     /// The world's priced spend, where anything was priced.
     pub spent: Option<Cost>,
-    /// Conversations a ceiling act woke — present on that receipt alone.
-    pub released: Option<u64>,
 }
 
 /// **One row of the table**: which provider's which model, and its four rates
@@ -67,7 +63,6 @@ pub(crate) fn prices(obj: &Map<String, Value>) -> Result<Prices, String> {
             Some(_) => Some(number(obj, "ceiling")?),
         },
         spent: super::spend::cost(obj, "spent")?,
-        released: fields::opt_count(obj, "released")?,
     })
 }
 
@@ -114,12 +109,6 @@ impl Prices {
             Some(usd) => format!("{spent} of a ${usd} ceiling"),
             None => format!("{spent}, no ceiling"),
         }
-    }
-
-    /// **What a ceiling act woke**, where it said.
-    pub fn woke(&self) -> Option<String> {
-        self.released
-            .map(|n| format!("the ceiling released {n} parked conversation(s)"))
     }
 }
 

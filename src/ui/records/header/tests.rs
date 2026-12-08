@@ -3,14 +3,14 @@
 
 use super::{
     ABSENT, DISPLAY_ONLY, HEAD, NOT_ANSWERED, NOTHING_OFFERED, about, contextual, costing, descent,
-    doing, flighted, marked, named, offered, parked, render, resting, seated as seats_of, spent,
+    doing, flighted, marked, named, offered, render, resting, seated as seats_of, spent,
 };
 use crate::reply::agent::Agent;
-use crate::test_support::window::{HELD_SAYS, own_row, pane, recorded};
+use crate::test_support::window::{own_row, pane, recorded};
 use crate::ui::Model;
 
 /// **The answered header paints the whole row** — the name, the rest, why it
-/// is resting there, what is in flight, what is parked, what it cost and how
+/// is resting there, what is in flight, what it cost and how
 /// full it is.
 #[test]
 fn the_answered_header_paints_the_conversation_whole() {
@@ -22,9 +22,8 @@ fn the_answered_header_paints_the_conversation_whole() {
         DISPLAY_ONLY,
         "no credential for provider row \"work\"",
         "tools — Bash · 5s",
-        &format!("held (toolu_1): {HELD_SAYS}"),
         "under 20260830T050000Z-root",
-        "marked notified, held",
+        "marked notified",
         "pennant waiting",
         "120 tokens — $4.00, over 3 conversations",
         "context 2% — 4000 of 200000 for claude-x",
@@ -43,20 +42,6 @@ fn the_answered_header_paints_the_conversation_whole() {
     assert!(waiting.contains(NOT_ANSWERED), "{waiting}");
 }
 
-/// **The parked line names the tool once** (bl-bf80): the server's hold
-/// sentence opens with the tool, so it carries the line; the bare tool stands
-/// in only where no sentence came, and the `tool_use` id keys both.
-#[test]
-fn the_parked_line_names_the_tool_once() {
-    let row = recorded().records.agent.expect("an answered header");
-    let said = parked(&row).expect("a parked call");
-    assert_eq!(said, format!("held (toolu_1): {HELD_SAYS}"));
-    assert_eq!(said.matches("Bash").count(), 1, "{said}");
-    let mut unsaid = row;
-    unsaid.held.as_mut().expect("a parked call").reason.clear();
-    assert_eq!(parked(&unsaid).as_deref(), Some("held (toolu_1): Bash"));
-}
-
 /// **The quiet row says none of it**, and each silence is a line that is not
 /// painted rather than a line that says nothing.
 #[test]
@@ -68,7 +53,6 @@ fn a_quiet_row_paints_none_of_the_optional_lines() {
         failure: None,
         marks: Vec::new(),
         flight: None,
-        held: None,
         seats: Vec::new(),
         strip: None,
         context: None,
@@ -79,7 +63,6 @@ fn a_quiet_row_paints_none_of_the_optional_lines() {
     assert_eq!(marked(&quiet), None);
     assert_eq!(seats_of(&quiet), None);
     assert_eq!(flighted(&quiet), None);
-    assert_eq!(parked(&quiet), None);
     assert_eq!(about(&quiet), None, "a row that states none of the three");
     assert_eq!(doing(&quiet), offered(&quiet), "and none of the two");
     assert_eq!(

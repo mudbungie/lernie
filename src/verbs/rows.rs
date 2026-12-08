@@ -237,7 +237,6 @@ pub(super) const TABLE: &[Verb] = &[
     super::queue::FLAG,
     super::queue::SEEN,
     super::proposals::PROPOSAL,
-    super::capability::ANSWER,
     super::capability::REVOKE,
     super::capability::RESTORE,
     super::conversation::DELETE_AGENT,

@@ -74,8 +74,7 @@ pub const AGENT: Verb = Verb {
              and whether that name is addressable, its own liveness and \
              whether the last turn was refused at the provider, what it has \
              spent and how full its context is, what is in flight on it right \
-             now, the marks it wears and the tool call parked at its \
-             capability boundary. Every field is a fold the server already \
+             now and the marks it wears. Every field is a fold the server already \
              owned; what was missing was the spelling.",
 };
 

@@ -243,21 +243,10 @@ impl Model {
             | Reply::TrailCleared) => {
                 self.notice = Some(Notice::Said(crate::render::receipt(&said)));
             }
-            // **The capability boundary's two, which DO carry a fact**
-            // (§4.34). Neither is content — there is no row either belongs
-            // under — so each becomes the bar's one line about an act just
-            // performed, and the sentence is the whole product: what the
-            // answer landed on and whether the conversation is running again,
-            // or whether a floor stands over it now.
-            Reply::Answered {
-                tool,
-                verdict,
-                scope,
-                advanced,
-                ..
-            } => {
-                self.notice = Some(Notice::answered(&tool, &verdict, &scope, advanced));
-            }
+            // **The capability boundary's receipt, which DOES carry a fact**
+            // (§4.34). It is not content — there is no row it belongs under
+            // — so it becomes the bar's one line about an act just
+            // performed: whether a floor stands over the conversation now.
             Reply::Floored { standing } => self.notice = Some(Notice::floored(standing)),
         }
     }

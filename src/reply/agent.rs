@@ -5,8 +5,7 @@
 //! Upstream calls it *"the fat `Agent`… a projection, not a diet"*: what a
 //! list row says about a conversation is a glance, and this is the whole of
 //! what the server holds — its descent, its liveness and why, what it has
-//! spent, how full its context is, what is in flight on it right now, and the
-//! invocation parked at its capability boundary.
+//! spent, how full its context is, and what is in flight on it right now.
 //!
 //! # Absent-not-null, and the reading is the absence
 //!
@@ -30,15 +29,11 @@
 //! is not this conversation's alone, absent exactly when there is nothing to
 //! say. Each is carried, none is computed.
 //!
-//! # The two shapes shared with other readings, and why sharing is right
+//! # The shape shared with another reading, and why sharing is right
 //!
 //! The priced figure is [`crate::reply::spend::Figure`] — the ball pane reads
 //! the identical object off the identical encoder, so a second reading of it
-//! here would be a second protocol. The parked invocation is
-//! [`crate::reply::queue::Held`], the type the decision queue already paints;
-//! the two encoders spell its id differently (`tool_use` on a queue row,
-//! litany's own blob key `tool_use_id` here), so there are two readers and one
-//! type, which is what keeps the seat saying one sentence about a park.
+//! here would be a second protocol.
 //!
 //! **What that sharing costs is three fields this seat does not read**, and
 //! the cost is the point: `micro_usd` is the integer the server rendered `usd`
@@ -51,7 +46,6 @@ use serde_json::{Map, Value};
 
 use super::convs::AgentState;
 use super::fields;
-use super::queue::Held;
 use super::spend::Figure;
 
 /// The kind token this reading answers to.
@@ -86,8 +80,6 @@ pub struct Agent {
     pub marks: Vec<String>,
     /// What is in flight anywhere in its conversation, verbatim. Absent at rest.
     pub flight: Option<String>,
-    /// The invocation parked at its capability boundary.
-    pub held: Option<Held>,
     /// Whether the published snapshot carries it at all.
     pub present: bool,
     /// **What the server offers on it**, as a list rather than as a bool
@@ -171,7 +163,6 @@ pub(crate) fn agent(obj: &Map<String, Value>) -> Result<Agent, String> {
         failure: fields::opt_text(obj, "failure")?,
         marks: optional_list(obj, "marks")?,
         flight: fields::opt_text(obj, "flight")?,
-        held: fields::nested(obj, "held", held)?,
         present: fields::flag(obj, "present")?,
         offers: offers(obj)?,
         seats: match obj.get("seats") {
@@ -217,16 +208,6 @@ fn word(value: &Value) -> Result<String, String> {
         .as_str()
         .map(str::to_owned)
         .ok_or_else(|| "a non-string word in a list".to_owned())
-}
-
-/// The parked invocation under litany's own key spelling.
-fn held(obj: &Map<String, Value>) -> Result<Held, String> {
-    Ok(Held {
-        tool: fields::text(obj, "tool")?,
-        tool_use: fields::text(obj, "tool_use_id")?,
-        reason: fields::text(obj, "reason")?,
-        scopes: optional_list(obj, "scopes")?,
-    })
 }
 
 /// One live-mark seat.

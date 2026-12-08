@@ -71,14 +71,14 @@ use crate::cli::Verdict;
 use crate::render::{Form, said};
 use crate::reply::stream::Stream;
 
-/// **When the watch stops, and what it says then** — the three readings of the
-/// standing row, and the two sentences an ending can be. Split from this file
+/// **When the watch stops, and what it says then** — the readings of the
+/// standing row, and the sentence an ending is. Split from this file
 /// at the 300-line cap on the seam the word already has (bl-3a1f): above is
 /// the LOOP — ask, hold, print, ask again — and there is the ENDING, which is
 /// a different question and the one that keeps growing.
 mod rest;
 
-use rest::{Rest, ending, parked, resting, waiting};
+use rest::{Rest, ending, resting, waiting};
 
 /// **How long a read that brought nothing waits before asking again.**
 ///
@@ -117,21 +117,6 @@ pub fn follow(
             // the product and the exit code is what says the watch never
             // started.
             Rest::Unreadable => return Verdict::answered(said(&standing, form), false),
-            // **A park ends the watch, and with its own sentence.** It is a
-            // rest — nothing advances until the operator acts — but the two
-            // remedies the ordinary ending names are both wrong for it, and
-            // the mail probe below has nothing to add: mail waiting behind a
-            // park is still behind the park.
-            Rest::Parked(held) => {
-                return Verdict::ok(parked(
-                    &standing,
-                    agent,
-                    workspace,
-                    &held,
-                    began.elapsed(),
-                    form,
-                ));
-            }
             Rest::At(state) => match waiting(data_root, &mail) {
                 // Rest with an empty inbox is the ending: nothing is coming.
                 0 => return Verdict::ok(ending(&standing, agent, &state, began.elapsed(), form)),

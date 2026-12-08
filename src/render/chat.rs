@@ -10,7 +10,7 @@ use crate::reply::agent::{Agent, Offer};
 use crate::reply::transcript::{Block, Entry, EntryKind, Transcript};
 
 use super::parts::{brief, clause, line, line_over, listing, when};
-use super::workspaces::{parked, tail};
+use super::workspaces::tail;
 
 /// **The conversation itself.** One block an entry, its name over what it
 /// says — and the `raw` bytes every entry carries beside its reading are not
@@ -150,7 +150,6 @@ pub(super) fn agent(agent: &Agent) -> String {
         ),
     ]);
     let more = [
-        agent.held.as_ref().map(parked),
         agent
             .strip
             .as_ref()

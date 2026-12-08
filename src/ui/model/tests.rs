@@ -139,58 +139,24 @@ fn a_channel_can_be_held_before_it_has_answered() {
     assert_eq!(held.stale, None);
 }
 
-/// **The capability boundary's two receipts carry a FACT, so each becomes the
+/// **The capability boundary's receipt carries a FACT, so it becomes the
 /// bar's own line** (bl-bce2) — the sixth kind of notice, and the first that
 /// is not a failure.
 ///
-/// The two halves that matter are asserted here rather than in the sentence:
-/// an answer says whether the conversation is running again, and a floor says
-/// whether one **stands** — which is the server's re-derivation, so a
-/// `restore` under a still-floored ancestor reads as still floored.
+/// A floor says whether one **stands** — which is the server's
+/// re-derivation, so a `restore` under a still-floored ancestor reads as still
+/// floored.
 #[test]
-fn the_boundary_s_two_receipts_become_the_bar_s_one_line() {
+fn the_boundary_s_receipt_becomes_the_bar_s_one_line() {
     let mut model = Model::default();
     let flat = own().channel;
-    model.absorb(
-        &flat,
-        Read::Answer(Reply::Answered {
-            tool: "Bash".to_owned(),
-            tool_use: "toolu_1".to_owned(),
-            verdict: "pass".to_owned(),
-            scope: "conversation".to_owned(),
-            advanced: true,
-        }),
-    );
-    let said = model.notice.clone().expect("a receipt is a line").line();
-    assert!(
-        said.contains("pass Bash for this conversation"),
-        "the reach the boundary took is the receipt's, not an echo of the ask: {said}"
-    );
-    assert!(said.contains("running again"), "{said}");
-
-    model.absorb(
-        &flat,
-        Read::Answer(Reply::Answered {
-            tool: "Bash".to_owned(),
-            tool_use: "toolu_1".to_owned(),
-            verdict: "hold".to_owned(),
-            scope: "call".to_owned(),
-            advanced: false,
-        }),
-    );
-    let said = model.notice.clone().expect("a receipt is a line").line();
-    assert!(said.contains("stays parked"), "{said}");
-
     model.absorb(&flat, Read::Answer(Reply::Floored { standing: true }));
     let said = model.notice.clone().expect("a receipt is a line").line();
-    assert!(
-        said.contains("auto-approval is off for this conversation"),
-        "{said}"
-    );
+    assert!(said.contains("this conversation is revoked"), "{said}");
 
     model.absorb(&flat, Read::Answer(Reply::Floored { standing: false }));
     let said = model.notice.clone().expect("a receipt is a line").line();
-    assert!(said.contains("auto-approval is back"), "{said}");
+    assert!(said.contains("this conversation is restored"), "{said}");
 }
 
 /// **The candidate family's two receipts become the bar's one line**, and each

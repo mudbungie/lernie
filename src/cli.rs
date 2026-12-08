@@ -16,8 +16,6 @@ mod verdict;
 /// What one invocation decided to do.
 mod decided;
 
-/// `answer`'s own grammar: three words and the optional reach of the fourth.
-mod answer;
 /// `price` and `ceiling`: numbers, or the word that deletes.
 mod prices;
 /// `start`'s own grammar: the rung's positional word, and the role's written one.
@@ -105,19 +103,6 @@ pub fn run(args: Vec<String>) -> Decided {
         ["doctor"] => Decided::Fanned(crate::verbs::doctor(None), form),
         ["doctor", workspace] => {
             Decided::Ask(crate::verbs::doctor(Some((*workspace).to_owned())), form)
-        }
-        // **The capability answer, with its reach defaulted** (PROTOCOL 18;
-        // `ops`' own shape one noun over). The wire requires `scope` in both
-        // directions and an operator may leave it off, which no row of named
-        // strings can express — so the word answers the field from the narrow
-        // constant when nothing was typed, and the wider two are the fourth
-        // word. The row stays in the table: the window spends it, the corpus
-        // round-trips it, and a wrong arity still earns its usage below.
-        ["answer", workspace, agent, verdict] => {
-            answer::answer(workspace, agent, verdict, None, form)
-        }
-        ["answer", workspace, agent, verdict, scope] => {
-            answer::answer(workspace, agent, verdict, Some(scope), form)
         }
         // **The two money doors** (REMOTE §9.23): numbers, or `off`, then the
         // channel they write. Their tails are read in `prices`, which answers

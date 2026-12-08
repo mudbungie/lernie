@@ -10,8 +10,8 @@
 //! the box is right next to the chat*): the words an operator types stand
 //! beside the words they answer, with no line of facts between — **and
 //! nothing stands between them** (bl-8b6a, which removed the ask box that
-//! stood there while a conversation asked: a parked call is said in the
-//! transcript and answered from the queue pane, `/attention`). Nothing
+//! stood there while a conversation asked; no call parks for an operator
+//! now, so a model that needs a decision asks in the transcript). Nothing
 //! else is on the glass until it is asked for — by a slash verb
 //! ([`crate::ui::slash`]) or Ctrl+X ([`crate::ui::switcher`]) — and what is
 //! asked for floats in the overlay's frame ([`crate::ui::overlay`]) over the

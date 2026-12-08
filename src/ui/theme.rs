@@ -70,7 +70,7 @@ pub const BRAND: Color32 = WORKING;
 /// the state, never the colour.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum State {
-    /// Asking for you: waiting on the operator, a parked call, a queue entry.
+    /// Asking for you: waiting on the operator, a queue entry.
     Attention,
     /// Doing work: a tool call running, a foot executing, a step in flight.
     Working,

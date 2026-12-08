@@ -47,36 +47,11 @@ fn call(window: &Window) -> Vec<Row> {
         .tool
         .clone()
         .unwrap_or_else(|| window.tool_use.clone());
-    // **The park is a row of its own, and it comes first** (REMOTE §5.5,
-    // PROTOCOL 18): it is the transition that happened before the dispatch,
-    // and on a lane with a floor it is the only one that ever happens. Its
-    // body is the control's own reason, verbatim — a seat that re-worded it
-    // would be answering a question the control already answered.
-    //
-    // **It is the model's own weight and not a failure**, on this module's
-    // rule that one call reads the same on both routes: a park is the boundary
-    // waiting on the operator, which is neither an error nor a peer speaking.
-    let parked = window.held.as_ref().map(|reason| {
-        Row::plain(
-            format!("{LIVE} {HELD} {named}"),
-            reason.clone(),
-            Speaker::Model,
-        )
-        .as_(Kind::Call)
-    });
-    // **A parked call was not dispatched, so it gets no dispatch row.** litany
-    // lands no `input.json` for one — the park stops it before the executor is
-    // entered — so a row here would claim a thing that did not happen. It
-    // returns the moment the operator answers, because the opening entry then
-    // arrives under this same id and fills the input in.
-    let dispatched = window.input.is_some() || window.held.is_none();
-    let opened = dispatched.then(|| {
-        Row::call(
-            &format!("{LIVE} {named}"),
-            window.input.as_deref().unwrap_or_default(),
-            &window.tool_use,
-        )
-    });
+    let opened = Row::call(
+        &format!("{LIVE} {named}"),
+        window.input.as_deref().unwrap_or_default(),
+        &window.tool_use,
+    );
     // **One call reads the same on both routes**, which is this module's own
     // rule one noun over ([`half`]): the landing is the committed
     // `ToolResult`'s own row, a peer's weight in the error accent when it
@@ -84,12 +59,8 @@ fn call(window: &Window) -> Vec<Row> {
     let landed = window
         .exit_code
         .map(|code| Row::result(&window.tool_use, String::new(), code != 0, None, Some(code)));
-    parked.into_iter().chain(opened).chain(landed).collect()
+    std::iter::once(opened).chain(landed).collect()
 }
-
-/// The word a parked call is said in — the agent row's own (`render::workspaces`),
-/// so the park reads the same whichever read carried it.
-const HELD: &str = "held";
 
 /// **The one rule for a half of a turn, and its one home.** Reasoning and
 /// answer are each a row of its own and each omitted when it is empty: a model
@@ -139,7 +110,7 @@ pub const THINKING: &str = "the model is thinking — no words of it have arrive
 /// §4.45 item 5; bl-8b6a): a row for the transcript's foot, or none.
 ///
 /// None where the turn is at rest ([`super::running`]) or where a row of it
-/// is in flight — a call unanswered or parked, or a thought or prose
+/// is in flight — a call unanswered, or a thought or prose
 /// streaming — since that row already says it. Otherwise the shape says
 /// which: an open response whose halves are empty is the model responding,
 /// or thinking where the stream's last delta was reasoning; anything else —

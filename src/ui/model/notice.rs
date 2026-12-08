@@ -8,8 +8,7 @@
 //! not-content appears, which is not when the model changes.
 //!
 //! **Five of the six are things that went wrong and the sixth is not**
-//! (bl-bce2). A receipt that carries a FACT — which call was released, whether
-//! a floor stands — is not content either: there is no row it belongs under
+//! (bl-bce2). A receipt that carries a FACT — whether a floor stands — is not content either: there is no row it belongs under
 //! and no pane it fills, and the window has exactly one place for a one-line
 //! statement about an act just performed. So [`Notice::Said`] is here, and
 //! being here is what makes it dismissible: an act is an event and not a
@@ -90,10 +89,9 @@ pub enum Notice {
     /// **An act's receipt, in the server's own terms** — the sixth arm, and
     /// the first that is not a failure at all.
     ///
-    /// It exists because two acts answer with a fact rather than with content:
-    /// `answer` says which call it landed on and whether the conversation is
-    /// running again, and `revoke`/`restore` say whether a floor stands over
-    /// the conversation now — re-derived by the server, so it is the one
+    /// It exists because an act can answer with a fact rather than with
+    /// content: `revoke`/`restore` say whether a floor stands over the
+    /// conversation now — re-derived by the server, so it is the one
     /// statement about a floor this seat can make (§4.34).
     Said(String),
 }
@@ -107,19 +105,6 @@ impl Notice {
             return Self::InDoubt { op, why };
         }
         Self::Unsent { op, why }
-    }
-
-    /// **What an answer landed on, and what it did to the conversation.** The
-    /// verdict rides verbatim (`crate::reply`'s rung 3), and `advanced` is the
-    /// half worth saying: `pass` and `refuse` both drive the branch on, where
-    /// `hold` is the operator saying *stay parked* and launches nothing.
-    pub fn answered(tool: &str, verdict: &str, scope: &str, advanced: bool) -> Self {
-        let said = format!("{verdict} {tool} for this {scope}");
-        Self::Said(if advanced {
-            format!("{said} — the conversation is running again")
-        } else {
-            format!("{said} — it stays parked")
-        })
     }
 
     /// **What `seen` answered, and whether it took the row off the queue**
@@ -150,11 +135,11 @@ impl Notice {
     pub fn floored(standing: bool) -> Self {
         Self::Said(
             if standing {
-                "auto-approval is off for this conversation: every tool call but a read waits \
-                 for you — /restore gives it back"
+                "this conversation is revoked: every tool call but a read is refused — \
+                 /restore lets it act again"
             } else {
-                "auto-approval is back for this conversation — its tool calls follow the \
-                 workspace's usual rules again"
+                "this conversation is restored — its tool calls follow the workspace's \
+                 usual rules again"
             }
             .to_owned(),
         )

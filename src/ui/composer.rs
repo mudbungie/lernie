@@ -53,9 +53,9 @@ pub const UNAIMED: [&str; 2] = [
 /// keyboard for (bl-f251).
 pub const HINT: &str = "say it — Enter sends";
 /// **What the field says first while the conversation asks** (bl-8b6a): that
-/// it asks, and where it is answered — the queue pane, since no box stands
-/// over the prompt for it any more.
-pub const ASKING: &str = "it is asking — /attention answers it";
+/// it asks, and where the reason is said — the queue pane. The answer is the
+/// words typed here: no call parks for a verdict (bl-72a4).
+pub const ASKING: &str = "it is asking — /attention says why";
 /// The last of the hint's parts, and the first a narrow line drops.
 pub const BREAKS: &str = "Shift+Enter breaks a line";
 /// What the box does, aimed and not.

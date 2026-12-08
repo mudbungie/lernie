@@ -65,7 +65,7 @@ fn help_of(op: &str) -> &'static str {
     match op {
         o if o == crate::verbs::STOP.word => "stops this conversation where it stands",
         o if o == crate::verbs::RETARGET.word => "points this conversation at another directory",
-        _ => "marks the ask seen; the call stays parked",
+        _ => crate::ui::queue::SEEN_HELP,
     }
 }
 

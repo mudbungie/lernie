@@ -26,8 +26,7 @@
 //! `crate::ui::model::window` refuses one layer down, and a control that
 //! silently did nothing would be worse.
 //!
-//! That is `crate::ui::queue`'s decision about a parked invocation, one noun
-//! over: saying what was found is worth more than saying nothing while the
+//! Saying what was found is worth more than saying nothing while the
 //! address it names cannot be spent.
 
 use crate::ui::{Model, theme};

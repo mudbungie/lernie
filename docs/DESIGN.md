@@ -976,28 +976,13 @@ rather than hiding it, since that reading is true and is the one the operator
 will see again in `conversations` a second later; what it adds is the fact that
 makes the at-rest sentence false.
 
-**A HELD conversation is not at rest either, and its ending is its own**
-(bl-3a1f; yog bl-58bb, PROTOCOL 18). The same correction as the mail above, one
-noun over and the other way round. The capability control parks a tool call
-*before* the executor is entered, so the state read says `quiescent` and the
-watch answered *"nothing more will arrive until it is nudged or messaged"* — false
-in both halves. Something more arrives the moment the operator answers, and
-neither remedy named is that answer; it said so at the exact moment the person
-reading the line was the thing the conversation was waiting for, and on a foot
-lane every call to a non-shell tool is held, which makes it most of the endings
-rather than a corner.
-
-**The fact was one field away the whole time**: the `agent` row this loop
-already reads to decide rest carries the hold mark — the same three facts
-`reply/follow`'s parked entry carries — so nothing new is asked and nothing new
-is computed. A park is a distinct KIND of rest and the difference from the mail
-case is *who the conversation is waiting for*: mail nobody has taken holds the
-line, because something is coming with nothing asked of the operator, and a
-park ENDS it, because nothing is coming until they act. The line names the
-call, the control's own reason, and `answer` — spelled with the address the
-watch was aimed at, because a remedy an operator has to complete from memory is
-one they complete wrongly. It asks no inbox: mail behind a park is still behind
-the park.
+**A held conversation had an ending of its own, and it is gone** (bl-3a1f;
+removed bl-72a4). From PROTOCOL 18 the capability control could park a tool
+call for an operator answer, and the watch ended such a conversation on a line
+naming the call and `answer`. At PROTOCOL 20 no call parks (yog REMOTE §3.2,
+major 20): the control passes or refuses in band, the `agent` row carries no
+hold mark, and the watch has the two readings above — working, and at rest
+with or without mail.
 
 **Under `--json` this seat narrates nothing** (bl-87ab). `--help` promises *"the
 frames exactly as they crossed, one envelope per line, which is what a script
@@ -2262,7 +2247,7 @@ raised a flag on a conversation and *why*, in the raiser's own words — and the
 point of a flag is that a second party asks the operator to look. A seat that
 carries the field and paints it nowhere is the one place that ask goes to die,
 which is what bl-d774 recorded and this ball spends. So it leads a row's detail,
-above the failure clause and the parked invocation: it is the only line on a row
+above the failure clause: it is the only line on a row
 that somebody *wrote* rather than something the server observed.
 
 **Why a row asks is the server's sentence, not its tokens** (bl-5507). Every
@@ -2271,20 +2256,8 @@ remedy, *was cut off at its output cap — nothing was committed; raise the
 role's max_output_tokens…* — and the pane and
 `lernie attention` paint it (the ask box did too until bl-8b6a removed it) in place of the signal list. The signals stand
 in only where `says` is absent or empty, and `QueueRow::why` is the one place
-that choice is made. **The parked call's line keeps the same rule** (bl-9f2b):
-the hold's `reason` is the server's own sentence and already opens with the
-tool and what it was about to do (yog `control::reason`: *Bash {"command":…}
-classified open-world (…)*), so the queue pane writes *waiting
-for your approval:* and that sentence, naming the tool once; the bare tool
-name stands in only where the server wrote no sentence. `reply::queue::Held::what`
-is the one place that choice is made, and every surface that names a hold
-spends it (bl-bf80): the queue pane (`ui::queue::parked`), the
-records header (`ui::records::header::parked`), `lernie attention`'s listing
-(`render::workspaces::parked`) and the line a watch ends on when the call is
-parked (`render::held_at`). The sentence is never parsed (REMOTE §9.26). The
-`tool_use` id is not in it, so the three lines that key the call by it — the
-id the tool window is keyed by — add the id themselves: *held (toolu_1): Bash
-{"command":…} classified writes (…)*.
+that choice is made. (The parked call's line, which kept the same rule from
+bl-9f2b and bl-bf80, left with the `held` key at PROTOCOL 20 — bl-72a4.)
 
 Five decisions, and each is a choice rather than a mechanism:
 
@@ -2317,8 +2290,9 @@ Five decisions, and each is a choice rather than a mechanism:
   `Model::workspace(channel, workspace)` asks it there, **in that channel's roster
   chunk alone** (bl-666f): workspace names are per server and `home` is every fresh
   server's bootstrap workspace, so a walk of the whole roster aimed a second server's
-  rows at the first's `home`. Every door — *go to it*, `seen` and `answer` (the
-  ask box that was the fourth is gone, §4.42 item 8, bl-8b6a) — carries the section's
+  rows at the first's `home`. Every door — *go to it* and `seen` (the
+  ask box is gone, §4.42 item 8, bl-8b6a; `answer` went at PROTOCOL 20,
+  bl-72a4) — carries the section's
   channel beside the row. Resolving within the stamp is sound because the
   stamp is the channel that ANSWERED: it once was the *aimed* channel instead
   (`src/offframe/poster.rs`), which is why this bullet used to call it a
@@ -2340,14 +2314,12 @@ Five decisions, and each is a choice rather than a mechanism:
   there are words (the tuning pane's `set`, not the composer's second start) and
   the box is **spent** on firing, the way a deposit is.
 
-**What was painted and not actionable, and now is both.** `held` — the
-invocation parked at the conversation's capability boundary — was read and
-shown before anything could answer it, because saying what is parked is worth
-more than saying nothing. This paragraph used to record that the control which
-releases or declines it *"belongs to the tool-host surface this seat does not
-have"*; §4.34 built it here instead, and the three verdicts are on this row —
-the pane whose whole question is *what is waiting on you* being the pane a
-parked call belongs to.
+**A row has nothing to answer** (bl-72a4; yog REMOTE §3.2, major 20). The row
+used to carry `held`, the invocation parked at the conversation's capability
+boundary, and from §4.34 the three verdicts that answered it. No call parks
+for an operator now, so the key, the line that painted it and the verdicts are
+deleted, and `seen` is the row's one act. A row still asks for its other
+reasons — a question in prose, a flag, mail, a failure.
 
 **And one control on it crosses no wire.** *go to it* aims at the row's workspace and
 selects its conversation — the two doors a click on the roster and a click on
@@ -2583,7 +2555,7 @@ workspace`. The find pane therefore offers **no control that spends a hit**,
 and says why on the glass rather than in a comment — a *go to it* here would
 have to guess a name off a path, which is the mis-aim `Model::workspace` exists to
 refuse one layer down, and a control that silently did nothing would be worse.
-That is §4.19's decision about a parked invocation read one noun over: saying
+Saying
 what was found is worth more than saying nothing while the address it names
 cannot be spent. **It is not in `parity.toml`** — the op is surfaced, and that
 file records absences.
@@ -3274,8 +3246,8 @@ decodes one.
 other op in REMOTE §5 is a MACHINE's (§4.9's third reading of the ledger), so
 there is nothing here for a seat to fire. What an operator *does* about a tool
 call happens on the conversation that is making it, not on the machine that
-would run it — the capability boundary's three ops (`answer`, `revoke`,
-`restore`) are conversation-addressed, they are cited in `parity.toml` to
+would run it — the capability boundary's two ops (`revoke`,
+`restore`; `answer` was the third until PROTOCOL 20, bl-72a4) are conversation-addressed, they are cited in `parity.toml` to
 bl-bce2, and their frames are in that ball.
 
 **The three listing panes are one field** (`src/ui/model/listing.rs`). This pane
@@ -3658,7 +3630,8 @@ drift from the answer.
 
 **`agent` is the pane's header rather than a row in its scroll**, because it
 is the subject every other half is about. It is the largest shape on the reply
-surface — twenty-one fields over five nested objects — and the reader takes
+surface — twenty-one fields over five nested objects when this was written;
+the `held` object left at PROTOCOL 20 (bl-72a4) — and the reader takes
 all of it but one: the `value` beside every `step` record's `raw` is **not
 decoded**, because this seat paints the bytes and §4.9 does not carry a field
 for no glass. That is the ledger's own rule spent inside a shape rather than
@@ -3803,32 +3776,25 @@ nothing exercises; it rides through under §4.9's rung 4, and
 reason. `parity.toml` has nothing to say about it because that ledger is per
 OP, and `work-diff` now carries a control.
 
-### 4.34 The capability boundary: the parked call, and the floor (REMOTE §5, §9.11; bl-bce2)
+### 4.34 The capability boundary: the floor (REMOTE §5, §9.11; bl-bce2, amended bl-72a4)
 
-`src/verbs/capability.rs`, `src/ui/queue.rs`, `src/ui/composer/acts.rs`,
-`src/ui/model/notice.rs`. **Three ops on one subject and two homes**, because
-the subject divides where the panes already do: `answer` is about the one
-invocation waiting right now, and `revoke`/`restore` are standing policy about
-the conversation an operator is looking at.
+`src/verbs/capability.rs`, `src/ui/composer/acts.rs`,
+`src/ui/model/notice.rs`. **Two ops, one subject**: `revoke` and `restore` are
+standing policy about the conversation an operator is looking at.
 
-**`answer` is on the decision queue's row, and the row is why.** §4.19 records
-that the queue paints `held` — the invocation parked at a conversation's
-boundary — and says outright that *"the control that releases or declines it is
-`answer`, and that belongs to the tool-host surface this seat does not have"*.
-It has one now, and it is not a tool-host surface: the pane whose whole
-question is *what is waiting on you* is the pane a parked tool call belongs to,
-and it is the one place in the window that already says what is parked. Three
-controls, one per verdict, offered on a row that is holding a call and on no
-other — the wire's own three words, painted as themselves for
-`crate::verbs::tuning::levels`'s reason — and, under their own line, `pass` at
-each wider reach the held row's `scopes` lists (§4.42 item 8; bl-da16): the
-pane paints `ui::queue::choices`, the one list (moved from the retired ask
-box, bl-8b6a).
-
-**Nothing names the invocation, and that is the gesture's own shape.** The
-server reads the held `tool_use` off the conversation's hold mark at fire time,
-so the envelope carries a verdict and an address and nothing else. A seat that
-carried an id would be able to answer a call that is no longer parked.
+**There was a third, and it is deleted** (bl-72a4; operator ruling 2026-12-06,
+*tool approvals are removed*). From bl-bce2 to PROTOCOL 19 the control could
+park a call, the decision queue's row painted it as `held`, and `answer`
+released, declined or kept it with one of three verdicts at one of three
+reaches. At PROTOCOL 20 (yog REMOTE §3.2, major 20) the control has two
+verdicts, pass and refuse, and a refusal is said to the model in band: no call
+waits for an operator, a model that needs a decision asks in prose, and the
+reply is an ordinary message. So the `answer` verb and its CLI grammar, the
+queue row's verdict controls (`src/ui/queue/choice.rs`), the `answered`
+receipt, the `held` reading on the agent row, the queue rows and the tool
+window, and every line that painted a park are gone, with no shim: a server of
+major 19 is refused at the preface, so nothing this build can reach writes
+those keys.
 
 **`revoke` and `restore` are on the composer's second row**, beside `stop` and
 `retarget`, because a floor changes nothing about the turn and everything about
@@ -3847,13 +3813,11 @@ still-floored ancestor leaves the floor standing and *says so*. There is no act
 here the far end may have already decided against, which is the only thing the
 pane doctrine was written to forbid.
 
-**Both receipts carry a fact, so both become the bar's one line** — the sixth
-kind of `Notice`, and the first that is not a failure. `answered` says which call it landed on and whether the conversation
-is running again (`hold` launches nothing, which is the operator saying *stay
-parked*); `floored` says whether one stands over the conversation now. Neither
-has a row to sit under and neither fills a pane, and the window has exactly one
-place for a one-line statement about an act just performed. Being there is also
-what makes each dismissible: an act is an event and not a state, so it does not
+**The receipt carries a fact, so it becomes the bar's one line** — the sixth
+kind of `Notice`, and the first that is not a failure. `floored` says whether
+a floor stands over the conversation now. It has no row to sit under and fills
+no pane, and the window has exactly one place for a one-line statement about
+an act just performed. Being there is also what makes it dismissible: an act is an event and not a state, so it does not
 re-post on a beat.
 
 ### 4.35 The trail's two acts: the fan is the reading, and the cut is a place (bl-b8f7)
@@ -4784,13 +4748,14 @@ Four decisions are its own:
   another channel, `lernie price` — the server's own refusal names it.
 
 **`ceiling` is not armed, and §4.20 is why.** A bound set under the world's
-spend PARKS every conversation over it — conversations no control on the pane
+spend has every conversation's tool calls refused in band (it parked them
+until PROTOCOL 20; bl-72a4) — conversations no control on the pane
 names, which is the amended test's first half (*beyond the one named on
 screen*). The second half is what an arming protects against: an act whose
 undoing is per-object. The cascade stop is armed because its undoing is a
 `nudge` per conversation. A ceiling's undoing is ONE act — raising the bound or
-lifting it drives every conversation it parked, and the receipt's `released`
-says how many woke — and it sits on the same pane, beside a spend line that
+lifting it lets the next call through; nothing is released, because nothing
+was parked, and the receipt carries no `released` count — and it sits on the same pane, beside a spend line that
 says what the bound is about to be measured against. A typed-name arming here
 would charge a retype for an act whose whole mistake is reversed by the next
 click. So the controls carry the enablement rule (disabled until the box holds
@@ -5097,20 +5062,15 @@ parts, in its vertical order, each with what it becomes here.
    place a turn's failure was said, behind a choice list of one. **Nothing
    stands between the transcript and the prompt now** (§4.45 item 3), and
    nothing replaces it with another chooser:
-   - **A parked call is said in the transcript** — the live `held` row
-     (`chat::rows::live`), the control's own reason — **and answered from
-     the queue pane** (`/attention`, §4.19), whose rows and acts stand as
-     they were. The waiting count on the rule stays its door.
-   - **The choice list moved to the queue, whole** (`ui::queue::choices`,
-     `src/ui/queue/choice.rs`): `seen`, and where a call is parked `pass` at
-     each reach the held row's `scopes` lists (yog bl-0da6; bl-da16 — a
-     secret or destructive call lists `call` alone, a row listing none is an
-     older server and offers all three, the seat never re-derives the class
-     from the reason's prose), then `refuse` and `hold`. One list, moved
-     and not copied.
+   - **No call parks, so there is nothing to choose** (bl-72a4; PROTOCOL
+     20). Until then a parked call was said in the transcript as a live
+     `held` row and answered from the queue pane, where the box's choice
+     list had moved whole (`src/ui/queue/choice.rs`: `seen`, `pass` at each
+     reach the row listed, `refuse`, `hold`). The row, the list and the file
+     are deleted; the queue pane keeps `seen` and *go to it* (§4.19, §4.34).
    - **The field still glows while the selected conversation asks** — the
      attention tint (STYLE §5, *the prompt line*) — and its hint says where
-     it is answered: *it is asking — /attention answers it, or say it —
+     the reason is: *it is asking — /attention says why, or say it —
      Enter sends* (`composer::ASKING`). Typed words go where they always
      go; no key is lent to anything.
    - **The queue's read stands on its pane alone** (`offframe::queue`, on
@@ -6038,7 +5998,7 @@ changes.
        before the model's own prose: a wound or a note after an unanswered
        working is not its answer.
      - **While the last turn runs and no row of it is in flight** — no call
-       unanswered or parked, no thought or prose streaming — **one live
+       unanswered, no thought or prose streaming — **one live
        line stands at the transcript's foot** (`rows::doing`), saying the
        fact the shape gives: `«live» the model is thinking — no words of it
        have arrived` where the response is open, its halves empty and the
@@ -7229,7 +7189,6 @@ named.
 | `src/lib.rs` | the crate doc and the module list. | small |
 | `src/cli.rs` | the command line as a **pure function**: arguments in, a `Decided` out. No argv, no environment, no streams, no exit. | ~210 |
 | `src/cli/start.rs` | the composite start's grammar: the work target, positional because the §3.4 rung is what it decides, and `--role <name>`, written because it is stated on the FIRE and not on the stage (REMOTE §9.21, PROTOCOL 18). A tail this arm cannot read leads with the quoting, because it is almost always an unquoted goal. | ~80 |
-| `src/cli/answer.rs` | `answer`'s own grammar: the three words and the optional fourth, the reach (PROTOCOL 18). A word the wire REQUIRES and an operator may leave off is neither a parameter nor a flag, so the word answers the field from the narrow constant and reads a misspelling here — `offer`'s grade's own rule. | ~60 |
 | `src/cli/decided.rs` | what one invocation decided to DO — the value `run` hands back and the whole of what `src/main.rs` acts on. Split from the deciding at the cap: a word added moves the match, a kind of act moves this. | ~100 |
 | `src/cli/verdict.rs` | what an invocation says, and with what exit code: the four constructors, the two codes, and the one-line pointer a refusal carries instead of the whole usage (§4.10, bl-b232). | ~110 |
 | `src/cli/text.rs` | what this binary says about itself: the version line, and the usage whose verb section is derived. | ~75 |
@@ -7246,7 +7205,7 @@ named.
 | `src/seat/aimed.rs` | a workspace-less ACT down one channel (bl-1bb9): the one `--on` named, opened by `dial`, or the one the box holds — refused, naming them, where it holds more. | ~55 |
 | `src/seat/start.rs` | the §8.1 start family's two acts, spelled as one word — the composite, and the local between them. | ~80 |
 | `src/seat/follow.rs` | holding the line on one conversation until it comes to rest (§4.10, bl-3dca, bl-f076): the reads it holds across the server's step boundaries, and the sink the product is written to as it arrives. | ~190 |
-| `src/seat/follow/rest.rs` | when that watch stops and what it says then, split from the file above at the cap on the seam the word has (bl-3a1f): the three readings of the standing row — working, at rest, or PARKED at the capability boundary — the inbox read that says whether a rest is one (bl-87ab, bl-3ecd), and the two sentences an ending can be. | ~170 |
+| `src/seat/follow/rest.rs` | when that watch stops and what it says then, split from the file above at the cap on the seam the word has (bl-3a1f): the readings of the standing row — working, or at rest — the inbox read that says whether a rest is one (bl-87ab, bl-3ecd), and the sentence an ending is. The third reading, PARKED, left with the hold at PROTOCOL 20 (bl-72a4). | ~105 |
 | `src/seat/model.rs` | the role assignment, against the list the same seat can already fetch (§4.10, bl-1e5a): the read that goes ahead of the write, the warning a listing nobody offers earns, and every way a silent read costs the assignment nothing. | ~95 |
 | `src/seat/register.rs` | **registering this box** (§4.50): the claim in the order it happens — URL read, key made, public half POSTed, answer filed, word computed, the wire dialled once — and the one text both doors say. | ~150 |
 | `src/seat/register/url.rs` | the registration URL read as host, port and code, strictly; the `Host` header's spelling of it. | ~95 |
@@ -7303,7 +7262,7 @@ named.
 | `src/reply/files.rs` | what a conversation's worktree holds: the listing whose absence is a fact, the bounded preview's three classes plus the rung-3 word, and where the work lands (§4.18). | ~125 |
 | `src/reply/rail.rs` | the conversation's spine (§4.29): the notches, the two absences each is read as a pair, and the label derived off the commit that stores it. | ~170 |
 | `src/reply/governing.rs` | which config commit a conversation resolves its policy from (§4.29): one enum rebuilt off one key, and the server's own two wordings rather than a third. | ~120 |
-| `src/reply/agent.rs` | the conversation's own row, whole (§4.32): twenty-one facts, every optional one read as an absence, the priced figure read by the ball pane's own reader rather than respelled, and the context percent carried rather than divided out again. | ~240 |
+| `src/reply/agent.rs` | the conversation's own row, whole (§4.32): twenty facts, every optional one read as an absence, the priced figure read by the ball pane's own reader rather than respelled, and the context percent carried rather than divided out again. | ~240 |
 | `src/reply/step.rs` | one step's records (§4.32): the record vocabulary, the capture-log vocabulary beside it, and the parsed tree that is deliberately not decoded. | ~155 |
 | `src/reply/inbox.rs` | the undelivered mail (§4.32): the forgiving parse read as a reading, and the two facts only a result message states. | ~85 |
 | `src/verbs.rs` | the typed gesture surface: which words exist, which module each row lives in, and what the table is for. | ~155 |
@@ -7315,13 +7274,13 @@ named.
 | `src/verbs/records.rs` | the conversation's records as rows — the steps ledger and the worktree listing, each with its typed door, admitted by the same test the four acts passed once §4.18 decoded their kinds. | ~65 |
 | `src/verbs/spine.rs` | the conversation's spine as rows — the notches and the governing commit — beside the `fork` door that shares their subject and cannot be a row, because it carries a list (§4.29). | ~115 |
 | `src/verbs/candidates.rs` | the n-attempt path's three envelopes — the spread, the acceptance and the release — as doors and never rows, because argv has no channel selector for a gesture naming no workspace (§4.36). | ~105 |
-| `src/verbs/capability.rs` | the boundary's three acts as rows — the parked call's answer with its three verdicts, and the floor's two directions, neither of which can be refused (§4.34). | ~110 |
+| `src/verbs/capability.rs` | the boundary's two acts as rows — the floor's two directions, neither of which can be refused (§4.34). `answer` was the third until PROTOCOL 20 (bl-72a4). | ~70 |
 | `src/verbs/workspace.rs` | the workspace's own three acts as rows — the unmaking, whose `typed` is an arming rather than a parameter (§4.20), and the pin pair, which are assertions rather than a toggle (§4.25). | ~100 |
 | `src/reply/help.rs` | one server's own verb table (§4.21): five required strings a row, the classification carried verbatim, and the headline the pane paints. It is the same shape `src/snapshot/parity/roster.rs` reads the parity roster off. | ~85 |
 | `src/reply/search.rs` | what a needle found (§4.21): the four facts about a match, the four address fields that are optional because a hit is one of three shapes, and the unreadable list that is a different claim from finding nothing. | ~135 |
 | `src/verbs/window.rs` | the window's own two ops (§4.21) — the server's verb table, which has no argv row because its word is `lernie help`'s, and the search, which does. | ~80 |
 | `src/verbs/prices.rs` | the money ops (§4.41): `prices` as a row, `price` and `ceiling` as typed doors because their figures are numbers that may be absent, and the one reading of a typed rate or bound as a JSON number. | ~120 |
-| `src/reply/prices.rs` | the price table, the bound, the world's spend against it and what a ceiling act woke (§4.41) — rates held as JSON numbers so they read back as written. | ~125 |
+| `src/reply/prices.rs` | the price table, the bound and the world's spend against it (§4.41) — rates held as JSON numbers so they read back as written. | ~110 |
 | `src/cli/prices.rs` | `price` and `ceiling` as argv spells them: a word that is not a number refused here with the door's usage, and the trailing `--on <channel>` read off. | ~75 |
 | `src/ui/prices.rs` | the prices pane (§4.41): each channel's table, its bound and spend, and the acts addressed down that channel, each disabled with its reason. | ~150 |
 | `src/ui/model/pricing.rs` | the prices pane between frames: the per-channel tables, the four draft boxes, the roster check and the four acts. | ~180 |
@@ -7361,15 +7320,14 @@ named.
 | `src/ui/roster/server.rs` | **one server's row and the window's cursor track** (§4.39): the row an operator clicks to open one (the `+` that stood at its right edge is `+ new` under each workspace, §4.42 item 7), and the three kinds of stop the walk makes — a row it only stands on (a server's, or a begin: `+ new`, `+ new workspace`; bl-f991); a workspace under the open one, which it aims; and a conversation under the aimed workspace, which it selects. The track is a query off the same rows and the same order the paint draws, so a key cannot walk where a click cannot reach. | ~180 |
 | `src/ui/roster/workspace.rs` | one workspace's row: the line it wears, the row this seat holds no name for, the eight per-workspace controls that hang off the aimed one — the pin among them, whose word and op follow the row's own rank (§4.25) — under those, the aimed workspace's conversations (§4.39), and `+ new` last under every workspace (§4.42 item 7). | ~150 |
 | `src/verbs/tuning.rs` | the role-tuning family: the `roles` read and the `model` assignment as rows, and `effort` and `priority` as doors without rows — a nullable level and a bool are not named strings. | ~155 |
-| `src/reply/queue.rs` | the decision queue's rows: what is asking, why, the flag somebody raised on it and the invocation parked at its boundary — three nullable facts each read as an absence (§4.19). | ~165 |
+| `src/reply/queue.rs` | the decision queue's rows: what is asking, why, and the flag somebody raised on it — two nullable facts each read as an absence (§4.19). | ~130 |
 | `src/reply/ops.rs` | the trail's rows: what crossed the boundary, how it ended in the server's own words, and where its alarm stands — a classification that crosses so no seat re-derives it (§4.27). | ~95 |
 | `src/reply/roles.rs` | what one workspace's roles are set to: four required fields and the effort, which reports rather than asserts and so is an option carried verbatim. | ~80 |
 | `src/ui/tuning.rs` | the tuning pane: what a workspace's roles are set to, the four seats and one toggle that retune each, and the assignment editor under its own row. **The settings surface `src/snapshot/reach.rs` was written to say this seat did not have.** | ~190 |
 | `src/ui/model/tuning.rs` | the tuning pane between frames — a two-state enum rather than a flag beside an option — and the four acts its controls spend. | ~190 |
 | `src/ui/tuning/offers.rs` | what a provider row offers, on the tuning pane (§4.17): the error-accent mark on a row whose model its provider's listing lacks, and the offered ids under the editor, each filling the model field. Split from `tuning.rs` on the read's seam — `roles` there, `models` here. | ~55 |
 | `src/ui/model/tuning/offers.rs` | the offerings between frames (§4.17): which provider rows the pane asks, each stamped answer filed under its row, and the one fact a listing in hand supports — absence is not evidence. | ~70 |
-| `src/ui/queue/choice.rs` | **a row's choices** (§4.42 item 8; bl-da16): `seen`, and where a call is parked `pass` at each reach the held row's `scopes` lists, `refuse` and `hold` — the one list, moved whole from the retired ask box (bl-8b6a) — with each choice's words, help sentence and op, and `answer`, which spends one. | ~110 |
-| `src/ui/queue.rs` | the decision queue (§4.19): the union across channels, a section a server (bl-52d2), every line a row can carry with the flag leading, the acknowledgement, the choices `choices` (`queue/choice.rs`) offers a held row — the three verdicts, and `pass` at each wider reach the row permits, each naming its reach for itself (§4.34, PROTOCOL 18; bl-da16) — and the way out to the conversation. Its beats split at the cap on the subject's own seam — `tests.rs` is what the pane says, `tests/answer.rs` the one act whose subject is the invocation behind the row. | ~250 |
+| `src/ui/queue.rs` | the decision queue (§4.19): the union across channels, a section a server (bl-52d2), every line a row can carry with the flag leading, the acknowledgement — `seen`, the row's one act since no call parks (§4.34; bl-72a4) — and the way out to the conversation. | ~185 |
 | `src/ui/clear.rs` | the place a trail is cut in (§4.35): the servers the cut reaches, named; the way out first; and the act last, with no arming because the wire offers no field to arm on. | ~100 |
 | `src/ui/trail.rs` | the trail (§4.27): the union across channels, what ran and how it ended in the server's words, and the standing that is silence for a clean run and its own word for every other. | ~150 |
 | `src/ui/records.rs` | the records pane (§4.18): the frame, the steps half and the files half, every empty state its own sentence, every line a pure function beside the paint. Its five other halves are files of their own (§4.29, §4.30). | ~275 |

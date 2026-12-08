@@ -27,18 +27,12 @@ pub(crate) fn waiting(workspace: &str, agent: &str) -> crate::reply::queue::Queu
         says: None,
         failure: None,
         flag: None,
-        held: None,
     }
 }
 
-/// **The server's own hold sentence on the parked call** — the tool, what it
-/// was about to do, the class and the evidence (yog `control::reason`), which
-/// is why the queue writes no tool name ahead of it (bl-9f2b).
-pub(crate) const HELD_SAYS: &str = r#"Bash {"command":"git push"} classified writes (…)"#;
-
 /// **The seated model with the decision queue open and answered** (bl-f0ef):
 /// a flagged row carrying every line the pane can hang off one — the raise,
-/// the failure clause, the parked invocation and the signals — a quiet row,
+/// the failure clause and the signals — a quiet row,
 /// and a row on a workspace this seat holds no name for. Every sentence the pane
 /// can say, on one screen.
 pub(crate) fn queued() -> Model {
@@ -49,17 +43,11 @@ pub(crate) fn queued() -> Model {
         preview: "it stopped on the third attempt".to_owned(),
         age_secs: 5,
         pending: 2,
-        signals: vec!["held".to_owned(), "mail".to_owned(), "flagged".to_owned()],
+        signals: vec!["mail".to_owned(), "flagged".to_owned()],
         failure: Some("Unauthorized".to_owned()),
         flag: Some(crate::reply::queue::Flag {
             at: "2026-09-01T22:10Z".to_owned(),
             reason: "it is rewriting an unrelated crate".to_owned(),
-        }),
-        held: Some(crate::reply::queue::Held {
-            tool: "Bash".to_owned(),
-            tool_use: "toolu_1".to_owned(),
-            reason: HELD_SAYS.to_owned(),
-            scopes: Vec::new(),
         }),
         ..waiting("home", "20260830T051200Z-a1b2")
     };

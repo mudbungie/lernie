@@ -41,7 +41,6 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) {
         egui::Id::new(crate::ui::keys::BOX_ID),
         &mut model.draft,
         HINT,
-        None,
         BOX_HELP,
         (reserve, |ui: &mut egui::Ui| trail.paint(ui, &mut clicks)),
     );

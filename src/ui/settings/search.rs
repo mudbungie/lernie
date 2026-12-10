@@ -38,14 +38,7 @@ pub struct Hit {
 /// Paint the box, and the hits in the page's place while it holds text.
 /// Answers whether the hits stand.
 pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
-    theme::paint::field(
-        ui,
-        egui::Id::new(BOX),
-        &mut model.seeking.text,
-        HINT,
-        None,
-        HELP,
-    );
+    theme::paint::field(ui, egui::Id::new(BOX), &mut model.seeking.text, HINT, HELP);
     ui.add_space(theme::space::XS);
     let needle = model.seeking.text.trim().to_lowercase();
     if needle.is_empty() {

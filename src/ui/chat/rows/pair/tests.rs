@@ -35,22 +35,29 @@ fn a_result_meets_its_call_and_the_unmet_stand_as_they_are() {
     assert_eq!(rows[2].who, "returned");
 }
 
-/// **A call's whole input is what ran, nothing elided** (bl-8b6a): an
-/// object's first string value as written, real newlines and all; any other
-/// JSON pretty-printed; anything else as itself.
+/// **A call's whole input is what ran, nothing elided** (bl-8b6a, bl-81d0):
+/// an object's first string value as written, real newlines and all, then
+/// every other key as a compact `key: value` line; one key is its words
+/// alone; any other JSON pretty-printed; anything else as itself.
 #[test]
 fn a_call_s_whole_input_is_what_ran() {
+    let said = |words: &str, fields: &str| (words.to_owned(), fields.to_owned());
     assert_eq!(
         whole(r#"{"command":"date; uptime\necho hi","timeout":5}"#),
-        "date; uptime\necho hi"
+        said("date; uptime\necho hi", "timeout: 5")
     );
     assert_eq!(
-        whole(r#"{"n":[1,2]}"#),
-        "{\n  \"n\": [\n    1,\n    2\n  ]\n}"
+        whole(r#"{"a":[1],"path":"x","z":{"k":"v"}}"#),
+        said("x", "a: [1]\nz: {\"k\":\"v\"}")
     );
-    assert_eq!(whole("[1,2]"), "[\n  1,\n  2\n]");
-    assert_eq!(whole("src/ui.rs"), "src/ui.rs");
-    assert_eq!(whole(""), "");
+    assert_eq!(whole(r#"{"command":"ls"}"#), said("ls", ""));
+    assert_eq!(
+        whole(r#"{"n":[1,2]}"#),
+        said("{\n  \"n\": [\n    1,\n    2\n  ]\n}", "")
+    );
+    assert_eq!(whole("[1,2]"), said("[\n  1,\n  2\n]", ""));
+    assert_eq!(whole("src/ui.rs"), said("src/ui.rs", ""));
+    assert_eq!(whole(""), said("", ""));
     let long = "x".repeat(200);
     assert_eq!(Row::call("w", &long, "a").input, long);
 }

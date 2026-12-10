@@ -52,10 +52,6 @@ pub const UNAIMED: [&str; 2] = [
 /// composer whose one binding has to be guessed is one they leave the
 /// keyboard for (bl-f251).
 pub const HINT: &str = "say it — Enter sends";
-/// **What the field says first while the conversation asks** (bl-8b6a): that
-/// it asks, and where the reason is said — the queue pane. The answer is the
-/// words typed here: no call parks for a verdict (bl-72a4).
-pub const ASKING: &str = "it is asking — /attention says why";
 /// The last of the hint's parts, and the first a narrow line drops.
 pub const BREAKS: &str = "Shift+Enter breaks a line";
 /// What the box does, aimed and not.
@@ -130,7 +126,6 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) {
             egui::Id::new(crate::ui::keys::BOX_ID),
             &mut model.draft,
             &hint(ui, NOWHERE, &UNAIMED, 0.0),
-            None,
             UNAIMED_HELP,
             (0.0, |_: &mut egui::Ui| {}),
         );
@@ -152,14 +147,11 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) {
         return;
     }
     // **The field is the pane's focal element** (bl-f251; `docs/STYLE.md`
-    // §2): three lines tall, the send inside it, and the glow under both
-    // while the conversation is asking — the attention tint and the hint
-    // that says so and names where it is answered.
-    let asking = model.asks();
+    // §2), the send inside it. **It carries no asking cue** (bl-81d0): it
+    // looks and hints the same whether or not the conversation waits, which
+    // the status bar's count and the transcript's own rows say.
     let slashed = crate::ui::slash::parsed(&model.draft).is_some();
     let wanted = model.filling().is_some();
-    // While it asks, the field is where the asking is said (`docs/STYLE.md`
-    // §2; [`ASKING`]).
     // **The send door stands down on a slash line**: Enter there fires the
     // menu's row, and the menu's rows are the pointer's doors for it.
     let send = pills::Send {
@@ -169,18 +161,13 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) {
     };
     let trail = pills::Trail::new(ui, model, true, (!slashed).then_some(send));
     let reserve = trail.width(ui);
-    let said = if asking {
-        format!("{ASKING}, or {HINT}")
-    } else {
-        hint(ui, HINT, &parts(), reserve)
-    };
+    let said = hint(ui, HINT, &parts(), reserve);
     let mut clicks = pills::Clicks::default();
     let entry = theme::paint::prompt(
         ui,
         egui::Id::new(crate::ui::keys::BOX_ID),
         &mut model.draft,
         &said,
-        asking.then(|| theme::tint(theme::State::Attention)),
         BOX_HELP,
         (reserve, |ui: &mut egui::Ui| trail.paint(ui, &mut clicks)),
     );

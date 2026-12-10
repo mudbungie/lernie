@@ -89,18 +89,23 @@ pub(super) fn step(ui: &mut egui::Ui, at: usize, row: &Row, door: bool, bubbles:
         flying(ui, row);
         false
     };
-    if row.said.is_empty() && row.input.is_empty() {
+    let asked = !row.input.is_empty() || !row.fields.is_empty();
+    if row.said.is_empty() && !asked {
         return shut;
     }
     // **A call's card carries its whole input above its output** (bl-8b6a):
     // the line's head is elided, so opened — or in flight — the card says
-    // everything that ran, in the monospace family, wrapped at its width.
-    if matches!(row.kind, Kind::Answered | Kind::Result) || !row.input.is_empty() {
+    // everything that ran, in the monospace family, wrapped at its width —
+    // its words in the body ink, every other field under them in the weak.
+    if matches!(row.kind, Kind::Answered | Kind::Result) || asked {
         inset(ui, (space::XS, space::XS), |ui| {
             let role = bubbles.then_some(Bubble::Card);
             theme::paint::nested(ui, role, space::S, |ui| {
                 if !row.input.is_empty() {
                     mono(ui, &row.input, theme::INK);
+                }
+                if !row.fields.is_empty() {
+                    mono(ui, &row.fields, theme::INK_WEAK);
                 }
                 if !row.said.is_empty() {
                     output(ui, at, row);

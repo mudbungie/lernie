@@ -4881,9 +4881,9 @@ parts, in its vertical order, each with what it becomes here.
    is not bound** (bl-3fd6): in egui's box the chord is *copy*, and a chord
    that copied with a selection and killed a driver without one would be
    two acts under one key, which `crate::ui::keys` refuses; the verbs are
-   typed, and the hint over the box says so. The draft's glow while the
-   conversation is asking stays; the ask that stood above the field (8) is
-   removed (bl-8b6a).
+   typed, and the hint over the box says so. The ask that stood above the
+   field (8) is removed (bl-8b6a), and the draft's glow while the
+   conversation asked went after it (bl-81d0).
 
 4. **The transcript idiom** (`src/ui/chat.rs`; bl-a40c). **Amended by
    §4.45 items 4, 5 and 7 (bl-4792): every block stands on a bubble by
@@ -5068,10 +5068,13 @@ parts, in its vertical order, each with what it becomes here.
      list had moved whole (`src/ui/queue/choice.rs`: `seen`, `pass` at each
      reach the row listed, `refuse`, `hold`). The row, the list and the file
      are deleted; the queue pane keeps `seen` and *go to it* (§4.19, §4.34).
-   - **The field still glows while the selected conversation asks** — the
-     attention tint (STYLE §5, *the prompt line*) — and its hint says where
-     the reason is: *it is asking — /attention says why, or say it —
-     Enter sends* (`composer::ASKING`). Typed words go where they always
+   - **The prompt carries no asking cue** (bl-81d0, amending bl-8b6a's
+     glow and hint). It looks and hints the same whether or not the
+     conversation's row is in the queue: no attention tint under it, no
+     *it is asking* in its hint, and no `glow` argument left on the field
+     painters. What says a conversation waits is what already said it —
+     the `N waiting` count on the status bar, the door to `/attention`, and
+     the transcript's own rows (a wound). Typed words go where they always
      go; no key is lent to anything.
    - **The queue's read stands on its pane alone** (`offframe::queue`, on
      its own lane, bl-5439): `Standing::asking` kept it up for the box and
@@ -5973,7 +5976,9 @@ changes.
      (the final prose), a wound, a compaction or a deposit at the end is a
      turn at rest. A stop inside a tool window is settled in band and
      deposits (REMOTE §3.1), so it ends in a deposit and reads settled by the
-     same rule; the conversation row's state is not consulted. **The
+     same rule; the conversation row's state is not consulted for whether
+     the turn runs (it decides only the live line after a deposit, below,
+     bl-81d0). **The
      ruling's amendment**: in the running turn an intermediate prose stands
      whole until the turn settles — *printed directly* — whatever steps
      follow it; a call compacts the moment its result lands, last row or
@@ -6019,10 +6024,20 @@ changes.
        live window's opening half), so it needs no line. No thinking text
        is invented, and bl-beb7's rule — no header over nothing on the
        committed read — stands: the line says the fact and nothing under it.
-       **What it leaves open**: a turn whose transcript ends in the
-       operator's own deposit reads at rest by the rule above (a stop
-       deposits too), so the wait between a sent message and the model's
-       first entry carries no line.
+     - **A sent message being answered carries the line too** (bl-81d0).
+       A transcript that ends in a deposit reads at rest by the rule above,
+       and its shape cannot tell a deposit being answered from one nobody
+       drives (a stop deposits too). So for exactly this case and no other
+       the conversation's own roster state decides: where the roster says a
+       driver runs it — `Live` or `InFlight`, read through the one query
+       that answers it, `dock::running` — `«live» waiting on the model`
+       stands at the foot from the moment the message is committed to the
+       model's first entry. A stopped or idle conversation ending in a
+       deposit shows no line. Nothing is stored for it. **What it leaves
+       open**: the roster is read at ask cadence, so between the commit and
+       the roster's next answer that a driver took the inbox, no line
+       stands; and while the sent message is still the window's own pending
+       row (§4.45 item 4) the transcript has not ended in it yet.
    An explicit toggle is remembered as before, the toolkit's memory of a
    view state — of ONE step's, in the conversation it was clicked in: every
    id under the transcript is pushed under the conversation's (bl-b83d), so
@@ -6520,11 +6535,15 @@ bar* is §4.42 item 11's rule, re-homed (item 4). *A Bot* is defined in item
    full "what ran"."* The call line's head (`rows::pair::head`) elides the
    input at 60 characters and is kept as it is, compact and whole. Opened
    whole, and in flight, the card carries the complete input above the
-   output, in the monospace family in `INK`, nothing elided, wrapped at the
-   width it has (`Row::input`, `rows::pair::whole`): for an object input
-   whose first value is a string, that string as written — real newlines,
-   not JSON escapes; otherwise the input pretty-printed; input that is not
-   JSON, as itself. The projection keeps it, so the painter decides
+   output, in the monospace family, nothing elided, wrapped at the width it
+   has (`Row::input`, `Row::fields`, `rows::pair::whole`): for an object
+   input holding a string, its first string value as written in `INK` —
+   real newlines, not JSON escapes — then **every other key beneath it**,
+   one `key: value` line each in `INK_WEAK`, the value as compact JSON
+   (bl-81d0; the first cut showed the first value alone, and *first* is
+   alphabetical, serde_json's map order, so a call's other arguments were
+   never on the glass). An input with one key looks as it did. Otherwise
+   the input pretty-printed; input that is not JSON, as itself. The projection keeps it, so the painter decides
    nothing about it. On the live lane the input is what the window carries,
    which the server has already bounded and flattened to one line (REMOTE
    §5.5); the committed read's entry carries it whole and replaces it.

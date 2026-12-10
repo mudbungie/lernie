@@ -117,14 +117,27 @@ pub const THINKING: &str = "the model is thinking — no words of it have arrive
 /// a result the model has yet to answer — is the model being waited on. It
 /// invents no thinking text: the row says the fact and nothing under it
 /// (bl-beb7).
-pub fn doing(transcript: &Transcript, live: Option<&Stream>, rows: &[Row]) -> Option<Row> {
+///
+/// **A deposit at the end is the one shape that cannot say** (bl-81d0): one
+/// being answered and one nobody drives — a stop deposits too — read the
+/// same. So there, and only there, `driven` decides: the roster's word that
+/// a driver runs this conversation (`crate::ui::dock::running`), and with it
+/// the model is being waited on.
+pub fn doing(
+    transcript: &Transcript,
+    live: Option<&Stream>,
+    rows: &[Row],
+    driven: bool,
+) -> Option<Row> {
     let flying = rows
         .iter()
         .any(|row| row.turn == Turn::Running && row.kind == Kind::Call);
-    if flying || !super::running(transcript) {
+    let last = transcript.entries.last().map(|entry| &entry.kind);
+    let answering = driven && matches!(last, Some(EntryKind::Delivered { .. }));
+    if flying || !(answering || super::running(transcript)) {
         return None;
     }
-    let words = match transcript.entries.last().map(|entry| &entry.kind) {
+    let words = match last {
         Some(EntryKind::Streaming { thinking, text }) => {
             let (thinking, text, delta) =
                 live.map_or((thinking.as_str(), text.as_str(), None), |fold| {

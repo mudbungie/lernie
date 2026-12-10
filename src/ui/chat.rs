@@ -170,8 +170,13 @@ pub fn render(ui: &mut egui::Ui, model: &crate::ui::Model) {
                 }
                 // **A running turn always says what it is doing** (§4.45
                 // item 5; bl-8b6a): where no row of it is in flight, one live
-                // line at the foot says what the shape gives.
-                if let Some(row) = rows::doing(&model.transcript, model.live.as_ref(), &all) {
+                // line at the foot says what the shape gives — and, after a
+                // deposit, what the roster says (bl-81d0).
+                let driven = crate::ui::dock::running(model)
+                    .iter()
+                    .any(|row| model.conversation.as_ref() == Some(&row.root_id));
+                if let Some(row) = rows::doing(&model.transcript, model.live.as_ref(), &all, driven)
+                {
                     ui.add_space(theme::space::S);
                     trail::step(ui, at, &row, false, false);
                 }

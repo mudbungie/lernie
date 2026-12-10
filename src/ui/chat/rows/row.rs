@@ -69,6 +69,10 @@ pub struct Row {
     /// output (bl-8b6a; [`pair::whole`]) — the head on the call line is
     /// elided, and this is everything it cut. Empty on every other row.
     pub input: String,
+    /// **The call's other fields** (bl-81d0), one `key: value` line each,
+    /// which the card shows under [`Self::input`] in the weak ink. Empty
+    /// where the input is one key, and on every other row.
+    pub fields: String,
 }
 
 impl Row {
@@ -91,6 +95,7 @@ impl Row {
             turn: Turn::default(),
             exit: None,
             input: String::new(),
+            fields: String::new(),
         }
     }
 
@@ -110,9 +115,11 @@ impl Row {
     /// **A call, as the trail names it**: `name(<head of its input>)`, the
     /// id kept for the pairing and off the glass.
     pub(in crate::ui::chat) fn call(name: &str, input: &str, id: &str) -> Self {
+        let (words, fields) = pair::whole(input);
         Self {
             call: Some(id.to_owned()),
-            input: pair::whole(input),
+            input: words,
+            fields,
             ..Self::plain(pair::head(name, input), String::new(), Speaker::Model).as_(Kind::Call)
         }
     }
@@ -141,6 +148,7 @@ impl Row {
             turn: Turn::default(),
             exit,
             input: String::new(),
+            fields: String::new(),
         }
     }
 }

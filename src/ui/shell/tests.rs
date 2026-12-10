@@ -48,8 +48,10 @@ fn the_prompt_and_the_rule_stand_down_under_an_overlay() {
 /// **The rule is the lowest painted line and the box stands directly under
 /// the transcript, at every size the matrix renders** (DESIGN §4.45 item 3):
 /// between the transcript and the box stands nothing — even while the
-/// conversation asks, since the ask box is gone (bl-8b6a); between the box
-/// and the rule the dock while anything runs and nothing else.
+/// conversation asks, since the ask box is gone (bl-8b6a), save the
+/// transcript's own live foot where a driver is answering the operator's
+/// message (bl-81d0); between the box and the rule the dock while anything
+/// runs and nothing else.
 #[test]
 fn the_rule_is_lowest_and_the_box_stands_directly_under_the_transcript() {
     let mut docked = seated();
@@ -64,7 +66,21 @@ fn the_rule_is_lowest_and_the_box_stands_directly_under_the_transcript() {
             let at = format!("{world} at {size}");
             let (prompt, rule, above, under) = shape(&at, model.clone(), w, h);
             assert!(prompt < rule, "{at}: the box is above the rule");
-            assert!(above.is_empty(), "{at}: {above:?} stands over the box");
+            // The docked world's driver is answering the deposit that ends
+            // its transcript, so the transcript's foot says so (bl-81d0).
+            let foot = [
+                crate::ui::theme::glyph::MODEL.to_owned(),
+                format!(
+                    "{} {}",
+                    crate::ui::chat::LIVE,
+                    crate::ui::chat::rows::WAITING
+                ),
+            ];
+            let allowed: &[String] = if *world == "docked" { &foot } else { &[] };
+            assert!(
+                above.iter().all(|t| allowed.contains(t)),
+                "{at}: {above:?} stands over the box"
+            );
             if *world == "docked" {
                 assert!(
                     !under.is_empty() && under.iter().all(|t| t.contains("running")),

@@ -68,16 +68,31 @@ pub(super) fn head(name: &str, input: &str) -> String {
 }
 
 /// **A call's whole input** (bl-8b6a), what an opened call's card shows
-/// above its output with nothing elided: an object whose first value is a
-/// string is that string as written — real newlines, not JSON escapes —
-/// any other JSON is pretty-printed, and input that is not JSON is itself.
-pub(super) fn whole(input: &str) -> String {
+/// above its output with nothing elided, as its two parts: the words, and
+/// every other field (bl-81d0). An object holding a string is its first
+/// string value as written — real newlines, not JSON escapes — then one
+/// `key: value` line for each other key, the value as compact JSON; any other
+/// JSON is pretty-printed, and input that is not JSON is itself. An input of
+/// one key is its words alone.
+pub(super) fn whole(input: &str) -> (String, String) {
     let Ok(value) = serde_json::from_str::<serde_json::Value>(input) else {
-        return input.to_owned();
+        return (input.to_owned(), String::new());
     };
-    match value.as_object().and_then(|map| map.values().next()) {
-        Some(serde_json::Value::String(said)) => said.clone(),
-        _ => format!("{value:#}"),
+    let map = value.as_object();
+    let words = map.and_then(|map| {
+        map.iter()
+            .find_map(|(key, value)| value.as_str().map(|said| (key, said)))
+    });
+    match (map, words) {
+        (Some(map), Some((lead, said))) => (
+            said.to_owned(),
+            map.iter()
+                .filter(|(key, _)| *key != lead)
+                .map(|(key, value)| format!("{key}: {value}"))
+                .collect::<Vec<_>>()
+                .join("\n"),
+        ),
+        _ => (format!("{value:#}"), String::new()),
     }
 }
 

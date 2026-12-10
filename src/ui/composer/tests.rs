@@ -201,14 +201,13 @@ fn a_started_conversation_the_server_cannot_resolve_yet_has_no_box() {
     assert!(model.outbox.is_empty());
 }
 
-/// **The field glows while the selected conversation is asking and its hint
-/// says so** (`docs/STYLE.md` §2): the attention tint stands under the box on
-/// an asking row and not on a quiet one, the hint names the asking there and
-/// the keys elsewhere, and the glyph wears the brand on both.
+/// **The field carries no asking cue** (bl-81d0, `docs/STYLE.md` §5): no
+/// attention tint stands under the box on an asking row or a quiet one, the
+/// hint names the keys on both, and the glyph wears the brand on both.
 #[test]
-fn the_field_glows_while_the_conversation_is_asking_and_the_glyph_wears_the_brand() {
+fn the_field_looks_the_same_whether_or_not_the_conversation_asks() {
     let glow = crate::ui::theme::tint(crate::ui::theme::State::Attention);
-    for (attention, glows) in [(0, false), (2, true)] {
+    for attention in [0, 2] {
         let mut model = seated();
         model.convs[0].attention = attention;
         let window = Window::new();
@@ -218,13 +217,12 @@ fn the_field_glows_while_the_conversation_is_asking_and_the_glyph_wears_the_bran
         let glowing = crate::paint_probe::fills_of(&output)
             .iter()
             .any(|(_, ink)| *ink == glow);
-        assert_eq!(glowing, glows, "attention {attention}");
-        let hint = if glows { super::ASKING } else { HINT };
+        assert!(!glowing, "attention {attention}");
         assert!(
             crate::paint_probe::seen_of(&output)
                 .iter()
-                .any(|run| run.text.starts_with(hint)),
-            "the hint reads {hint:?}"
+                .any(|run| run.text.starts_with(HINT)),
+            "the hint reads {HINT:?}"
         );
         let lead = crate::paint_probe::seen_of(&output)
             .into_iter()

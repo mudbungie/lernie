@@ -136,8 +136,7 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model, aim: &Aim) {
     // the rows the operator dragged the panel's top edge to, because one box
     // in two modes is one box: the act
     // stands inside the field rather than beside it, and its word is the only
-    // thing that differs. The start has nothing to glow about — a glow is the
-    // selected conversation asking, and there is no conversation.
+    // thing that differs.
     //
     // **Both halves of the start ride this one control** (`crate::ui::act`):
     // the click composes `prepare`, and the `prompt` that finishes it is fired
@@ -167,7 +166,6 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model, aim: &Aim) {
         egui::Id::new(crate::ui::keys::BOX_ID),
         &mut model.draft,
         &said,
-        None,
         START_HELP,
         (reserve, |ui: &mut egui::Ui| trail.paint(ui, &mut clicks)),
     );

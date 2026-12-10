@@ -1,5 +1,5 @@
 //! The anatomy on the glass: a row's words, ink, rule and tint; a block's
-//! rule; a section's word; a field's ring and glow.
+//! rule; a section's word; a field's ring.
 
 use super::{elbow, empty, prose, rail, row, ruled, section};
 use crate::paint_probe::frame::Window;

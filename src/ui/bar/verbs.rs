@@ -100,7 +100,7 @@ pub(super) fn render(ui: &mut egui::Ui, model: &mut Model) {
     }
     ui.add_space(theme::space::XS);
     let id = egui::Id::new(keys::FILTER_ID);
-    let field = theme::paint::field(ui, id, &mut model.bar.sift, FILTER, None, FILTER_HELP);
+    let field = theme::paint::field(ui, id, &mut model.bar.sift, FILTER, FILTER_HELP);
     if (field.has_focus() || field.lost_focus()) && ui.input(|i| i.key_pressed(egui::Key::Escape)) {
         model.bar.sift.clear();
     }

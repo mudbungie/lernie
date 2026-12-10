@@ -96,7 +96,6 @@ fn form(ui: &mut egui::Ui, model: &mut Model) {
         egui::Id::new(NAME_BOX),
         &mut model.offering.name,
         NAME_HINT,
-        None,
         NAME_HELP,
     );
     ui.horizontal_wrapped(|ui| {

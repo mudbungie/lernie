@@ -76,9 +76,9 @@ transcript, above the prompt. A width buys wrapping and nothing else; there is
 no shape and no yield; the one dragged edge is the bar's. **Every control tells** (DESIGN §4.46): rest the pointer on one for half a second and a sentence says what it does, and the chord that fires it where one is bound; the settings pane (`/settings`, Ctrl+,) tunes that delay with the rest of the seat's own knobs.
 
 **The eye lands on green.** The ask above the prompt is a green-framed box;
-a dropup's check is green for the moment its list is fresh; the prompt line
-glows green while the selected conversation is asking; the switcher's asking
-rows wear `?` in green. A window with nothing waiting has nothing green on it.
+a dropup's check is green for the moment its list is fresh; the switcher's
+asking rows wear `?` in green. The prompt line does not change while a
+conversation asks (bl-81d0). A window with nothing waiting has nothing green on it.
 
 **The status bar is the conversation's line and the seat's** (DESIGN §4.42,
 item 11, re-homed by §4.48 item 4). One line across the window: `— machine ⏶ | provider ⏶
@@ -264,7 +264,8 @@ first line, then one row per choice in the row idiom, the row in force led by
 the draft in `INK` beside it at `BODY`, continuation lines indented to the
 draft's edge, the hint in `INK_WEAK`; `SURFACE` under it inside a
 `HAIRLINE` at `RADIUS` with `S` of air, the brand ring while it holds the
-caret, the attention tint while the conversation asks. At its trailing end
+caret, and no asking cue: it looks and hints the same whether or not the
+conversation asks (bl-81d0). At its trailing end
 the model and effort pills — the selector's link in a `HAIRLINE` seat at a
 full round — and the send door, a `ROW` disc in the brand (`INK_FAINT`
 while the box is empty) with `›` in `GROUND` on it. It is as tall as its
@@ -285,9 +286,10 @@ and the chosen one wears `RAISED`.
 2026-12-04, verbatim: *"Remove this ENTIRELY. I don't want the multiselect
 shit. Models can just ask me questions."* Nothing stands between the
 transcript and the prompt line; no call parks for an approval (bl-72a4; PROTOCOL
-20), so a model that needs a decision asks in prose, and the field's
-attention tint and its hint, *it is asking — /attention says why, or say it —
-Enter sends*, are what say the conversation asks.
+20), so a model that needs a decision asks in prose. The field's attention
+tint and its hint *it is asking — …* went after it (bl-81d0): what says a
+conversation waits is the status bar's `N waiting` and the transcript's own
+rows.
 
 **A working** (`chat::working`): stems `├─` `└─` `│` in `INK_FAINT`; its
 one line `+ 2 tool calls · 1 thought · 1 intermediate response` in
@@ -299,13 +301,17 @@ call compact as a row, `✓ name("preview")` with the mark in `INK_WEAK` or
 the error accent and one line of its output elided beneath; a finished note
 `· who · first line…`; a step whole `● name("preview") ✓` with the dot in
 the brand, its card carrying the call's whole input in the monospace
-family in `INK` — as written, real newlines, nothing elided, wrapped at the
-width — above the output, a result folded to its head and unfolded in
-place (bl-8b6a). **While the last turn runs with no row of it in flight**,
-one live line at the transcript's foot, `¦ «live» waiting on the model`
-(or *the model is responding — nothing said yet*, *the model is thinking —
-no words of it have arrived*, as the stream says), the glyph in `INK_WEAK`
-and the words in the model's weight (DESIGN §4.45 item 5).
+family — the first string value in `INK` as written, real newlines, then
+every other key beneath it, one `key: value` line each in `INK_WEAK`, the
+value as compact JSON (bl-81d0), nothing elided, wrapped at the width —
+above the output, a result folded to its head and unfolded in place
+(bl-8b6a). **While the last turn runs with no row of it in flight**, and
+**after a sent message while the roster says a driver runs the
+conversation** (bl-81d0), one live line at the transcript's foot,
+`¦ «live» waiting on the model` (or *the model is responding — nothing said
+yet*, *the model is thinking — no words of it have arrived*, as the stream
+says), the glyph in `INK_WEAK` and the words in the model's weight (DESIGN
+§4.45 item 5).
 
 **A conversation header** (`chat::subject`, retired by §4.42; the rule carries it): the name at `HEADING` in
 `INK`, the state word beside it in its accent, the model-and-spend line in
@@ -343,7 +349,7 @@ its workspaces asks.
 
 **The composer** (`theme::paint::composer`): a `SURFACE` field
 `COMPOSER_ROWS` lines tall, no stroke at rest, the brand ring when focused,
-the attention tint when the conversation is asking; `send` inside it at the
+no tint for an asking conversation; `send` inside it at the
 bottom right, in the brand on the brand's tint. Its height is allocated from
 the rows and grows only from the words, never from the panel it stands in.
 **A control**: `SURFACE` fill, no stroke, `RADIUS` corners, its word in

@@ -47,7 +47,6 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) {
         egui::Id::new(URL_BOX),
         &mut model.registering.url,
         HINT,
-        None,
         URL_HELP,
     );
     let ready = model.registering.ready();

@@ -6,9 +6,9 @@
 use super::World;
 use crate::test_support::window::seated;
 
-/// **A conversation asking with no pane open** (DESIGN §4.42, item 8): the
-/// field glows and nothing stands over it — the ask box that stood here is
-/// gone (bl-8b6a).
+/// **A conversation asking with no pane open** (DESIGN §4.42, item 8):
+/// nothing stands over the field and the field carries no cue — the ask box
+/// that stood here is gone (bl-8b6a), and the glow with it (bl-81d0).
 pub(super) fn asked_world() -> World {
     World {
         name: "asked",

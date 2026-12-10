@@ -1,33 +1,21 @@
-//! **The two fields that take text**: the box's glow and ring, and the
+//! **The two fields that take text**: the box's ring, and the
 //! prompt's glyph and its line break — split from [`super`] at the cap.
 
 use super::super::{field, prompt};
-use super::fills;
 use crate::paint_probe::frame::Window;
 use crate::test_support::window::click;
-use crate::ui::theme::{BRAND, State, glyph, tint, type_scale};
+use crate::ui::theme::{BRAND, glyph, type_scale};
 
-/// **A field glows with what it was given and rings when it holds the
-/// caret**, and the words typed into it are the caller's.
+/// **A field rings when it holds the caret**, and the words typed into it
+/// are the caller's.
 #[test]
-fn a_field_glows_and_rings() {
+fn a_field_rings() {
     let window = Window::sized(300.0, 100.0);
     let id = egui::Id::new("a field");
     let mut text = String::new();
-    let glow = tint(State::Attention);
     let body = |ctx: &egui::Context| {
         egui::CentralPanel::default().show(ctx, |ui| {
-            field(ui, id, &mut text, "say it", Some(glow), "takes words");
-        });
-    };
-    assert!(
-        fills(&window, body).iter().any(|(_, ink)| *ink == glow),
-        "glows"
-    );
-    let mut text = String::new();
-    let body = |ctx: &egui::Context| {
-        egui::CentralPanel::default().show(ctx, |ui| {
-            field(ui, id, &mut text, "say it", None, "takes words");
+            field(ui, id, &mut text, "say it", "takes words");
         });
     };
     click(&window, "say it", body);
@@ -50,7 +38,6 @@ fn the_prompt_wears_its_glyph_and_shift_enter_breaks_a_line() {
                 id,
                 &mut text,
                 "say it",
-                None,
                 "takes words",
                 (0.0, |_: &mut egui::Ui| {}),
             );

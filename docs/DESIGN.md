@@ -5843,8 +5843,10 @@ changes.
    should never be a half-second where your message is nowhere*. The box
    composes a `message` or `interrupt` act and clears the draft, and in that
    same frame the model records what it composed — the conversation it was
-   addressed to, the words, and how many entries the committed transcript
-   held — beside the outbox. The transcript paints each such record as an
+   addressed to, the words, and the newest entry counter the committed
+   transcript held — beside the outbox. A counter and not a row count,
+   because a compaction folds many rows into one and the counters are the
+   only position that survives the fold (bl-3cee). The transcript paints each such record as an
    operator row at its end, after the committed rows and the live fold, with
    the prompt's glyph in the gutter and **the words in the pending ink**
    (`INK_WEAK`, the ink of what is not yet settled) until the act's receipt
@@ -5858,9 +5860,15 @@ changes.
      retired on the receipt would be a message nowhere for exactly the
      half-second the ruling forbids.
    - **The transcript** (`chat::rows`): the frame the committed transcript
-     holds an operator delivery with those words at an index past the
-     recorded length, the record is dropped — the words are now the
-     server's own row, and one row, never two.
+     holds an operator delivery with those words at a counter past the
+     recorded one, the record is dropped — the words are now the
+     server's own row, and one row, never two. **A compacted span reaching
+     past the recorded counter retires it the same way** (bl-3cee): the
+     compactor deletes the delivery and leaves the span in its place, so a
+     record waiting for the words by name waited forever, standing in the
+     pending ink at the conversation's end. A span that ran ahead of the
+     delivery costs one ask cadence with the words in neither row — the
+     same bound the empty-transcript case already pays.
    - **A refusal**: the record is dropped and **the words go back in the
      box**, the start's own rule (bl-b180: *the server's refusal retires the
      start into its own sentence with the goal back in the box*) — a refused

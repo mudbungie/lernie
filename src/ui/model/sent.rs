@@ -18,7 +18,7 @@
 //! the record and the words are the operator's again.
 
 use super::{Model, Posted};
-use crate::reply::transcript::{EntryKind, Transcript};
+use crate::reply::transcript::{Entry, EntryKind, Transcript};
 use crate::reply::{Read, Reply};
 
 /// **One message this seat sent**, standing until the server's row replaces
@@ -30,13 +30,15 @@ pub struct Sent {
     /// The words, verbatim — what the row paints and what the transcript's
     /// delivery is matched against.
     pub words: String,
-    /// **How many entries the committed transcript held when it was
-    /// composed.** The delivery that carries the words can only stand past
-    /// this index, so an older deposit of the same words never retires it —
-    /// save where no read had landed yet, when the count is zero and the
-    /// match is as wide as the transcript (a cost bounded by one ask
-    /// cadence and stated here).
-    pub after: usize,
+    /// **The newest entry counter the committed transcript held when it was
+    /// composed** ([`counter`]). The delivery that carries the words can
+    /// only stand past it, so an older deposit of the same words never
+    /// retires it — save where no read had landed yet, when it is zero and
+    /// the match is as wide as the transcript (a cost bounded by one ask
+    /// cadence and stated here). A counter and not a row count, because a
+    /// compaction folds many rows into one and the counters are the only
+    /// position that survives it (bl-3cee).
+    pub after: u64,
     /// Whether the act's receipt landed `ok`: the ink, and nothing else.
     pub acked: bool,
 }
@@ -64,7 +66,13 @@ impl Model {
         self.sent.push(Sent {
             conversation: agent.clone(),
             words: words.clone(),
-            after: self.transcript.entries.len(),
+            after: self
+                .transcript
+                .entries
+                .iter()
+                .filter_map(counter)
+                .max()
+                .unwrap_or(0),
             acked: false,
         });
         self.outbox.push(Posted::act(door(workspace, agent, words)));
@@ -125,9 +133,9 @@ impl Model {
 
     /// **The committed transcript landed** (`super::absorb`): every record
     /// addressed to the selected conversation whose words it now carries —
-    /// an operator delivery past the recorded length saying exactly them —
-    /// is dropped the same frame, so the words are the server's row and never
-    /// two rows. Records for other conversations stand: the read is the
+    /// an operator delivery past the recorded counter saying exactly them, or
+    /// a compaction that folded entries past it — is dropped the same frame,
+    /// so the words are the server's row and never two rows. Records for other conversations stand: the read is the
     /// selected one's.
     pub(super) fn carried(&mut self, transcript: Transcript) {
         let selected = self.conversation.clone();
@@ -152,16 +160,36 @@ impl Model {
     }
 }
 
-/// Whether `transcript` holds `sent`'s words as an operator's delivery past
-/// the recorded length.
+/// Whether `transcript` holds `sent`'s words past the recorded counter: an
+/// operator's delivery saying exactly them, or a compaction whose span
+/// reaches past it. The compactor deletes the delivery and leaves a span in
+/// its place (bl-3cee), so a record waiting for the words by name would
+/// wait forever; a span past the send is the server saying it took them. A
+/// span that ran ahead of the delivery costs one ask cadence with the words
+/// in neither row, the same bound `Sent::after` already states.
 fn carries(transcript: &Transcript, sent: &Sent) -> bool {
-    transcript.entries.iter().skip(sent.after).any(|entry| {
-        matches!(
-            &entry.kind,
-            EntryKind::Delivered { sender, body, .. }
-                if crate::ui::chat::rows::OPERATOR.contains(&sender.as_str()) && *body == sent.words
-        )
+    transcript.entries.iter().any(|entry| {
+        counter(entry).is_some_and(|at| at > sent.after)
+            && match &entry.kind {
+                EntryKind::Compacted { .. } => true,
+                EntryKind::Delivered { sender, body, .. } => {
+                    crate::ui::chat::rows::OPERATOR.contains(&sender.as_str())
+                        && *body == sent.words
+                }
+                _ => false,
+            }
     })
+}
+
+/// **An entry's place in the conversation**: the counter its `NNN-` filename
+/// leads with, or a compacted span's last, since the span stands for entries
+/// up to and including it. A virtual entry with no counter of its own has
+/// none.
+fn counter(entry: &Entry) -> Option<u64> {
+    match &entry.kind {
+        EntryKind::Compacted { last, .. } => Some(*last),
+        _ => entry.name.split('-').next()?.parse().ok(),
+    }
 }
 
 #[cfg(test)]

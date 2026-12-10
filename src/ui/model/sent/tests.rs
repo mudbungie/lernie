@@ -4,7 +4,7 @@
 
 use super::{DEPOSITS, Sent};
 use crate::channel::Reach;
-use crate::reply::transcript::Transcript;
+use crate::reply::transcript::{Entry, EntryKind, Transcript};
 use crate::reply::{Outcome, Read, Reply};
 use crate::test_support::window::{own, said, seated};
 use crate::ui::Model;
@@ -19,6 +19,33 @@ fn ran(exit: i32) -> Read {
         stdout: String::new(),
         stderr: String::new(),
     }))
+}
+
+/// `entry` committed as the conversation's `n`th.
+fn at(n: u64, mut entry: Entry) -> Entry {
+    entry.name = format!(
+        "{n:03}-{}",
+        entry.name.split_once('-').map_or("", |(_, rest)| rest)
+    );
+    entry
+}
+
+/// The compactor's span over counters `first..=last`.
+fn folded(first: u64, last: u64) -> Entry {
+    Entry {
+        name: format!("{first:03}-{last:03}"),
+        raw: String::new(),
+        kind: EntryKind::Compacted {
+            first,
+            last,
+            summary: "what was said".to_owned(),
+        },
+    }
+}
+
+/// A committed transcript read.
+fn committed(entries: Vec<Entry>) -> Read {
+    Read::Answer(Reply::Transcript(Transcript { entries }))
 }
 
 /// A model that sent `words` to the selected conversation.
@@ -115,19 +142,16 @@ fn a_refusal_gives_the_words_back_ahead_of_the_draft() {
 fn the_transcript_that_carries_the_words_retires_the_record() {
     let flat = own().channel;
     let mut model = having_sent("port it");
-    let committed = |entries: Vec<crate::reply::transcript::Entry>| {
-        Read::Answer(Reply::Transcript(Transcript { entries }))
-    };
     model.absorb(&flat, committed(vec![said("op", "port it")]));
     assert_eq!(model.sent.len(), 1, "the one before it is not this one");
     model.absorb(
         &flat,
-        committed(vec![said("op", "port it"), said("peer", "port it")]),
+        committed(vec![said("op", "port it"), at(2, said("peer", "port it"))]),
     );
     assert_eq!(model.sent.len(), 1, "a peer's row is not the operator's");
     model.absorb(
         &flat,
-        committed(vec![said("op", "port it"), said("user", "port it")]),
+        committed(vec![said("op", "port it"), at(2, said("user", "port it"))]),
     );
     assert!(model.sent.is_empty());
     assert_eq!(model.transcript.entries.len(), 2);
@@ -141,7 +165,7 @@ fn the_transcript_that_carries_the_words_retires_the_record() {
     });
     model.absorb(
         &flat,
-        committed(vec![said("op", "port it"), said("op", "ship it")]),
+        committed(vec![said("op", "port it"), at(2, said("op", "ship it"))]),
     );
     assert_eq!(
         model
@@ -152,6 +176,66 @@ fn the_transcript_that_carries_the_words_retires_the_record() {
         vec![THERE],
         "the read is the selected conversation's"
     );
+}
+
+/// **A compaction that folded the delivery retires the record** (bl-3cee):
+/// the compactor deletes the words' row and leaves a span, so the record is
+/// matched by position — a span reaching past the send carries it, and the
+/// position is the entry counter, which survives the fold where a row count
+/// does not. A span that ends at or before the send retires nothing, and a
+/// virtual entry with no counter is no position at all.
+#[test]
+fn a_compaction_past_the_send_retires_the_record_and_one_before_it_does_not() {
+    let flat = own().channel;
+    let mut model = having_sent("nudge");
+    model.absorb(&flat, committed(vec![folded(1, 1)]));
+    assert_eq!(model.sent.len(), 1, "the span ends where the send began");
+    let mut wound = said("op", "nudge");
+    wound.name = "wounded".to_owned();
+    model.absorb(&flat, committed(vec![folded(1, 1), wound]));
+    assert_eq!(
+        model.sent.len(),
+        1,
+        "an entry with no counter is no position"
+    );
+    let turn = Entry {
+        name: "002-model.json".to_owned(),
+        raw: String::new(),
+        kind: EntryKind::Streaming {
+            thinking: String::new(),
+            text: "nudge".to_owned(),
+        },
+    };
+    model.absorb(&flat, committed(vec![folded(1, 1), turn]));
+    assert_eq!(model.sent.len(), 1, "past the send, but nobody's delivery");
+    model.absorb(
+        &flat,
+        committed(vec![
+            said("op", "hi"),
+            folded(2, 22),
+            at(23, said("op", "hi")),
+        ]),
+    );
+    assert!(model.sent.is_empty());
+
+    model.deposit(
+        crate::verbs::message,
+        "home".to_owned(),
+        HERE.to_owned(),
+        "after the fold".to_owned(),
+    );
+    assert_eq!(model.sent[0].after, 23, "the counter, not the three rows");
+    model.absorb(&flat, committed(vec![said("op", "hi"), folded(2, 23)]));
+    assert_eq!(model.sent.len(), 1, "a refold of what came before");
+    model.absorb(
+        &flat,
+        committed(vec![
+            said("op", "hi"),
+            folded(2, 23),
+            at(24, said("op", "after the fold")),
+        ]),
+    );
+    assert!(model.sent.is_empty());
 }
 
 /// **The records are keyed by conversation**: a tab change paints the other

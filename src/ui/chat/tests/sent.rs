@@ -70,7 +70,11 @@ fn the_words_are_on_the_glass_the_frame_enter_is_pressed() {
     model.absorb(
         &flat,
         Read::Answer(Reply::Transcript(crate::reply::transcript::Transcript {
-            entries: vec![said("op", "port it"), said("user", WORDS)],
+            entries: vec![said("op", "port it"), {
+                let mut delivered = said("user", WORDS);
+                delivered.name = "002-user.md".to_owned();
+                delivered
+            }],
         })),
     );
     assert_eq!(

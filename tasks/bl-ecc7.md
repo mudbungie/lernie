@@ -1,7 +1,8 @@
 +++
 title = "a sent message's row never retires when it was composed under a wound or an open response, or when a compaction moves the transcript: the mark is an index into a list whose virtual rows come and go"
 created = 1796876922
-updated = 1796876922
+updated = 1796876923
+claimant = "SleetShovel"
 priority = 2
 root_commit = "3efc0d263898c425a0ff2bb042938233e838f436"
 +++

@@ -1,7 +1,8 @@
 +++
 title = "a sent message folded into a compaction never retires: the pending row hangs at the transcript's end forever"
 created = 1796876878
-updated = 1796876878
+updated = 1796876881
+claimant = "Swam"
 priority = 2
 root_commit = "3efc0d263898c425a0ff2bb042938233e838f436"
 tags = ["bug"]

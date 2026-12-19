@@ -113,7 +113,7 @@ pub(crate) fn fleeting() -> Model {
     Model {
         fleet: Some(crate::ui::Fleet {
             at: crate::ui::Aim {
-                channel: "(this box's own server)".to_owned(),
+                channel: "(default server)".to_owned(),
                 address: "home".to_owned(),
             },
             project: "lernie".to_owned(),

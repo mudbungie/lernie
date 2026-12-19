@@ -59,12 +59,14 @@ pub const WORD: &str = "board";
 /// The pane's own heading.
 pub const HEADING: &str = WORD;
 /// What it says before any channel has answered.
-pub const NOT_ANSWERED: &str = "waiting to hear what is on the board";
+pub const NOT_ANSWERED: &str = "waiting for the server's answer";
 /// What it says once they have and nothing is on it. A fact about the box, and
 /// the one empty state here that is not a wait.
-pub const NOTHING: &str = "no ball is on any board here — file one below";
+pub const NOTHING: &str = "no balls yet — file one below";
 /// The heading over the whole box's binding table.
 pub const BINDINGS: &str = "which workspace holds which ball";
+/// The head over a server's balls.
+pub const BALLS: &str = "every ball";
 
 /// Paint the pane and take the clicks on it. Answers whether there was one to
 /// paint, so the shell knows whether the conversation still stands.
@@ -96,17 +98,18 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
             } else if empty(&columns, &bindings) {
                 crate::ui::theme::paint::empty(ui, NOTHING);
             }
+            let many = model.roster.len() > 1;
             for section in &columns {
-                // **A section that answered nothing is silent, not a
-                // sentence** — the queue's own rule, on a pane that is the
-                // union across channels.
                 if section.board.rows.is_empty() && section.board.fleet.is_empty() {
                     continue;
                 }
-                ui.separator();
-                ui.label(crate::ui::roster::header(&section.channel));
+                theme::paint::section(ui, &head(BALLS, &section.channel, many));
                 for loop_ in &section.board.fleet {
-                    ui.colored_label(theme::NOTICE, running(loop_));
+                    theme::paint::laid(
+                        ui,
+                        &mut |ui| theme::paint::detail(ui, &running(loop_), theme::NOTICE),
+                        &mut |_| {},
+                    );
                 }
                 for row in &section.board.rows {
                     if let Some(gesture) = live(ui, model, &section.channel, row) {
@@ -120,13 +123,13 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
                 if section.rows.is_empty() {
                     continue;
                 }
-                ui.separator();
-                ui.label(format!(
-                    "{}  —  {BINDINGS}",
-                    crate::ui::roster::header(&section.channel)
-                ));
+                theme::paint::section(ui, &head(BINDINGS, &section.channel, many));
                 for row in &section.rows {
-                    ui.label(binding(row));
+                    theme::paint::laid(
+                        ui,
+                        &mut |ui| drop(theme::paint::title(ui, &binding(row))),
+                        &mut |_| {},
+                    );
                 }
             }
         });
@@ -147,45 +150,52 @@ fn empty(columns: &[crate::ui::Columns], bindings: &[crate::ui::Bindings]) -> bo
         && bindings.iter().all(|section| section.rows.is_empty())
 }
 
-/// One live ball: what it is, where the board put it, who is on it, what it has
-/// cost, and — where nobody holds it and the window is aimed down this same
-/// channel — the control that claims it (bl-f7ae).
-///
-/// **The claim hangs on the ROW because the row is its subject**, and the workspace
-/// it claims FOR is the aim, which is the one thing on the glass that names a
-/// `--as` stamp. `Model::claiming` is where both refusals live; here the
-/// absence of a gesture is the absence of a control, because a ball somebody
-/// already holds is not a control an operator should have to read a grey
-/// button to understand.
+/// **A section's head**: what it lists, and the server it came from only
+/// where this seat reaches more than one (bl-fba7).
+fn head(word: &str, channel: &crate::ui::Channel, many: bool) -> String {
+    if many {
+        format!("{word} — {}", crate::ui::roster::header(channel))
+    } else {
+        word.to_owned()
+    }
+}
+
+/// **One ball on a server's board**: its headline, every fact the row carries
+/// under it in weak ink, and the claim at the right end where this workspace
+/// may take it.
 fn live(
     ui: &mut egui::Ui,
     model: &Model,
     down: &crate::ui::Channel,
     row: &BoardRow,
 ) -> Option<serde_json::Value> {
-    ui.label(headline(row));
-    ui.colored_label(
-        theme::tone_ink(&crate::reply::convs::Tone::Weak),
-        placed(row),
-    );
-    for said in [held(row), gated(row), worked(row)].into_iter().flatten() {
-        ui.colored_label(theme::tone_ink(&crate::reply::convs::Tone::Weak), said);
-    }
+    let mut said = vec![placed(row)];
+    said.extend([held(row), gated(row), worked(row)].into_iter().flatten());
     for (figure, over) in [
         (row.spend.as_ref(), "spent"),
-        (row.rollup.as_ref(), "under it"),
+        (row.rollup.as_ref(), "with what is under it"),
     ] {
         if let Some(figure) = figure {
-            ui.colored_label(
-                theme::tone_ink(&crate::reply::convs::Tone::Weak),
-                format!("{over}: {}", cost(figure)),
-            );
+            said.push(format!("{over}: {}", cost(figure)));
         }
     }
-    let gesture = model.claiming(down, row)?;
-    let claim = theme::paint::button(ui, acts::CLAIM, true, acts::CLAIM_HELP);
-    crate::ui::act::tag(&claim, &[crate::verbs::ASSIGN.word]);
-    claim.clicked().then_some(gesture)
+    let gesture = model.claiming(down, row);
+    let mut clicked = false;
+    theme::paint::laid(
+        ui,
+        &mut |ui| {
+            theme::paint::title(ui, &headline(row));
+            theme::paint::detail(ui, &said.join("\n"), theme::INK_WEAK);
+        },
+        &mut |ui| {
+            if gesture.is_some() {
+                let claim = theme::paint::button(ui, acts::CLAIM, true, acts::CLAIM_HELP);
+                crate::ui::act::tag(&claim, &[crate::verbs::ASSIGN.word]);
+                clicked |= claim.clicked();
+            }
+        },
+    );
+    gesture.filter(|_| clicked)
 }
 
 #[cfg(test)]

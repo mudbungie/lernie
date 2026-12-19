@@ -251,7 +251,7 @@ fn fleet(
 /// two destinations that name one: litany's globals and yog's own cadence file
 /// belong to the SERVER, so what they address is the channel the window is
 /// aimed at — asked here the way a roster is, by name, rather than falling
-/// through to this box's own server (DESIGN §4.30).
+/// through to the default server (DESIGN §4.30).
 ///
 /// **The staged proposals stand beside them** (bl-a1d6), at the depth of the
 /// row the pane has named: one op at two depths, so naming a row deepens this

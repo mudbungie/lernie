@@ -28,11 +28,11 @@ fn a_whole_table_reads_with_its_bound_and_spend() {
     assert_eq!(table.rows.len(), 2);
     assert_eq!(
         table.rows[0].said(),
-        "anthropic *  in 3  out 15  cache-read 0.3  cache-write 3.75  per Mtok"
+        "anthropic *  in 3  out 15  cache-read 0.3  cache-write 3.75  per million tokens"
     );
     assert_eq!(
         table.rows[1].said(),
-        "sub m  in 0  out 0  cache-read 0  cache-write 0  per Mtok"
+        "sub m  in 0  out 0  cache-read 0  cache-write 0  per million tokens"
     );
     assert_eq!(table.ceiling, Some(25.into()));
     assert_eq!(

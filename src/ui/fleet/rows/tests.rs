@@ -15,14 +15,22 @@ fn the_receipt_names_the_op_it_answers_and_never_a_family() {
             op: "fleet".to_owned(),
             armed: true
         }),
-        "fleet: it is standing"
+        "the fleet is running"
     );
     assert_eq!(
         receipt(&Armed {
             op: "disarm".to_owned(),
             armed: false
         }),
-        "disarm: it is not standing"
+        "the watcher is stopped"
+    );
+    // **An op this build has never seen says itself**, verbatim.
+    assert_eq!(
+        receipt(&Armed {
+            op: "muster".to_owned(),
+            armed: true
+        }),
+        "muster is running"
     );
 }
 
@@ -88,7 +96,7 @@ fn a_diff_row_says_the_state_s_own_facts() {
     };
     assert_eq!(
         changed(&gone),
-        "bl-2  [absent]  work/bl-2 → main  no such ref: work/bl-2"
+        "bl-2  [absent]  work/bl-2 into main  no such ref: work/bl-2"
     );
     let moved = crate::reply::diff::Diff {
         source: Some("attempt/at-1".to_owned()),
@@ -100,7 +108,7 @@ fn a_diff_row_says_the_state_s_own_facts() {
     };
     assert_eq!(
         changed(&moved),
-        "bl-3  [diff]  attempt/at-1 → work/bl-3  candidate at-1  delivered ccc  \
+        "bl-3  [diff]  attempt/at-1 into work/bl-3  candidate at-1  delivered ccc  \
          (the listing was cut)"
     );
 }

@@ -48,20 +48,20 @@ pub const WORD: &str = "attention";
 /// The pane's own heading.
 pub const HEADING: &str = WORD;
 /// What it says before any channel has answered.
-pub const NOT_ANSWERED: &str = "waiting to hear what is asking for you";
+pub const NOT_ANSWERED: &str = "waiting for the server's answer";
 /// What it says once they have, and nothing is. A fact about the world, and
 /// the one empty state here that is not a wait.
 pub const NOTHING: &str = "nothing is waiting on you — a conversation that asks will appear here";
 /// The word on the control that answers a row's place in the queue.
-pub const SEEN: &str = "seen";
+pub const SEEN: &str = "mark seen";
 /// What `seen` does.
-pub const SEEN_HELP: &str = "marks the ask seen";
+pub const SEEN_HELP: &str = "marks it seen, which takes it off this list without opening it";
 /// What a queue row is: a fact, not a door.
-pub const ROW_HELP: &str = "the conversation that is asking; its acts stand below";
+pub const ROW_HELP: &str = "the conversation that is asking; its acts stand at the right";
 /// The word on the control that leaves the pane for the conversation.
-pub const GO: &str = "go to it";
+pub const GO: &str = "open it";
 /// What `go to it` does.
-pub const GO_HELP: &str = "selects this conversation and closes the queue";
+pub const GO_HELP: &str = "opens this conversation and closes this list";
 
 /// Paint the pane and take the clicks on it. Answers whether there was one to
 /// paint, so the shell knows whether the conversation still stands.
@@ -83,6 +83,7 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
     // dial one address each answer its whole queue, and painted a section a
     // channel the same conversation stood twice (`Model::sections`).
     let sections = model.sections();
+    let many = model.roster.len() > 1;
     if sections.iter().all(|section| section.rows.is_empty()) {
         theme::paint::empty(ui, NOTHING);
         return true;
@@ -103,8 +104,9 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
                 if section.rows.is_empty() {
                     continue;
                 }
-                ui.add_space(theme::space::S);
-                ui.colored_label(theme::INK_WEAK, section.header.clone());
+                if many {
+                    theme::paint::section(ui, &section.header);
+                }
                 for (channel, row) in &section.rows {
                     waiting_row(ui, model, channel, row);
                 }
@@ -115,73 +117,54 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
 
 /// One row: the headline, why it is asking, and what can be done about it.
 fn waiting_row(ui: &mut egui::Ui, model: &mut Model, channel: &Channel, row: &QueueRow) {
-    // **Every row here wears the attention rule**, and it is the one pane
-    // where that is a tautology rather than a reading: a row is on this pane
-    // because it is asking for the operator (`docs/STYLE.md` §2, *the eye
-    // lands on green*). Never chosen — this pane selects nothing, and the
-    // brand would say the operator is standing on a row they are not.
-    //
-    // **And it leads with the switcher's glyph** (bl-6e59): one idiom for a
-    // conversation's row wherever it stands — `?` in the attention accent,
-    // since every row here is asking — rather than a bracketed state word.
     let (mark, ink) = mark(row);
-    theme::paint::Row {
-        mark: (mark, ink),
-        words: headline(row),
-        ink: theme::INK,
-        state: Some(theme::accent(theme::State::Attention)),
-        chosen: false,
-        indent: 0.0,
-        aside: None,
-        beneath: Vec::new(),
-        tail: None,
-        door: None,
-        help: ROW_HELP.to_owned(),
+    let reachable = model.workspace(channel, &row.workspace).is_some();
+    let (mut seen, mut go) = (false, false);
+    theme::paint::laid(
+        ui,
+        &mut |ui| {
+            theme::paint::Row {
+                mark: (mark.clone(), ink),
+                words: headline(row),
+                ink: theme::INK,
+                state: Some(theme::accent(theme::State::Attention)),
+                chosen: false,
+                indent: 0.0,
+                aside: None,
+                beneath: Vec::new(),
+                tail: None,
+                door: None,
+                help: ROW_HELP.to_owned(),
+            }
+            .paint(ui);
+            for (said, ink) in [
+                (flagged(row), theme::accent(theme::State::Annotation)),
+                (row.failure.clone(), theme::accent(theme::State::Error)),
+                (signalled(row), theme::INK_WEAK),
+                (Some(row.preview.clone()), theme::INK_WEAK),
+                (
+                    (!reachable).then(|| crate::ui::roster::NO_NAME_HERE.to_owned()),
+                    theme::accent(theme::State::Annotation),
+                ),
+            ] {
+                theme::paint::detail(ui, &said.unwrap_or_default(), ink);
+            }
+        },
+        &mut |ui| {
+            if reachable {
+                go |= theme::paint::button(ui, GO, true, GO_HELP).clicked();
+                let mark = theme::paint::button(ui, SEEN, true, SEEN_HELP);
+                crate::ui::act::tag(&mark, &[crate::verbs::SEEN.word]);
+                seen |= mark.clicked();
+            }
+        },
+    );
+    if seen {
+        model.post_seen(channel, row);
     }
-    .paint(ui);
-    // The flag first — it is the only line somebody wrote. The failure is the
-    // one line that will not mend itself, so it alone is said in the error
-    // accent; the flag is a note.
-    if let Some(said) = flagged(row) {
-        ui.colored_label(theme::accent(theme::State::Annotation), said);
+    if go {
+        model.go_to(channel, row);
     }
-    if let Some(said) = row.failure.clone() {
-        ui.colored_label(theme::accent(theme::State::Error), said);
-    }
-    if let Some(said) = signalled(row) {
-        ui.colored_label(theme::INK_WEAK, said);
-    }
-    if !row.preview.is_empty() {
-        ui.colored_label(theme::INK_WEAK, row.preview.clone());
-    }
-    acts(ui, model, channel, row);
-}
-
-/// The row's controls, or the sentence that stands where they would be.
-fn acts(ui: &mut egui::Ui, model: &mut Model, channel: &Channel, row: &QueueRow) {
-    if model.workspace(channel, &row.workspace).is_none() {
-        ui.colored_label(
-            theme::accent(theme::State::Annotation),
-            crate::ui::roster::NO_NAME_HERE,
-        );
-        return;
-    }
-    // **The acts band stands in from the row it answers**, so a column of
-    // rows reads as rows and the controls under one read as its own.
-    ui.horizontal_wrapped(|ui| {
-        ui.add_space(theme::space::L);
-        let seen = theme::paint::button(ui, SEEN, true, SEEN_HELP);
-        crate::ui::act::tag(&seen, &[crate::verbs::SEEN.word]);
-        if seen.clicked() {
-            model.post_seen(channel, row);
-        }
-        // **No `act:` token**: aiming and selecting cross no wire, so this is a
-        // view (PARITY §2) and tagging it would put a widget in a ledger whose
-        // unit is an op.
-        if theme::paint::button(ui, GO, true, GO_HELP).clicked() {
-            model.go_to(channel, row);
-        }
-    });
 }
 
 /// **The one line a row always gets** after its glyph: what it is called,
@@ -198,7 +181,7 @@ pub fn headline(row: &QueueRow) -> String {
         crate::ui::convs::age(row.age_secs)
     )];
     if row.pending > 0 {
-        said.push(format!("{} under it", row.pending));
+        said.push(format!("{} more waiting under it", row.pending));
     }
     said.join("  ")
 }

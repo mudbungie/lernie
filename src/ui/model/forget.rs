@@ -7,7 +7,7 @@
 //! settle hands it to the poster (`crate::state::Link::settle`), and the
 //! outcome comes back the same way.
 //!
-//! **Only an entry is ever removed.** This box's own server is not one — it
+//! **Only an entry is ever removed.** The default server is not one — it
 //! is the flat root, held without a name — and a channel is an entry exactly
 //! where it carries the name its workspace bears on its host.
 

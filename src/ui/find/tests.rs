@@ -30,7 +30,7 @@ fn the_answered_pane_paints_the_subject_the_field_the_excerpt_and_why_it_is_read
         render(ui, &mut model);
     });
     for word in [
-        "(this box's own server)",
+        "(default server)",
         NOT_ADDRESSABLE,
         "looked for \"gate\"",
         "conversation  /ws/home  20260830T051200Z-a1b2",

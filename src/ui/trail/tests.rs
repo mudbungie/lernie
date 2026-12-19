@@ -112,9 +112,17 @@ fn the_headline_is_the_command_and_the_label_and_the_detail_carries_the_rest() {
     let row = trailed("bl close x", "live");
     assert_eq!(headline(&row), "bl close x  [exit 1]");
     let said = provenance(&row);
-    for part in ["1700", "balls", "/ws/home", "exit 1"] {
+    for part in ["1700", "balls", "/ws/home"] {
         assert!(said.contains(part), "{said}");
     }
+    // **The number is said once**: the label already is this row's exit, and
+    // a label that is not it leaves the integer for the detail to carry.
+    assert!(!said.contains("exit"), "{said}");
+    let detached = crate::reply::ops::OpRow {
+        exit_label: "detached".to_owned(),
+        ..row.clone()
+    };
+    assert!(provenance(&detached).contains("(exit 1)"));
     // **And who made it** (REMOTE §9.20): two seats depositing into one
     // conversation in the same second left two rows spelling everything else
     // alike, and this is the one fact nothing later can recover.
@@ -188,4 +196,16 @@ fn the_watermark_is_dead_where_no_row_has_crossed() {
         crate::ui::render(ctx, &mut model);
     });
     assert!(model.outbox.is_empty(), "a watermark with no trail fired");
+}
+
+/// **A seat that reaches two servers heads each one's section**, and a seat
+/// that reaches one names no server at all (bl-fba7).
+#[test]
+fn a_second_server_puts_each_section_under_its_head() {
+    let mut model = trailing();
+    let alone = painted(&mut model);
+    model.roster.push(own());
+    let both = painted(&mut model);
+    let heads = |glass: &str| glass.matches("(default server)").count();
+    assert!(heads(&both) > heads(&alone), "{both}");
 }

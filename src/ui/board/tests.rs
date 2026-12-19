@@ -136,3 +136,15 @@ fn a_channel_with_a_loop_and_no_rows_still_says_so() {
     let glass = painted(&mut model);
     assert!(glass.contains("4/4 drones"), "{glass}");
 }
+
+/// **A seat that reaches two servers heads each one's section**, and a seat
+/// that reaches one names no server at all (bl-fba7).
+#[test]
+fn a_second_server_puts_each_section_under_its_head() {
+    let mut model = boarded();
+    let alone = painted(&mut model);
+    model.roster.push(own());
+    let both = painted(&mut model);
+    let heads = |glass: &str| glass.matches("(default server)").count();
+    assert!(heads(&both) > heads(&alone), "{both}");
+}

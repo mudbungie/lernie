@@ -5,7 +5,7 @@
 //! across those slices, local first and then the entries in leaf order, every
 //! row carrying the channel it came from"*. The CLI's shorthand for the same
 //! question did not, and the two surfaces disagreed on one box (bl-0d54) —
-//! `lernie workspaces` answered this box's own server and said nothing about
+//! `lernie workspaces` answered the default server and said nothing about
 //! the rest, so a laptop that holds no server of its own and is a client of a
 //! server elsewhere was told nothing was provisioned, while its own window
 //! painted the server's workspaces.
@@ -64,7 +64,7 @@ pub fn fanned(data_root: &Path, envelope: &Value, form: Form) -> Verdict {
 }
 
 /// **Every channel this box holds, opened, under the name the roster spells
-/// it by** — this box's own server first where it is held, then the entries
+/// it by** — the default server first where it is held, then the entries
 /// in leaf order.
 ///
 /// One enumeration with two readers: [`fanned`] asks every one of them, and
@@ -80,7 +80,7 @@ pub(super) fn held(data_root: &Path) -> Vec<(String, Result<crate::channel::Chan
     own(data_root, &seated).into_iter().chain(seated).collect()
 }
 
-/// **This box's own server, where it is a channel this box HOLDS** — and
+/// **The default server, where it is a channel this box HOLDS** — and
 /// where it is all this box could hold (bl-b858).
 ///
 /// An unprovisioned flat root is an ABSENCE, not a fault. On a seat for a

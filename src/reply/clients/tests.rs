@@ -124,14 +124,18 @@ fn the_line_says_presence_and_how_much_is_offered() {
     };
     assert_eq!(
         rows[0].line(),
-        format!("laptop  — {}, 2 tool(s)", super::HERE)
+        format!("laptop  — {}, 2 tools", super::HERE)
     );
+    // **One is one**: the count agrees with its noun.
+    let mut one = rows[0].clone();
+    one.tools.truncate(1);
+    assert_eq!(one.line(), format!("laptop  — {}, 1 tool", super::HERE));
     // **The row that has never dialled says so**, and it is the only half of
     // `last_seen` this seat paints: presence reads false for a sleeping
     // machine and for one that was minted and abandoned, and on the command
     // line it reads false for everything.
     assert_eq!(
         rows[1].line(),
-        format!("phone  — {}, 0 tool(s), {}", super::AWAY, super::NEVER)
+        format!("phone  — {}, 0 tools, {}", super::AWAY, super::NEVER)
     );
 }

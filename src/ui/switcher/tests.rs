@@ -136,12 +136,10 @@ fn the_plus_closes_it_on_the_way_to_the_box() {
 fn the_walk_brings_the_standing_server_into_view() {
     let mut model = seated();
     model.switching = true;
-    model.standing = Some(crate::ui::Stand::Server(
-        "(this box's own server)".to_owned(),
-    ));
+    model.standing = Some(crate::ui::Stand::Server("(default server)".to_owned()));
     model.walk.reveal = true;
     let text = painted(&mut model);
-    assert!(text.contains("(this box's own server)"), "{text}");
+    assert!(text.contains("(default server)"), "{text}");
 }
 
 /// **A click on a workspace row keeps it standing, and the chord after it

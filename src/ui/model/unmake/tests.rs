@@ -99,7 +99,7 @@ fn firing_says_so_and_keeps_the_arming() {
 fn the_aim_moving_underneath_does_not_move_what_would_be_unmade() {
     let mut model = seated();
     model.begin_unmaking();
-    model.aim_at("(this box's own server)", "elsewhere");
+    model.aim_at("(default server)", "elsewhere");
     assert_eq!(
         model.unmaking.map(|held| held.aim.address),
         Some("home".to_owned())

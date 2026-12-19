@@ -71,7 +71,7 @@ pub const ADDRESS: &str = "address";
 /// [`crate::seat::route`] is reading the flat root.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Whose {
-    /// **The flat root** — the channel this seat calls this box's own server.
+    /// **The flat root** — the channel this seat calls the default server.
     Own,
     /// **One entry** — a workspace held on another box's server.
     Elsewhere,

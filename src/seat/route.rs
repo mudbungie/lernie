@@ -86,7 +86,7 @@ fn seated(entry: crate::channel::entries::Entry, envelope: &Value) -> Routed {
     }
 }
 
-/// **The gesture this box's own server answers** — the flat root's, which is
+/// **The gesture the default server answers** — the flat root's, which is
 /// where every gesture with no entry to resolve goes.
 fn own(data_root: &Path, envelope: &Value) -> Routed {
     let opened = flat(data_root);
@@ -156,8 +156,8 @@ fn unresolved(data_root: &Path, envelope: &Value, name: &str) -> Routed {
         down: fell.down,
         sent: fell.sent.map_err(|refusal| {
             format!(
-                "no entry here holds {name:?}, so the gesture went to this box's \
-                 own server (REMOTE §8.2), which answers: {refusal}. This box holds \
+                "no entry here holds {name:?}, so the gesture went to the default \
+                 server (REMOTE §8.2), which answers: {refusal}. This box holds \
                  {}. {}",
                 holds::names(data_root),
                 holds::rename(data_root, name)

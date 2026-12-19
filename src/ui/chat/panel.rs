@@ -59,11 +59,7 @@ pub fn conversation(ui: &mut egui::Ui, model: &Model, id: &str) {
             .map_or_else(|| id.to_owned(), |row| row.display.clone());
         line(ui, &name, theme::INK);
         if let Some(aim) = &model.aim {
-            line(
-                ui,
-                &format!("on {} — {}", aim.address, aim.channel),
-                theme::INK_WEAK,
-            );
+            line(ui, &model.place(aim), theme::INK_WEAK);
         }
         let mut cost = Vec::new();
         if let Some(model_id) = answered_by(model) {

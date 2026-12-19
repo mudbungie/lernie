@@ -41,7 +41,7 @@ fn selecting_another_conversation_retires_the_pane_and_its_answers() {
 #[test]
 fn aiming_elsewhere_retires_the_records_too() {
     let mut model = recorded();
-    model.aim_at("(this box's own server)", "elsewhere");
+    model.aim_at("(default server)", "elsewhere");
     assert!(!model.recording());
     assert_eq!(model.records.steps, None);
     assert_eq!(model.records.files, None);

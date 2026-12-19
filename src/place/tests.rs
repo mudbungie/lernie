@@ -9,7 +9,7 @@ use crate::ui::{Aim, Servers, Tab};
 /// The workspace a window was aimed at.
 fn aimed() -> Aim {
     Aim {
-        channel: "(this box's own server)".to_owned(),
+        channel: "(default server)".to_owned(),
         address: "home".to_owned(),
     }
 }
@@ -111,7 +111,7 @@ fn a_file_that_names_no_edge_reads_back_as_no_drag_at_all() {
     let scratch = Scratch::new();
     std::fs::write(
         at(scratch.path()),
-        r#"{"aim": {"channel": "(this box's own server)", "address": "home"}}"#,
+        r#"{"aim": {"channel": "(default server)", "address": "home"}}"#,
     )
     .expect("write");
     assert_eq!(read(scratch.path()), pointed());
@@ -202,7 +202,7 @@ fn an_unknown_key_is_ignored_so_the_next_fact_is_a_key_and_not_a_format() {
     let scratch = Scratch::new();
     std::fs::write(
         at(scratch.path()),
-        r#"{"aim": {"channel": "(this box's own server)", "address": "home",
+        r#"{"aim": {"channel": "(default server)", "address": "home",
                     "scrolled_to": 42}, "draft": "not read yet"}"#,
     )
     .expect("write");
@@ -214,7 +214,7 @@ fn an_unknown_key_is_ignored_so_the_next_fact_is_a_key_and_not_a_format() {
 #[test]
 fn the_place_is_a_projection_of_the_model_and_not_a_stored_copy() {
     let mut model = crate::test_support::window::seated();
-    model.servers.open = Some("(this box's own server)".to_owned());
+    model.servers.open = Some("(default server)".to_owned());
     let held = Place::of(&model);
     assert_eq!(held.aim, model.aim);
     assert_eq!(held.servers, model.servers);

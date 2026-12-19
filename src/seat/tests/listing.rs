@@ -6,7 +6,7 @@ use crate::channel::material::ADDRESS;
 use crate::cli::Stream;
 use crate::test_support::{Scratch, mint};
 
-/// **The listing dials nothing.** It names this box's own server first, then
+/// **The listing dials nothing.** It names the default server first, then
 /// one row per entry in leaf order, each carrying its address or the reason it
 /// has none.
 #[test]
@@ -23,7 +23,7 @@ fn the_listing_names_the_own_server_then_every_entry_in_order() {
     assert_eq!(verdict.code, 0);
     assert_eq!(verdict.stream, Stream::Out);
     let lines: Vec<&str> = verdict.text.lines().collect();
-    assert_eq!(lines[0], "(this box's own server)");
+    assert_eq!(lines[0], "(default server)");
     assert_eq!(lines[1].trim(), "server.example:9000");
     assert_eq!(lines[2], r#"alpha (named "personal" on its host)"#);
     assert_eq!(lines[3].trim(), "alpha.example:9000");

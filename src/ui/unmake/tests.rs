@@ -51,7 +51,7 @@ fn it_says_what_would_be_unmade_and_what_would_refuse_it() {
     let painted = pane(|ui| {
         assert!(render(ui, &mut model));
     });
-    for word in [HEADING, "home on (this box's own server)", REFUSED_IF, ARM] {
+    for word in [HEADING, "home on (default server)", REFUSED_IF, ARM] {
         assert!(
             painted.lines().any(|line| line == word),
             "{word:?}:\n{painted}"

@@ -14,7 +14,7 @@ use serde_json::json;
 #[test]
 fn a_channel_says_what_a_gesture_must_carry_or_that_it_cannot_say() {
     let flat = Channel {
-        name: "(this box's own server)".to_owned(),
+        name: "(default server)".to_owned(),
         named_there: None,
         dials: None,
     };

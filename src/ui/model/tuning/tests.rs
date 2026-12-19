@@ -26,7 +26,7 @@ fn the_pane_opens_on_an_aimed_workspace_and_on_nothing_else() {
 #[test]
 fn aiming_at_another_workspace_closes_the_pane_and_forgets_what_it_showed() {
     let mut model = tuned();
-    model.aim_at("(this box's own server)", "elsewhere");
+    model.aim_at("(default server)", "elsewhere");
     assert_eq!(model.tuning, None);
     assert_eq!(
         model.roles, None,

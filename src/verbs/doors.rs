@@ -142,7 +142,7 @@ pub const ENTRIES: Door = Door {
     takes: "",
     arity: (0, 0),
     summary: "describe every channel this box holds, without dialling any",
-    detail: "This box's own server first, then one row per workspace held \
+    detail: "The default server first, then one row per workspace held \
              elsewhere, each with its address or the reason it has none. It \
              opens no socket, so it answers with every server down — and a \
              half-provisioned channel says which file is missing beside the \

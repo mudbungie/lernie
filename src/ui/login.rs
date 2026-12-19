@@ -106,10 +106,7 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
     // **A page of the settings overlay** (§4.48 item 7): the breadcrumb is
     // the overlay's, and the workspace it is open on heads the rows.
     if let Some(aim) = model.aim.clone() {
-        ui.colored_label(
-            theme::INK_WEAK,
-            format!("on {} — {}", aim.address, aim.channel),
-        );
+        ui.colored_label(theme::INK_WEAK, model.place(&aim));
     }
     // **Said once**, above the rows rather than on each: where the server
     // is, is a property of the workspace.

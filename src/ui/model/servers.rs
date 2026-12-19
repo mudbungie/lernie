@@ -177,7 +177,7 @@ impl Model {
     /// **Found it**: the draft's first word is the new workspace's name and
     /// the rest its first conversation's goal. The start is the ordinary one
     /// aimed at a workspace that does not exist yet — a `prepare` naming an
-    /// unknown workspace routes to this box's own server (REMOTE §8.2) and
+    /// unknown workspace routes to the default server (REMOTE §8.2) and
     /// founds it there, registering this client (REMOTE §4) — so the receipt
     /// selects the conversation exactly as any start's does. A draft with no
     /// goal after the name fires nothing, the start's own rule.

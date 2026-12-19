@@ -6,7 +6,7 @@
 //! a name no entry holds — and a gesture naming no workspace — goes where it
 //! always went, the flat directory's client material."* So the flat root stays
 //! what it has always been — the box's own client relationship, held without
-//! naming it — and everything beyond the box's own server is an entry.
+//! naming it — and everything beyond the default server is an entry.
 //!
 //! **An entry that exists is the answer to its name even when it cannot be
 //! dialled.** A half-provisioned entry refuses with its own sentence rather

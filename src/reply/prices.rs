@@ -92,7 +92,7 @@ impl Rate {
     /// The row as said: the key, then the four rates by name.
     pub fn said(&self) -> String {
         format!(
-            "{} {}  in {}  out {}  cache-read {}  cache-write {}  per Mtok",
+            "{} {}  in {}  out {}  cache-read {}  cache-write {}  per million tokens",
             self.provider, self.model, self.input, self.output, self.cache_read, self.cache_write
         )
     }

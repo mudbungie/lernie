@@ -23,10 +23,13 @@ pub fn headline(row: &BoardRow) -> String {
 /// Where the board put it, what the binding says, how urgent it is and whose
 /// project it belongs to — the four facts that are true of every row.
 pub fn placed(row: &BoardRow) -> String {
-    format!(
-        "{} · {}  priority {}  in {}",
-        row.column, row.state, row.priority, row.project
-    )
+    // **A column that is its own state is said once** (bl-fba7).
+    let stage = if row.column == row.state {
+        row.column.clone()
+    } else {
+        format!("{} · {}", row.column, row.state)
+    };
+    format!("{stage}  priority {}  in {}", row.priority, row.project)
 }
 
 /// **Who holds it and where**, or none for a ball nobody has claimed. The epic

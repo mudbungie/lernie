@@ -42,7 +42,7 @@ fn a_removal_is_asked_by_the_second_click_and_not_the_first() {
 }
 
 /// **An entry gone from the disk is gone from the roster**, and the rest
-/// stand — this box's own server included, whatever name is given.
+/// stand — the default server included, whatever name is given.
 #[test]
 fn a_removed_entry_leaves_the_roster_and_nothing_else_does() {
     let mut model = held();
@@ -52,9 +52,9 @@ fn a_removed_entry_leaves_the_roster_and_nothing_else_does() {
         .iter()
         .map(|chunk| chunk.channel.name.as_str())
         .collect();
-    assert_eq!(names, ["(this box's own server)", "zoo"]);
+    assert_eq!(names, ["(default server)", "zoo"]);
     assert!(model.aim.is_some(), "an aim elsewhere stands");
-    model.forgotten("(this box's own server)", Ok(()));
+    model.forgotten("(default server)", Ok(()));
     assert_eq!(model.roster.len(), 2, "the own server is not an entry");
 }
 

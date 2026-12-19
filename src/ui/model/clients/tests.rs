@@ -36,7 +36,7 @@ fn closing_the_pane_keeps_what_the_workspace_answered() {
 #[test]
 fn aiming_at_another_workspace_retires_the_pane_and_its_rows() {
     let mut model = machines();
-    model.aim_at("(this box's own server)", "elsewhere");
+    model.aim_at("(default server)", "elsewhere");
     assert!(!model.showing(crate::ui::Listing::Clients));
     assert_eq!(model.machines, None);
 }

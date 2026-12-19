@@ -109,7 +109,7 @@ fn a_click_aims_the_window_and_drops_what_was_about_the_last_workspace() {
     assert_eq!(
         model.aim,
         Some(Aim {
-            channel: "(this box's own server)".to_owned(),
+            channel: "(default server)".to_owned(),
             address: "home".to_owned(),
         })
     );

@@ -97,7 +97,7 @@ fn a_click_opens_the_list_above_the_foot_and_a_pick_aims() {
     assert!(model.dropup.is_none(), "a second click closes it");
 }
 
-/// **`+ new workspace` is the list's last row** under this box's own server
+/// **`+ new workspace` is the list's last row** under the default server
 /// (bl-673e): a pick begins the founding, the box asking for `<name> <goal>`.
 #[test]
 fn new_workspace_on_the_list_begins_the_founding() {

@@ -7,7 +7,7 @@
 //! under one heading rather than two panes disagreeing about what is selected.
 //!
 //! The grouping is the point. A seat holds one channel per workspace it
-//! participates in elsewhere plus this box's own server (§8.2), and those are
+//! participates in elsewhere plus the default server (§8.2), and those are
 //! separate trust relationships that share nothing — not anchors, not leaves,
 //! not addresses. Painting them as one flat list would say they are one thing.
 //!
@@ -179,7 +179,7 @@ fn section(ui: &mut egui::Ui, model: &mut Model, server: &Server, open: bool, re
 /// The rename is here because a local rename is the remedy for a name
 /// collision, and an operator has to be able to see one. The address is here
 /// because the pane used to drop the one fact that explains a duplicate
-/// (bl-77df): an entry whose `address` file holds what this box's own server
+/// (bl-77df): an entry whose `address` file holds what the default server
 /// listens on paints every workspace of that server twice, under two headers,
 /// with nothing on either saying they are the same server. `lernie entries`
 /// prints the address under every row and the window did not.

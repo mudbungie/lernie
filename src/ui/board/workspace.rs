@@ -29,6 +29,10 @@ use super::acts;
 pub const UNAIMED: &str = "aim at a workspace to see the balls it holds";
 /// What it says about a workspace nobody has been answered about yet.
 pub const NOT_ANSWERED: &str = "waiting to hear what this workspace holds";
+/// The head over the aimed workspace's own balls.
+pub const HELD: &str = "held by workspace";
+/// The filing row.
+pub const NEW: &str = "a new ball";
 /// What it says about a workspace that answered and holds none.
 pub const NOTHING: &str = "this workspace holds no balls";
 
@@ -38,39 +42,40 @@ pub const NOTHING: &str = "this workspace holds no balls";
 /// **Every control here opens a block and crosses no wire**, so none of them
 /// carries a parity token (§4.20). The acts themselves are [`acts`]'s.
 pub fn render(ui: &mut egui::Ui, model: &mut Model) {
-    ui.separator();
+    use theme::paint::{button, detail, empty, item, laid, section, title};
     let Some(aim) = model.aim.clone() else {
-        ui.label(UNAIMED);
+        section(ui, HELD);
+        empty(ui, UNAIMED);
         return;
     };
-    ui.label(aim.address);
-    if let Some(branch) = &model.marks {
-        ui.colored_label(
-            theme::tone_ink(&crate::reply::convs::Tone::Weak),
-            tracking(branch),
-        );
-    }
-    // **Filing is offered whether or not the workspace holds anything**, because a
-    // ball that does not exist yet is not one of this workspace's rows: the workspace is
-    // only what supplies the name it is stamped with.
-    if theme::paint::button(ui, acts::FILE, true, acts::FILE_HELP).clicked() {
+    section(ui, &format!("{HELD} {}", aim.address));
+    let tracked = model.marks.as_deref().map(tracking).unwrap_or_default();
+    let mut filing = false;
+    item(ui, NEW, &tracked, &mut |ui| {
+        filing |= button(ui, acts::FILE, true, acts::FILE_HELP).clicked();
+    });
+    if filing {
         model.begin_filing();
     }
     let Some(rows) = model.holding.clone() else {
-        ui.label(NOT_ANSWERED);
+        empty(ui, NOT_ANSWERED);
         return;
     };
     if rows.is_empty() {
-        ui.label(NOTHING);
+        empty(ui, NOTHING);
         return;
     }
     for row in &rows {
-        ui.label(bound(row));
-        ui.colored_label(
-            theme::tone_ink(&crate::reply::convs::Tone::Weak),
-            super::cost(&row.spend),
+        let mut acting = false;
+        laid(
+            ui,
+            &mut |ui| {
+                title(ui, &bound(row));
+                detail(ui, &super::cost(&row.spend), theme::INK_WEAK);
+            },
+            &mut |ui| acting |= button(ui, acts::ACT, true, acts::ACT_HELP).clicked(),
         );
-        if theme::paint::button(ui, acts::ACT, true, acts::ACT_HELP).clicked() {
+        if acting {
             model.begin_amending(row);
         }
     }

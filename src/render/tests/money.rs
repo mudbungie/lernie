@@ -62,7 +62,7 @@ fn the_price_table_prints_its_rows_and_its_bound() {
     let said = rendered(&frame("prices", 0));
     for clause in [
         "at least $4.25 spent of a $25 ceiling",
-        "anthropic *  in 3  out 15  cache-read 0.3  cache-write 3.75  per Mtok",
+        "anthropic *  in 3  out 15  cache-read 0.3  cache-write 3.75  per million tokens",
         "claude-session-direct claude-opus-4-1  in 0  out 0",
     ] {
         assert!(said.contains(clause), "{clause:?} missing from {said}");

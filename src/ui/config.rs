@@ -85,10 +85,7 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
     // **A page of the settings overlay, or the context rail's pane** (§4.48
     // items 7 and 8): the name line is the home's, and the workspace it is
     // open on heads the rows.
-    ui.colored_label(
-        theme::INK_WEAK,
-        format!("on {} — {}", aim.address, aim.channel),
-    );
+    ui.colored_label(theme::INK_WEAK, model.place(&aim));
     destinations(ui, model, &aim);
     ui.separator();
     proposals::render(ui, model);

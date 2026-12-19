@@ -295,6 +295,21 @@ the row has the room (bl-751f) — and the chosen one wears `RAISED`. The
 help pane lays the same words and the keys in the same two columns. The
 bar's page rows lead with `attention`, the one a count lights.
 
+**The item — the one shape a pane's body is laid in** (bl-fba7;
+`theme::paint::item`, `laid`). What a thing is called in `INK`; what it is, a
+line per fact, in `INK_WEAK` under that; whatever acts on it at the right
+end, laid right to left; a hairline beneath. Under `STACK` (400) the controls
+stand under the words, same order, same edge. It is the settings page's row,
+and every listing and every form in a covering pane or a settings page is
+made of it: `/fleet`, `/board`, `/attention`, `/trail`, `/prices`, roles,
+machines, connections, invites and doctor. A **section** is `L` of air, its
+word in `INK_WEAK`, and the hairline its first item stands on. Three
+consequences: a box has a label beside it and never only a placeholder; a
+reason a control stands down is that row's own sentence in weak ink, never a
+warning under the buttons; and a section names its server only where the
+seat reaches more than one (`Model::place` says the same of a pane's
+workspace line).
+
 **The ask is removed** (DESIGN §4.42 item 8; bl-8b6a). Operator ruling
 2026-12-04, verbatim: *"Remove this ENTIRELY. I don't want the multiselect
 shit. Models can just ask me questions."* Nothing stands between the

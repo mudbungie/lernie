@@ -28,7 +28,7 @@ fn the_answered_pane_paints_the_line_the_sentence_the_page_and_who_it_is_for() {
         render(ui, &mut model);
     });
     for word in [
-        "(this box's own server)",
+        "(default server)",
         "/message <workspace>  [control]",
         "what message is for",
         "the page for message, at the length a page runs to",

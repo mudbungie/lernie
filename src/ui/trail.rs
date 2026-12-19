@@ -40,15 +40,18 @@ use crate::ui::{Model, theme};
 /// **The word typed after the slash** that opens it (`crate::ui::slash`).
 pub const WORD: &str = "trail";
 /// The word on the control that appends the operator's watermark.
-pub const ACK: &str = "acknowledge every alarm";
+pub const ACK: &str = "acknowledge all";
+/// The two rows over the trail.
+pub const ALARMS: &str = "alarms";
+pub const HISTORY: &str = "history";
 /// What the acknowledge does.
-pub const ACK_HELP: &str = "marks every standing alarm seen; the trail keeps it";
+pub const ACK_HELP: &str = "marks every failed command seen; the history keeps them";
 /// What `cut every trail…` does.
-pub const OPEN_HELP: &str = "opens the clearing, which asks before it cuts";
+pub const OPEN_HELP: &str = "deletes this history on every server; it asks before it does";
 /// The pane's own heading.
 pub const HEADING: &str = WORD;
 /// What it says before any channel has answered.
-pub const NOT_ANSWERED: &str = "waiting to hear what has been done on these servers";
+pub const NOT_ANSWERED: &str = "waiting for the server's answer";
 /// What it says once they have and nothing has. A fact about the servers, and
 /// the one empty state here that is not a wait.
 pub const NOTHING: &str =
@@ -69,31 +72,29 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
         return false;
     }
     crate::ui::overlay::name(ui, HEADING);
-    ui.horizontal_wrapped(|ui| {
-        // **The watermark is a control on the pane and not on a row**, because
-        // that is what the op is: `ack` takes no address at all and appends
-        // one line every failure-derived alarm reads past. Offering it per row
-        // would be four controls for one gesture (bl-b8f7).
-        //
-        // It is offered only where there is a trail to acknowledge — the
-        // enablement rule with the SUBJECT missing rather than a parameter —
-        // and *a trail* is the one reading of these rows this seat makes: the
-        // classification stays the server's (REMOTE §9.17), so nothing here
-        // asks whether an alarm is standing.
-        let seen = theme::paint::button(ui, ACK, !crossed_any(model), ACK_HELP);
+    // **The watermark is a control on the pane and not on a row**, because
+    // that is what the op is: `ack` takes no address at all and appends one
+    // line every failure-derived alarm reads past (bl-b8f7). It is offered
+    // only where there is a trail to acknowledge. **The cut opens a place
+    // rather than firing** (DESIGN §4.20), so it carries no `act:` token.
+    let (mut ack, mut clear) = (false, false);
+    let live = !crossed_any(model);
+    theme::paint::item(ui, ALARMS, ACK_HELP, &mut |ui| {
+        let seen = theme::paint::button(ui, ACK, live, ACK_HELP);
         crate::ui::act::tag(&seen, &[crate::verbs::ACK.word]);
-        if seen.clicked() {
-            model.post_ack();
-        }
-        // **And the cut opens a place rather than firing** (DESIGN §4.20), so
-        // it carries no `act:` token: the op is tagged on the control inside
-        // that pane which actually spends it.
-        if theme::paint::button(ui, crate::ui::clear::OPEN, true, OPEN_HELP).clicked() {
-            model.begin_clearing();
-        }
+        ack |= seen.clicked();
     });
-    ui.separator();
+    theme::paint::item(ui, HISTORY, OPEN_HELP, &mut |ui| {
+        clear |= theme::paint::button(ui, crate::ui::clear::OPEN, true, OPEN_HELP).clicked();
+    });
+    if ack {
+        model.post_ack();
+    }
+    if clear {
+        model.begin_clearing();
+    }
     let trails = model.trails.clone();
+    let many = model.roster.len() > 1;
     if trails.is_empty() {
         crate::ui::theme::paint::empty(ui, NOT_ANSWERED);
         return true;
@@ -117,8 +118,9 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
                 if section.rows.is_empty() {
                     continue;
                 }
-                ui.separator();
-                ui.label(crate::ui::roster::header(&section.channel));
+                if many {
+                    theme::paint::section(ui, &crate::ui::roster::header(&section.channel));
+                }
                 for row in &section.rows {
                     crossed(ui, row);
                 }
@@ -130,22 +132,23 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
 /// One action: what ran, where its alarm stands, when and where it ran, and
 /// whatever it said.
 fn crossed(ui: &mut egui::Ui, row: &OpRow) {
-    ui.label(headline(row));
-    if let Some(said) = standing(row) {
-        let ink = if row.failed {
-            theme::NOTICE
-        } else {
-            theme::tone_ink(&crate::reply::convs::Tone::Weak)
-        };
-        ui.colored_label(ink, said);
-    }
-    ui.colored_label(
-        theme::tone_ink(&crate::reply::convs::Tone::Weak),
-        provenance(row),
+    theme::paint::laid(
+        ui,
+        &mut |ui| {
+            theme::paint::title(ui, &headline(row));
+            let ink = if row.failed {
+                theme::NOTICE
+            } else {
+                theme::INK_WEAK
+            };
+            theme::paint::detail(ui, &standing(row).unwrap_or_default(), ink);
+            theme::paint::detail(ui, &provenance(row), theme::INK_WEAK);
+            if let Some(said) = output(row) {
+                ui.label(egui::RichText::new(said).monospace());
+            }
+        },
+        &mut |_| {},
     );
-    if let Some(said) = output(row) {
-        ui.label(egui::RichText::new(said).monospace());
-    }
 }
 
 /// **The one line a row always gets**: the command that ran, and how it ended
@@ -176,10 +179,17 @@ pub fn standing(row: &OpRow) -> Option<String> {
 /// the gestures inbox and the server's own loops — so a row yog wrote about
 /// itself has a true answer rather than a blank.
 pub fn provenance(row: &OpRow) -> String {
-    format!(
-        "{}  {}  by {}  in {}  (exit {})",
-        row.ts, row.origin, row.client, row.cwd, row.exit
-    )
+    let said = format!(
+        "{}  {}  by {}  in {}",
+        row.ts, row.origin, row.client, row.cwd
+    );
+    // **The number is said once**: a row whose label already is its exit
+    // code repeats nothing here (bl-fba7).
+    if row.exit_label == format!("exit {}", row.exit) {
+        said
+    } else {
+        format!("{said}  (exit {})", row.exit)
+    }
 }
 
 /// **What it said**, if it said anything — the complaint first, because a row

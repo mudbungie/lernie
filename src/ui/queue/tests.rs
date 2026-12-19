@@ -29,9 +29,8 @@ fn the_answered_pane_paints_every_line_a_row_can_carry() {
         render(ui, &mut model);
     });
     for word in [
-        "(this box's own server)",
         "? port the paint probe  on home  5s",
-        "2 under it",
+        "2 more waiting under it",
         "flagged 2026-09-01T22:10Z — it is rewriting an unrelated crate",
         "Unauthorized",
         "mail  flagged",
@@ -71,7 +70,7 @@ fn every_empty_state_is_its_own_sentence() {
         assert!(painted.contains(expected), "{expected:?}:\n{painted}");
         assert!(!painted.contains(absent), "{absent:?}:\n{painted}");
         assert!(
-            !painted.contains("(this box's own server)"),
+            !painted.contains("(default server)"),
             "a channel with nothing waiting is silent:\n{painted}"
         );
     }
@@ -211,7 +210,15 @@ fn a_quiet_section_beside_a_busy_one_paints_no_header() {
         render(ui, &mut model);
     });
     assert!(!painted.contains("a quiet server"), "{painted}");
-    assert!(painted.contains("(this box's own server)"), "{painted}");
+    // **One server reached names no server at all** (bl-fba7); a second
+    // one puts each busy section under its own head.
+    assert!(!painted.contains("(default server)"), "{painted}");
+    model.roster.push(crate::test_support::window::own());
+    let painted = pane(|ui| {
+        render(ui, &mut model);
+    });
+    assert!(!painted.contains("a quiet server"), "{painted}");
+    assert!(painted.contains("(default server)"), "{painted}");
 }
 
 /// **The pane paints the server's sentence, not the signal words** (bl-5507), and fall back to the words only where it wrote none.

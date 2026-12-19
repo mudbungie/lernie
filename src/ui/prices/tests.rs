@@ -29,7 +29,7 @@ fn a_section_says_its_table_its_bound_and_why_an_act_is_not_live() {
     let glass = painted(&mut model);
     for said in [
         "at least $4.25 spent of a $25 ceiling",
-        "housevendor *  in 3  out 15  cache-read 0  cache-write 0  per Mtok",
+        "housevendor *  in 3  out 15  cache-read 0  cache-write 0  per million tokens",
         "subscription *  in 0  out 0",
         crate::ui::model::pricing::NEEDS_ROW,
         crate::ui::model::pricing::NEEDS_BOUND,
@@ -121,4 +121,16 @@ fn each_control_fires_its_act_down_the_section_s_channel() {
         fired(LIFT, &mut model),
         Some(Posted::act(json!({ "op": "ceiling" })).down(channel))
     );
+}
+
+/// **A seat that reaches two servers heads each one's section**, and a seat
+/// that reaches one names no server at all (bl-fba7).
+#[test]
+fn a_second_server_puts_each_section_under_its_head() {
+    let mut model = priced();
+    let alone = painted(&mut model);
+    model.roster.push(own());
+    let both = painted(&mut model);
+    let heads = |glass: &str| glass.matches("(default server)").count();
+    assert!(heads(&both) > heads(&alone), "{both}");
 }

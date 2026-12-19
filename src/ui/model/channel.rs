@@ -28,7 +28,7 @@ pub struct Channel {
     ///
     /// Two entries naming one address are two trust relationships that happen
     /// to terminate at one listener (§8.2), which is lawful; an entry naming
-    /// the address this box's own server listens on is the same thing by
+    /// the address the default server listens on is the same thing by
     /// accident, and it paints every workspace of that server twice. The seat
     /// is the only thing that can see that, and it can see it for free — so
     /// the address goes on the section header and a duplicate is self-evident.
@@ -39,7 +39,7 @@ impl Channel {
     /// **The name a gesture must carry to reach `row` down this channel**, or
     /// `None` where this seat holds no name for it.
     ///
-    /// Three cases and the third is a real one. This box's own server rewrites
+    /// Three cases and the third is a real one. The default server rewrites
     /// nothing, so a row is addressed by its own name. An entry rewrites its
     /// leaf to the host's name at the channel boundary
     /// ([`crate::seat::route`]), so the leaf is the address of the one

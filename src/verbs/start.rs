@@ -67,7 +67,7 @@
 //! spelling, and this box's §8.2 mapping runs client→host at
 //! [`crate::seat::route`] and nowhere else — so a body handed back unrewritten
 //! names a workspace no entry claims, falls through to the flat root, and fires
-//! the start into this box's own server. [`crate::envelope`] already records
+//! the start into the default server. [`crate::envelope`] already records
 //! that hazard beside the nested slot it reads; this is the site it was written
 //! about.
 
@@ -105,7 +105,7 @@ pub const PLANNER: &str = "planner";
 /// a work target is named, and on the bare rung when none is.
 ///
 /// `address` is **this box's** name for the workspace — the leaf of an entry,
-/// or the name this box's own server answers to — because the mapping is spent
+/// or the name the default server answers to — because the mapping is spent
 /// at the channel boundary and every gesture is composed on the client side of
 /// it.
 ///

@@ -54,7 +54,7 @@ fn a_row_says_whether_it_was_connected_and_what_it_offers_regardless() {
         crate::reply::clients::HERE,
         "desk",
         crate::reply::clients::AWAY,
-        "2 tool(s)",
+        "2 tools",
         "run a command",
     ] {
         assert!(painted.contains(word), "{word:?}:\n{painted}");

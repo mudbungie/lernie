@@ -15,7 +15,7 @@ use crate::verbs::Where;
 use serde_json::{Value, json};
 
 /// The seated model aimed at an ENTRY's workspace, with nothing provisioned at the
-/// flat root — so a gesture that fell through to this box's own server would
+/// flat root — so a gesture that fell through to the default server would
 /// reach nothing, which is what makes the channel-addressed read visible.
 fn aimed_at_an_entry() -> Model {
     let held = Channel {

@@ -1951,7 +1951,9 @@ a file that carries them is a seat that has dragged nothing.
 **A glass word is not a key, and the own channel's name is both** (bl-ba9d).
 `aim.channel`, `open` and the keys of `opened` and `aimed` are channel names,
 and the own channel's name is `seat::OWN` — the flat root's display label,
-`(this box's own server)`. bl-dab9 reworded it from `(this box's own engine)`,
+`(default server)`. bl-fba7 reworded it from `(this box's own server)` — which
+said the server ran on this machine, false for every seat registered with a
+remote one — and bl-dab9 before that from `(this box's own engine)`,
 and every file written before that sweep then aimed at a channel nothing
 resolved: the bar read *waiting to hear about this workspace* until the
 workspace was re-picked. The stable-key refactor was weighed and declined: a

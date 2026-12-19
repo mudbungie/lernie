@@ -53,20 +53,37 @@ mod rows;
 pub const WORD: &str = "fleet";
 /// The pane's own heading.
 pub const HEADING: &str = WORD;
-/// The word that starts the loop.
-pub const RUN: &str = "run this many at once";
-/// The word that stops it.
-pub const DISBAND: &str = "stop the fleet";
-/// The word that raises the watch.
-pub const WATCH: &str = "watch with this model";
-/// The word that drops it.
-pub const DISARM: &str = "stop watching";
-/// The word that flushes the inboxes.
-pub const SCAN: &str = "flush the inboxes";
+/// The section the loop's rows stand under, and the watcher's.
+pub const LOOP: &str = "the fleet";
+pub const WATCHER: &str = "the watcher";
+/// The project's row.
+pub const PROJECT: &str = "project";
+pub const PROJECT_HELP: &str = "whose ready balls the fleet works on";
 /// What the project box asks for.
-pub const PROJECT_HINT: &str = "project";
+pub const PROJECT_HINT: &str = "project name";
+/// The cap's row.
+pub const CAP: &str = "agents at once";
+pub const CAP_HELP: &str = "how many agents run at the same time, never fewer than one";
+/// The loop's row, and its two acts.
+pub const RUNNING: &str = "run it";
+pub const RUNNING_HELP: &str =
+    "starts that many agents on the project's ready balls; stopping lets what is mid-ball finish";
+pub const RUN: &str = "start the fleet";
+pub const DISBAND: &str = "stop the fleet";
+/// The model's row.
+pub const MODEL: &str = "watcher model";
+pub const MODEL_HELP: &str = "a cheap model that reads what the fleet does";
 /// What the model box asks for.
-pub const MODEL_HINT: &str = "cheap model id";
+pub const MODEL_HINT: &str = "model id";
+/// The watcher's row, and its two acts.
+pub const WATCHING: &str = "watch the fleet";
+pub const WATCHING_HELP: &str =
+    "has that model watch the fleet and deliver what passes; verdicts already given stay";
+pub const WATCH: &str = "start watching";
+pub const DISARM: &str = "stop watching";
+/// The inboxes' row, and its act.
+pub const INBOXES: &str = "agent inboxes";
+pub const SCAN: &str = "read them now";
 /// The word on the control that lowers the cap.
 pub const FEWER: &str = "−";
 /// What the two cap controls do.
@@ -80,19 +97,20 @@ pub const DISARM_HELP: &str = "stops the watcher";
 pub const SCAN_HELP: &str = "reads every agent's inbox now rather than on the next beat";
 /// The word on the control that raises it.
 pub const MORE: &str = "+";
+/// How wide a box on a row stands.
+const BOX: f32 = 220.0;
 /// The heading over the attempts.
 pub const ATTEMPTS: &str = "delivery attempts";
 /// The heading over what changed.
-pub const CHANGES: &str = "what the agents changed";
+pub const CHANGES: &str = "changes waiting on you";
 /// What it says about a workspace nobody has been answered about yet.
-pub const NOT_ANSWERED: &str = "waiting to hear what this workspace's agents have done";
+pub const NOT_ANSWERED: &str = "waiting for the server's answer";
 /// What it says about a workspace that answered and has none — the controls that
 /// run a fleet stand ABOVE the two sections (bl-0740).
-pub const NOTHING: &str =
-    "this workspace's agents have delivered nothing yet — run a fleet above to begin";
+pub const NOTHING: &str = "nothing delivered yet — start the fleet above";
 /// What the second section says about a workspace whose agents changed nothing:
 /// its own sentence, because the two sections answer two questions.
-pub const UNCHANGED: &str = "this workspace's agents have changed nothing yet";
+pub const UNCHANGED: &str = "no agent has changed a file yet";
 
 /// Paint the pane and take the clicks on it. Answers whether there was one to
 /// paint, so the shell knows whether the conversation still stands.
@@ -105,42 +123,66 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
         return false;
     };
     crate::ui::overlay::name(ui, HEADING);
-    ui.label(format!("on {} — {}", at.address, at.channel));
+    ui.colored_label(theme::INK_WEAK, model.place(&at));
     if let Some(said) = &said {
         ui.colored_label(theme::NOTICE, receipt(said));
     }
-    ui.separator();
-    // **The boxes are bound to the pane's own words**, not to a copy compared
-    // afterwards: a draft is what the pane holds, so an edit is a write to it
-    // and there is no second value for the two to disagree about. It is the
-    // tuning editor's arrangement, one pane over.
-    if let Some(envelope) = acts(ui, model, &at.address) {
-        model.post_fleet(envelope);
-    }
-    ui.separator();
-    listings(ui, model);
+    egui::ScrollArea::vertical()
+        .id_salt(HEADING)
+        .auto_shrink(false)
+        .show(ui, |ui| {
+            // **The boxes are bound to the pane's own words**, not to a copy
+            // compared afterwards: a draft is what the pane holds, so an edit
+            // is a write to it and there is no second value to disagree.
+            if let Some(envelope) = acts(ui, model, &at.address) {
+                model.post_fleet(envelope);
+            }
+            listings(ui, model);
+        });
     true
 }
 
-/// The five acts, in the order a destructive one belongs in: what starts a
-/// thing, then what stops it. Answers the gesture a click composed, if one
-/// did, because the pane's own words are borrowed for the length of the paint.
+/// One box on a row, as wide as a row's control stands.
+fn boxed(ui: &mut egui::Ui, text: &mut String, hint: &str) {
+    ui.add(
+        egui::TextEdit::singleline(text)
+            .desired_width(BOX)
+            .hint_text(hint),
+    );
+}
+
+/// The five acts as six rows under two heads — what the loop needs and its
+/// two acts, then the watcher's the same, then the inboxes — each row's
+/// control at its right end, laid right to left. Answers the gesture a click
+/// composed, if one did, because the pane's own words are borrowed for the
+/// length of the paint.
 fn acts(ui: &mut egui::Ui, model: &mut Model, workspace: &str) -> Option<serde_json::Value> {
+    use theme::paint::{button, item, section};
     let mut fired: Option<serde_json::Value> = None;
     let fleet = model.fleet.as_mut()?;
-    ui.horizontal_wrapped(|ui| {
-        if theme::paint::button(ui, FEWER, true, FEWER_HELP).clicked() {
+    section(ui, LOOP);
+    item(ui, PROJECT, PROJECT_HELP, &mut |ui| {
+        boxed(ui, &mut fleet.project, PROJECT_HINT);
+    });
+    item(ui, CAP, CAP_HELP, &mut |ui| {
+        if button(ui, MORE, true, MORE_HELP).clicked() {
+            fleet.cap = fleet.cap.saturating_add(1);
+        }
+        ui.label(fleet.cap.to_string());
+        if button(ui, FEWER, true, FEWER_HELP).clicked() {
             // **Never below one.** A cap of zero is a loop that spawns nothing
             // and still reaps, which upstream refuses to spell as a cap at all
             // — `disband` is that — so it is not a value this box can send.
             fleet.cap = fleet.cap.saturating_sub(1).max(1);
         }
-        ui.label(fleet.cap.to_string());
-        if theme::paint::button(ui, MORE, true, MORE_HELP).clicked() {
-            fleet.cap = fleet.cap.saturating_add(1);
+    });
+    item(ui, RUNNING, RUNNING_HELP, &mut |ui| {
+        let stop = button(ui, DISBAND, true, DISBAND_HELP);
+        crate::ui::act::tag(&stop, &[crate::verbs::DISBAND.word]);
+        if stop.clicked() {
+            fired = Some(crate::verbs::disband(workspace.to_owned()));
         }
-        ui.add(egui::TextEdit::singleline(&mut fleet.project).hint_text(PROJECT_HINT));
-        let run = theme::paint::button(ui, RUN, !fleet.project.trim().is_empty(), RUN_HELP);
+        let run = button(ui, RUN, !fleet.project.trim().is_empty(), RUN_HELP);
         crate::ui::act::tag(&run, &[crate::verbs::FLEET]);
         if run.clicked() {
             fired = Some(crate::verbs::fleet(
@@ -149,15 +191,18 @@ fn acts(ui: &mut egui::Ui, model: &mut Model, workspace: &str) -> Option<serde_j
                 fleet.cap,
             ));
         }
-        let stop = theme::paint::button(ui, DISBAND, true, DISBAND_HELP);
-        crate::ui::act::tag(&stop, &[crate::verbs::DISBAND.word]);
-        if stop.clicked() {
-            fired = Some(crate::verbs::disband(workspace.to_owned()));
-        }
     });
-    ui.horizontal_wrapped(|ui| {
-        ui.add(egui::TextEdit::singleline(&mut fleet.model).hint_text(MODEL_HINT));
-        let watch = theme::paint::button(ui, WATCH, !fleet.model.trim().is_empty(), WATCH_HELP);
+    section(ui, WATCHER);
+    item(ui, MODEL, MODEL_HELP, &mut |ui| {
+        boxed(ui, &mut fleet.model, MODEL_HINT);
+    });
+    item(ui, WATCHING, WATCHING_HELP, &mut |ui| {
+        let drop = button(ui, DISARM, true, DISARM_HELP);
+        crate::ui::act::tag(&drop, &[crate::verbs::DISARM.word]);
+        if drop.clicked() {
+            fired = Some(crate::verbs::disarm(workspace.to_owned()));
+        }
+        let watch = button(ui, WATCH, !fleet.model.trim().is_empty(), WATCH_HELP);
         crate::ui::act::tag(&watch, &[crate::verbs::ARM.word]);
         if watch.clicked() {
             fired = Some(crate::verbs::arm(
@@ -165,12 +210,9 @@ fn acts(ui: &mut egui::Ui, model: &mut Model, workspace: &str) -> Option<serde_j
                 fleet.model.trim().to_owned(),
             ));
         }
-        let drop = theme::paint::button(ui, DISARM, true, DISARM_HELP);
-        crate::ui::act::tag(&drop, &[crate::verbs::DISARM.word]);
-        if drop.clicked() {
-            fired = Some(crate::verbs::disarm(workspace.to_owned()));
-        }
-        let flush = theme::paint::button(ui, SCAN, true, SCAN_HELP);
+    });
+    item(ui, INBOXES, SCAN_HELP, &mut |ui| {
+        let flush = button(ui, SCAN, true, SCAN_HELP);
         crate::ui::act::tag(&flush, &[crate::verbs::SCAN.word]);
         if flush.clicked() {
             fired = Some(crate::verbs::scan(workspace.to_owned()));
@@ -179,37 +221,39 @@ fn acts(ui: &mut egui::Ui, model: &mut Model, workspace: &str) -> Option<serde_j
     fired
 }
 
-/// The two standing reads, each with its own emptiness — and the second is
-/// where the n-candidate path lives, because its rows name every value those
-/// three acts take (`candidates`).
+/// The two standing reads, each under its own head with its own emptiness —
+/// and the second is where the n-candidate path lives, because its rows name
+/// every value those three acts take (`candidates`).
 fn listings(ui: &mut egui::Ui, model: &mut Model) {
+    use theme::paint::{detail, empty, laid, section, title};
     let attempts = model.attempts.clone();
     let work = model.work.clone();
-    egui::ScrollArea::vertical()
-        .id_salt(HEADING)
-        .auto_shrink(false)
-        .show(ui, |ui| {
-            ui.label(ATTEMPTS);
-            match attempts.as_deref() {
-                None => drop(ui.label(NOT_ANSWERED)),
-                Some([]) => drop(crate::ui::theme::paint::empty(ui, NOTHING)),
-                Some(rows) => {
-                    for row in rows {
-                        ui.separator();
-                        for said in attempt(row) {
-                            ui.label(said);
-                        }
-                    }
-                }
+    section(ui, CHANGES);
+    match work.as_deref() {
+        None => drop(empty(ui, NOT_ANSWERED)),
+        Some([]) => drop(empty(ui, UNCHANGED)),
+        Some(rows) => candidates::render(ui, model, rows),
+    }
+    section(ui, ATTEMPTS);
+    match attempts.as_deref() {
+        None => drop(empty(ui, NOT_ANSWERED)),
+        Some([]) => drop(empty(ui, NOTHING)),
+        Some(rows) => {
+            for row in rows {
+                let mut said = attempt(row).into_iter();
+                let head = said.next().unwrap_or_default();
+                let rest = said.collect::<Vec<_>>().join("\n");
+                laid(
+                    ui,
+                    &mut |ui| {
+                        title(ui, &head);
+                        detail(ui, &rest, theme::INK_WEAK);
+                    },
+                    &mut |_| {},
+                );
             }
-            ui.separator();
-            ui.label(CHANGES);
-            match work.as_deref() {
-                None => drop(ui.label(NOT_ANSWERED)),
-                Some([]) => drop(crate::ui::theme::paint::empty(ui, UNCHANGED)),
-                Some(rows) => candidates::render(ui, model, rows),
-            }
-        });
+        }
+    }
 }
 
 #[cfg(test)]

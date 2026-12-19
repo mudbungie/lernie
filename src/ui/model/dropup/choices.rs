@@ -62,7 +62,7 @@ impl Model {
 
     /// **Every workspace this seat can address**, in the roster's order — named
     /// with its server where the seat reaches more than one — then
-    /// `+ new workspace` under this box's own server where it is held
+    /// `+ new workspace` under the default server where it is held
     /// (DESIGN §4.44: the switcher's row, beside the choice it belongs to),
     /// and last, always, `manage servers`.
     fn workspaces(&self) -> Vec<Choice> {

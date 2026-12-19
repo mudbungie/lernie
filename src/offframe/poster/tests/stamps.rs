@@ -15,7 +15,7 @@ use crate::ui::{Aim, Channel, Chunk, Model};
 use serde_json::{Value, json};
 use std::time::Duration;
 
-/// A link whose roster holds this box's own server **and one entry beside
+/// A link whose roster holds the default server **and one entry beside
 /// it** — the two-channel arrangement a stamp taken off the aim is only
 /// visible on.
 fn beside(aim: Option<Aim>, posted: crate::ui::Posted) -> (Link, Model) {

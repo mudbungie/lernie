@@ -18,7 +18,7 @@ fn own() -> Channel {
     }
 }
 
-/// A model looking at one conversation on this box's own server.
+/// A model looking at one conversation on the default server.
 fn watching() -> Model {
     Model {
         roster: vec![Chunk::of(own())],

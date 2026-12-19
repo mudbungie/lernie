@@ -26,9 +26,12 @@ fn every_check_paints_its_state_its_fact_and_the_remedy_where_there_is_one() {
         render(ui, &mut model);
     });
     for word in [
-        "(this box's own server)",
-        "ok  listener: what listener was found to be",
-        "NOT OK  address: what address was found to be",
+        "ok",
+        "listener",
+        "what listener was found to be",
+        "failed",
+        "address",
+        "what address was found to be",
         "the server's own remedy for address",
     ] {
         assert!(painted.contains(word), "{word:?}:\n{painted}");
@@ -85,4 +88,20 @@ fn the_strip_opens_it_asking_and_its_own_word_shuts_it() {
     }];
     escape(&window, |ctx| crate::ui::render(ctx, &mut model));
     assert!(!model.doctoring());
+}
+
+/// **A seat that reaches two servers heads each one's checks**, and a seat
+/// that reaches one names no server at all (bl-fba7).
+#[test]
+fn a_second_server_puts_each_section_under_its_head() {
+    let mut model = doctored();
+    let alone = pane(|ui| {
+        render(ui, &mut model);
+    });
+    assert!(!alone.contains("(default server)"), "{alone}");
+    model.roster.push(own());
+    let both = pane(|ui| {
+        render(ui, &mut model);
+    });
+    assert!(both.contains("(default server)"), "{both}");
 }

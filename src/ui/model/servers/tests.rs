@@ -183,9 +183,9 @@ fn an_opening_aims_nothing_where_there_is_nothing_this_seat_can_address() {
 fn aiming_writes_the_workspace_down_under_its_server() {
     let mut model = seated();
     model.standing = Some(crate::ui::Stand::Server(own().channel.name.clone()));
-    model.aim_at("(this box's own server)", "home");
+    model.aim_at("(default server)", "home");
     assert_eq!(
-        model.servers.aimed.get("(this box's own server)"),
+        model.servers.aimed.get("(default server)"),
         Some(&"home".to_owned())
     );
     assert_eq!(model.standing, None, "an aim is where the cursor is");

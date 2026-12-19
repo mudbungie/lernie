@@ -58,8 +58,13 @@ impl Check {
     /// **The row's one headline**: whether it holds, what was checked, and the
     /// fact — a method for [`super::help::HelpRow::headline`]'s reason, so the
     /// pane, the command line and the suite read one spelling.
+    /// Whether it holds, as one word.
+    pub(crate) fn mark(&self) -> &'static str {
+        if self.ok { "ok" } else { "failed" }
+    }
+
     pub fn headline(&self) -> String {
-        let mark = if self.ok { "ok" } else { "NOT OK" };
+        let mark = self.mark();
         format!("{mark}  {}: {}", self.check, self.fact)
     }
 }

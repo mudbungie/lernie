@@ -73,7 +73,7 @@ pub const WORKSPACES: Verb = Verb {
                  conversations it holds, how many want attention, whether \
                  anything is running, and where the operator pinned it. It takes \
                  no address, so its subject is EVERY channel this box holds: it \
-                 asks each in turn — this box's own server first, then the \
+                 asks each in turn — the default server first, then the \
                  entries in leaf order — and prints the union under the name of \
                  the channel each answer came from, which is the roster the \
                  window paints. A channel that will not answer says so in its \

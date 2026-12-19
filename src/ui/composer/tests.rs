@@ -136,7 +136,7 @@ fn an_empty_draft_fires_nothing_and_costs_nothing() {
 
 /// **The address is the aim's, not the row's name.** They differ exactly where
 /// an entry renames, and a deposit that carried the host's spelling would be
-/// routed to this box's own server instead.
+/// routed to the default server instead.
 #[test]
 fn the_deposit_carries_the_address_the_channel_resolves() {
     let mut model = seated();

@@ -63,7 +63,7 @@ fn aiming_elsewhere_leaves_the_pane_waiting_rather_than_reporting_nothing() {
         crate::reply::Read::Answer(crate::reply::Reply::Conversations(vec![conv("id", "one")])),
     );
     assert_eq!(model.answered, model.aim, "the answer is about the aim");
-    model.aim_at("(this box's own server)", "elsewhere");
+    model.aim_at("(default server)", "elsewhere");
     assert_eq!(model.answered, None, "and it is retired with the rows");
     let painted = pane(|ui| beneath(ui, &mut model));
     assert!(painted.contains(NOT_ANSWERED), "{painted}");

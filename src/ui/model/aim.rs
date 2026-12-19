@@ -47,6 +47,17 @@ impl Model {
             .map(|chunk| chunk.channel.clone())
     }
 
+    /// **Where an aim is, said for a reader** (bl-fba7): the workspace, and
+    /// the server only where this seat reaches more than one — with one
+    /// server every line that named it said the same thing on every pane.
+    pub fn place(&self, aim: &Aim) -> String {
+        if self.roster.len() > 1 {
+            format!("workspace {} on {}", aim.address, aim.channel)
+        } else {
+            format!("workspace {}", aim.address)
+        }
+    }
+
     /// **Whether this seat holds a channel by that name.** The roster carries
     /// every channel this box holds from boot — read off the disk, before
     /// anything is dialled (`crate::seat::channels`) — so a name it does not

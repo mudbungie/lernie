@@ -29,7 +29,7 @@ fn a_row_with_a_remedy_carries_it_verbatim() {
     );
     assert_eq!(
         read.headline(),
-        "NOT OK  address: 127.0.0.1:0 is a request, not an endpoint"
+        "failed  address: 127.0.0.1:0 is a request, not an endpoint"
     );
 }
 

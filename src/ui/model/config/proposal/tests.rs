@@ -139,6 +139,6 @@ fn a_gone_row_or_a_missing_aim_settles_nothing() {
 #[test]
 fn a_new_aim_retires_the_listing() {
     let mut model = configured();
-    model.aim_at("(this box's own server)", "elsewhere");
+    model.aim_at("(default server)", "elsewhere");
     assert_eq!(model.proposals, None);
 }

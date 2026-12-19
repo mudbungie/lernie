@@ -104,11 +104,11 @@ pub(crate) fn said(sender: &str, body: &str) -> Entry {
     }
 }
 
-/// This box's own server, holding one workspace.
+/// The default server, holding one workspace.
 pub(crate) fn own() -> Chunk {
     Chunk {
         channel: Channel {
-            name: "(this box's own server)".to_owned(),
+            name: "(default server)".to_owned(),
             named_there: None,
             dials: None,
         },
@@ -134,7 +134,7 @@ pub(crate) fn seated() -> Model {
             entries: vec![said("op", "port it")],
         },
         aim: Some(Aim {
-            channel: "(this box's own server)".to_owned(),
+            channel: "(default server)".to_owned(),
             address: "home".to_owned(),
         }),
         conversation: Some("20260830T051200Z-a1b2".to_owned()),

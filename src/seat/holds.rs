@@ -12,9 +12,12 @@ use super::route::flat;
 use crate::channel::{Channel, entries, material};
 use crate::cli::Verdict;
 
-/// What this box calls its own server — the flat root's label, which is not a
-/// name an operator chose and so is not one a gesture may carry.
-pub const OWN: &str = "(this box's own server)";
+/// What this box calls the server it was first set up with — the flat root's
+/// label, which is not a name an operator chose and so is not one a gesture
+/// may carry. **It says nothing about where that server runs** (bl-fba7): a
+/// seat registered with a server on another machine holds it here all the
+/// same, and the label this replaced said it ran on this one.
+pub const OWN: &str = "(default server)";
 
 /// **What this box holds** — every channel it can reach, said without dialling
 /// any of them.

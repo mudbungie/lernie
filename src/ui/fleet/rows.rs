@@ -17,14 +17,14 @@ use crate::ui::model::Armed;
 /// from the alignment monitor here: one `armed` reply answers both families,
 /// and a sentence that dropped the op would be a sentence about neither.
 pub fn receipt(said: &Armed) -> String {
+    let what = match said.op.as_str() {
+        op if op == crate::verbs::FLEET || op == crate::verbs::DISBAND.word => "the fleet",
+        op if op == crate::verbs::ARM.word || op == crate::verbs::DISARM.word => "the watcher",
+        other => other,
+    };
     format!(
-        "{}: {}",
-        said.op,
-        if said.armed {
-            "it is standing"
-        } else {
-            "it is not standing"
-        }
+        "{what} is {}",
+        if said.armed { "running" } else { "stopped" }
     )
 }
 
@@ -93,7 +93,7 @@ pub fn ending(row: &Attempt) -> String {
 pub fn changed(row: &Diff) -> String {
     let mut said = vec![format!("{}  [{}]", row.ball_id, row.state)];
     if let (Some(source), Some(target)) = (&row.source, &row.target) {
-        said.push(format!("{source} → {target}"));
+        said.push(format!("{source} into {target}"));
     }
     if let Some(handle) = &row.handle {
         said.push(format!("candidate {handle}"));

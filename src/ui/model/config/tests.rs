@@ -57,7 +57,7 @@ fn escape_puts_it_down_and_a_new_aim_retires_it() {
     assert_eq!(model.configuring(), None);
     assert!(model.config.is_some(), "the answers are the server's");
     let mut moved = configured();
-    moved.aim_at("(this box's own server)", "elsewhere");
+    moved.aim_at("(default server)", "elsewhere");
     assert_eq!(moved.configuring(), None);
     assert_eq!(moved.config, None);
     assert_eq!(moved.lineages, None);

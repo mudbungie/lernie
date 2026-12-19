@@ -24,10 +24,10 @@ use crate::ui::{Model, theme};
 /// **The word typed after the slash** that opens it (`crate::ui::slash`).
 pub const WORD: &str = "doctor";
 /// What it says before any channel has answered.
-pub const NOT_ANSWERED: &str = "waiting to hear whether this box is wired";
+pub const NOT_ANSWERED: &str = "waiting for the server's answer";
 /// What a section says for a server that answered and ran no check — a fact
 /// about that server, and the one empty state here that is not a wait.
-pub const NO_CHECKS: &str = "this server ran no check";
+pub const NO_CHECKS: &str = "this server ran no checks";
 
 /// Paint the page's rows. Answers whether there was a page to paint — the
 /// overlay scrolls it (`crate::ui::settings`).
@@ -42,14 +42,16 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
     }
     let diagnoses = model.diagnoses.clone();
     if diagnoses.is_empty() {
-        ui.label(NOT_ANSWERED);
+        theme::paint::empty(ui, NOT_ANSWERED);
         return true;
     }
+    let many = model.roster.len() > 1;
     for section in &diagnoses {
-        ui.separator();
-        ui.label(crate::ui::roster::header(&section.channel));
+        if many {
+            theme::paint::section(ui, &crate::ui::roster::header(&section.channel));
+        }
         if section.rows.is_empty() {
-            ui.label(NO_CHECKS);
+            theme::paint::empty(ui, NO_CHECKS);
             continue;
         }
         for row in &section.rows {
@@ -68,12 +70,15 @@ fn check(ui: &mut egui::Ui, row: &Check) {
     } else {
         theme::State::Error
     };
-    ui.add(
-        egui::Label::new(egui::RichText::new(row.headline()).color(theme::accent(state))).wrap(),
+    theme::paint::laid(
+        ui,
+        &mut |ui| {
+            theme::paint::title(ui, &row.check);
+            theme::paint::detail(ui, &row.fact, theme::INK_WEAK);
+            theme::paint::detail(ui, row.remedy.as_deref().unwrap_or_default(), theme::INK);
+        },
+        &mut |ui| drop(ui.colored_label(theme::accent(state), row.mark())),
     );
-    if let Some(remedy) = &row.remedy {
-        ui.add(egui::Label::new(remedy.clone()).wrap());
-    }
 }
 
 #[cfg(test)]

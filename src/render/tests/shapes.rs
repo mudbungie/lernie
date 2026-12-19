@@ -272,7 +272,7 @@ fn a_doctor_says_how_many_checks_fail_and_the_remedy_under_each() {
             {"check": "address", "fact": "unset", "ok": false, "remedy": "run the mint"}]}),
         &[
             "1 of 1 checks do not hold",
-            "NOT OK  address: unset\n    run the mint",
+            "failed  address: unset\n    run the mint",
         ],
     );
 }

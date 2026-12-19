@@ -8,7 +8,7 @@ use crate::test_support::wire::{entry, flat, wired, yes};
 use crate::test_support::{Scratch, mint};
 use serde_json::json;
 
-/// **The union, stamped**: this box's own server first, then the entries in
+/// **The union, stamped**: the default server first, then the entries in
 /// leaf order, each answer under the name of the channel it came from — the
 /// same composition the window's roster is, so the two surfaces agree on one
 /// box (bl-0d54).
@@ -28,7 +28,7 @@ fn every_channel_answers_under_its_own_name() {
     assert_eq!(
         verdict.text,
         format!(
-            "(this box's own server)\n    {}\nalpha\n    {}",
+            "(default server)\n    {}\nalpha\n    {}",
             yes(),
             json!({"ok": true, "n": 1})
         )
@@ -88,7 +88,7 @@ fn a_flat_root_that_holds_something_broken_still_says_so() {
         .expect("half the material");
     let verdict = fanned(scratch.path(), &json!({"op": "workspaces"}), Form::Json);
     let lines: Vec<&str> = verdict.text.lines().collect();
-    assert_eq!(lines[0], "(this box's own server)");
+    assert_eq!(lines[0], "(default server)");
     assert!(lines[1].contains("half-provisioned"), "{}", lines[1]);
     assert_eq!(lines[2], "alpha");
 }

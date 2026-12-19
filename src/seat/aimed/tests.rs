@@ -39,7 +39,7 @@ fn a_box_holding_two_channels_refuses_an_unnamed_write_naming_both() {
         "2 channels",
         "`ceiling`",
         "--on <channel>",
-        "(this box's own server)",
+        "(default server)",
         "alpha",
     ] {
         assert!(verdict.text.contains(named), "{named}: {}", verdict.text);

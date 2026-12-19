@@ -44,15 +44,24 @@ use crate::ui::model::Spread;
 use crate::ui::{Model, theme};
 
 /// The word on the control that spreads a ball's obligation.
-pub const SPREAD: &str = "spread it over";
+pub const SPREAD: &str = "try it";
+/// What follows the count on that control.
+pub const TIMES: &str = "ways";
 /// The word on the control that accepts one candidate.
-pub const ACCEPT: &str = "accept this one";
+pub const ACCEPT: &str = "deliver this one";
 /// The word on the control that releases a candidate's worktree.
-pub const RELEASE: &str = "release its worktree";
+pub const RELEASE: &str = "discard it";
 /// What the goal box asks for.
-pub const GOAL_HINT: &str = "what each candidate is for";
+pub const GOAL_HINT: &str = "what each attempt should do";
 /// What the summary box asks for.
-pub const SUMMARY_HINT: &str = "the delivery subject";
+pub const SUMMARY_HINT: &str = "commit subject";
+/// The three rows over the listing.
+pub const COUNT: &str = "attempts per ball";
+pub const COUNT_HELP: &str = "how many agents try one ball at once, never fewer than two";
+pub const GOAL: &str = "goal";
+pub const GOAL_HELP: &str = "what every attempt is told to do; trying a ball several ways needs it";
+pub const SUMMARY: &str = "delivery subject";
+pub const SUMMARY_HELP: &str = "the commit subject the attempt you deliver lands under";
 /// The word on the control that asks for fewer candidates. It carries the
 /// step where the cap's does not, because the two steppers stand on one pane
 /// and a bare glyph twice is one control an operator cannot tell from another.
@@ -60,68 +69,79 @@ pub const FEWER: &str = "−1";
 /// The word on the control that asks for more.
 pub const MORE: &str = "+1";
 /// What each control does.
-pub const FEWER_HELP: &str = "one candidate fewer, never below two";
-pub const MORE_HELP: &str = "one candidate more";
+pub const FEWER_HELP: &str = "one attempt fewer, never below two";
+pub const MORE_HELP: &str = "one attempt more";
 pub const SPREAD_HELP: &str =
-    "starts that many candidates on this ball at once, each on the goal above";
+    "starts that many attempts on this ball at once, each on the goal above";
 pub const ACCEPT_HELP: &str =
-    "delivers this candidate's work under the subject above; the rest are released";
-pub const RELEASE_HELP: &str = "discards this candidate's worktree";
+    "delivers this attempt's work under the subject above; the rest are discarded";
+pub const RELEASE_HELP: &str = "discards this attempt's worktree";
 /// How wide the two boxes are.
 const WIDTH: f32 = 260.0;
 /// The fewest attempts a spread can ask for. One and zero materialize nothing
 /// upstream, so they are not values this box can send.
 const LEAST: u64 = 2;
 
-/// Paint the listing and take the clicks on it.
+/// One box on a row.
+fn boxed(ui: &mut egui::Ui, text: &mut String, id: &str, hint: &str) {
+    ui.add(
+        egui::TextEdit::singleline(text)
+            .id(egui::Id::new(id))
+            .desired_width(WIDTH)
+            .hint_text(hint),
+    );
+}
+
+/// Paint the listing and take the clicks on it: the three words the acts
+/// carry, a row each, then one row per ball with its acts at the right end.
 pub(super) fn render(ui: &mut egui::Ui, model: &mut Model, rows: &[Diff]) {
+    use theme::paint::{button, detail, item, laid, title};
     let mut act: Option<Value> = None;
     let mut spread: Option<(Spread, String)> = None;
     let mut workspace = String::new();
     if let Some(fleet) = model.fleet.as_mut() {
         workspace.clone_from(&fleet.at.address);
-        ui.horizontal_wrapped(|ui| {
-            if theme::paint::button(ui, FEWER, true, FEWER_HELP).clicked() {
-                fleet.spread = fleet.spread.saturating_sub(1).max(LEAST);
-            }
-            ui.label(fleet.spread.to_string());
-            if theme::paint::button(ui, MORE, true, MORE_HELP).clicked() {
+        item(ui, COUNT, COUNT_HELP, &mut |ui| {
+            if button(ui, MORE, true, MORE_HELP).clicked() {
                 fleet.spread = fleet.spread.saturating_add(1);
             }
-            ui.add(
-                egui::TextEdit::singleline(&mut fleet.goal)
-                    .id(egui::Id::new(crate::ui::keys::FAN_GOAL_ID))
-                    .desired_width(WIDTH)
-                    .hint_text(GOAL_HINT),
-            );
-            ui.add(
-                egui::TextEdit::singleline(&mut fleet.summary)
-                    .id(egui::Id::new(crate::ui::keys::SUMMARY_ID))
-                    .desired_width(WIDTH)
-                    .hint_text(SUMMARY_HINT),
+            ui.label(fleet.spread.to_string());
+            if button(ui, FEWER, true, FEWER_HELP).clicked() {
+                fleet.spread = fleet.spread.saturating_sub(1).max(LEAST);
+            }
+        });
+        item(ui, GOAL, GOAL_HELP, &mut |ui| {
+            boxed(ui, &mut fleet.goal, crate::ui::keys::FAN_GOAL_ID, GOAL_HINT);
+        });
+        item(ui, SUMMARY, SUMMARY_HELP, &mut |ui| {
+            boxed(
+                ui,
+                &mut fleet.summary,
+                crate::ui::keys::SUMMARY_ID,
+                SUMMARY_HINT,
             );
         });
         for row in rows {
-            ui.separator();
-            ui.label(super::changed(row));
-            for file in &row.files {
-                ui.colored_label(
-                    theme::tone_ink(&crate::reply::convs::Tone::Weak),
-                    super::churn(file),
-                );
-            }
-            match &row.handle {
-                Some(handle) => {
-                    if let Some(fired) = candidate(ui, fleet, row, handle) {
-                        act = Some(fired);
+            let files: Vec<String> = row.files.iter().map(super::churn).collect();
+            laid(
+                ui,
+                &mut |ui| {
+                    title(ui, &super::changed(row));
+                    detail(ui, &files.join("\n"), theme::INK_WEAK);
+                },
+                &mut |ui| match &row.handle {
+                    Some(handle) => {
+                        if let Some(fired) = candidate(ui, fleet, row, handle) {
+                            act = Some(fired);
+                        }
                     }
-                }
-                None => {
-                    if let Some(fired) = claim(ui, fleet, row) {
-                        spread = Some(fired);
+                    None => {
+                        if let Some(fired) = claim(ui, fleet, row) {
+                            spread = Some(fired);
+                        }
                     }
-                }
-            }
+                },
+            );
         }
     }
     if let Some(envelope) = act {
@@ -142,28 +162,26 @@ fn candidate(
     handle: &str,
 ) -> Option<Value> {
     let mut fired = None;
-    ui.horizontal_wrapped(|ui| {
-        let summary = fleet.summary.trim();
-        let take = theme::paint::button(ui, ACCEPT, !summary.is_empty(), ACCEPT_HELP);
-        crate::ui::act::tag(&take, &[crate::verbs::DELIVER]);
-        if take.clicked() {
-            fired = Some(crate::verbs::deliver(
-                row.ball_id.clone(),
-                row.project.clone(),
-                handle.to_owned(),
-                summary.to_owned(),
-            ));
-        }
-        let drop = theme::paint::button(ui, RELEASE, true, RELEASE_HELP);
-        crate::ui::act::tag(&drop, &[crate::verbs::RETIRE]);
-        if drop.clicked() {
-            fired = Some(crate::verbs::retire(
-                row.ball_id.clone(),
-                row.project.clone(),
-                handle.to_owned(),
-            ));
-        }
-    });
+    let drop = theme::paint::button(ui, RELEASE, true, RELEASE_HELP);
+    crate::ui::act::tag(&drop, &[crate::verbs::RETIRE]);
+    if drop.clicked() {
+        fired = Some(crate::verbs::retire(
+            row.ball_id.clone(),
+            row.project.clone(),
+            handle.to_owned(),
+        ));
+    }
+    let summary = fleet.summary.trim();
+    let take = theme::paint::button(ui, ACCEPT, !summary.is_empty(), ACCEPT_HELP);
+    crate::ui::act::tag(&take, &[crate::verbs::DELIVER]);
+    if take.clicked() {
+        fired = Some(crate::verbs::deliver(
+            row.ball_id.clone(),
+            row.project.clone(),
+            handle.to_owned(),
+            summary.to_owned(),
+        ));
+    }
     fired
 }
 
@@ -173,28 +191,24 @@ fn claim(
     fleet: &crate::ui::model::Fleet,
     row: &Diff,
 ) -> Option<(Spread, String)> {
-    let mut fired = None;
-    ui.horizontal_wrapped(|ui| {
-        let goal = fleet.goal.trim();
-        let over = theme::paint::button(
-            ui,
-            &format!("{SPREAD} {}", fleet.spread),
-            !goal.is_empty(),
-            SPREAD_HELP,
-        );
-        crate::ui::act::tag(&over, &[crate::verbs::PREPARE, crate::verbs::FAN]);
-        if over.clicked() {
-            fired = Some((
-                Spread {
-                    ball: row.ball_id.clone(),
-                    project: row.project.clone(),
-                    n: fleet.spread,
-                },
-                goal.to_owned(),
-            ));
-        }
-    });
-    fired
+    let goal = fleet.goal.trim();
+    let over = theme::paint::button(
+        ui,
+        &format!("{SPREAD} {} {TIMES}", fleet.spread),
+        !goal.is_empty(),
+        SPREAD_HELP,
+    );
+    crate::ui::act::tag(&over, &[crate::verbs::PREPARE, crate::verbs::FAN]);
+    over.clicked().then(|| {
+        (
+            Spread {
+                ball: row.ball_id.clone(),
+                project: row.project.clone(),
+                n: fleet.spread,
+            },
+            goal.to_owned(),
+        )
+    })
 }
 
 #[cfg(test)]

@@ -21,7 +21,7 @@ use super::{Aim, Chunk, Held, Model};
 /// channel cannot be written.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Server {
-    /// This box's own server where it is one of them — the channel that
+    /// The default server where it is one of them — the channel that
     /// addresses every workspace by its own name — else the first held.
     pub lead: Chunk,
     /// Every other name it is held under, in the order held.
@@ -107,7 +107,7 @@ impl Model {
                 chunk.channel.dials.is_some() && server.lead.channel.dials == chunk.channel.dials
             };
             match out.iter_mut().find(same) {
-                // The box's own server leads: it addresses every workspace.
+                // The default server leads: it addresses every workspace.
                 Some(server) if chunk.channel.named_there.is_none() => {
                     let was = std::mem::replace(&mut server.lead, chunk.clone());
                     server.also.insert(0, was);

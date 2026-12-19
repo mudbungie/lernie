@@ -93,7 +93,7 @@ fn aiming_at_another_workspace_retires_the_pane_and_every_answer_on_it() {
         providers: Some(Vec::new()),
         ..signing()
     };
-    model.aim_at("(this box's own server)", "elsewhere");
+    model.aim_at("(default server)", "elsewhere");
     assert_eq!(model.login, None);
     assert_eq!(model.providers, None);
     assert_eq!(model.catalog, None);
@@ -112,12 +112,12 @@ fn escape_puts_the_pane_down() {
 }
 
 /// **Where the server is, is read off the channel stamp and never an address.**
-/// This box's own server carries no name on a host; an entry does; and a
+/// The default server carries no name on a host; an entry does; and a
 /// channel this seat no longer holds says nothing at all.
 #[test]
 fn a_workspace_held_elsewhere_is_read_off_the_channel_and_not_off_an_address() {
     let mut model = seated();
-    assert!(!model.elsewhere(), "this box's own server is not elsewhere");
+    assert!(!model.elsewhere(), "the default server is not elsewhere");
     model.roster[0].channel.named_there = Some("theirs".to_owned());
     assert!(model.elsewhere());
     model.roster.clear();

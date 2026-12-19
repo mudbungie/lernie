@@ -32,24 +32,24 @@
 //! here happens on the conversation that is calling the tool, not on the
 //! machine that would run it.
 
-use crate::reply::clients::{ClientRow, ToolRow};
+use crate::reply::clients::ClientRow;
 use crate::ui::{Model, theme};
 
 /// **The word typed after the slash** that opens it (`crate::ui::slash`).
 pub const WORD: &str = "clients";
 /// What it says for a workspace nobody has been answered about yet.
-pub const NOT_ANSWERED: &str = "waiting to hear which machines this workspace holds";
+pub const NOT_ANSWERED: &str = "waiting for the server's answer";
 /// What it says for a workspace that answered and holds no registration at all — a
 /// fact about the workspace, and the one empty state here that is not a wait.
 pub const NONE_REGISTERED: &str = "no machine is registered in this workspace yet — \
                                    /offers lets one join";
 /// What a row says of a machine that has presented no set.
-pub const OFFERS_NOTHING: &str = "has advertised no tool";
+pub const OFFERS_NOTHING: &str = "offers no tools";
 /// What a tool says when its box consents to a caller-named directory.
-pub const SUBJECT: &str = "runs where the caller says";
+pub const SUBJECT: &str = "runs in the folder the conversation names";
 /// And when it does not — stated rather than left out, so an absence is never
 /// mistaken for a fact nobody asked about.
-pub const NO_SUBJECT: &str = "runs only where that box stands";
+pub const NO_SUBJECT: &str = "runs in that machine's own folder";
 
 /// Paint the page's rows. Answers whether there was a page to paint — the
 /// overlay scrolls it (`crate::ui::settings`).
@@ -60,18 +60,11 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
     // **A page of the settings overlay** (§4.48 item 7): the breadcrumb is
     // the overlay's, and the workspace it is open on heads the rows.
     if let Some(aim) = model.aim.clone() {
-        ui.colored_label(
-            theme::INK_WEAK,
-            format!("on {} — {}", aim.address, aim.channel),
-        );
+        ui.colored_label(theme::INK_WEAK, model.place(&aim));
     }
     match model.machines.clone() {
-        None => {
-            ui.label(NOT_ANSWERED);
-        }
-        Some(rows) if rows.is_empty() => {
-            ui.label(NONE_REGISTERED);
-        }
+        None => drop(theme::paint::empty(ui, NOT_ANSWERED)),
+        Some(rows) if rows.is_empty() => drop(theme::paint::empty(ui, NONE_REGISTERED)),
         Some(rows) => {
             for row in &rows {
                 client(ui, row);
@@ -81,32 +74,27 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
     true
 }
 
-/// One machine: what it is called, whether it was connected when the server
-/// answered, and what it offers.
+/// **One machine**: its line as a head, then a row per tool it offers — the
+/// tool's name over what it does and where it runs.
 fn client(ui: &mut egui::Ui, row: &ClientRow) {
-    ui.separator();
-    ui.label(row.line());
-    let weak = theme::tone_ink(&crate::reply::convs::Tone::Weak);
+    theme::paint::section(ui, &row.line());
     if row.tools.is_empty() {
-        ui.colored_label(weak, OFFERS_NOTHING);
+        theme::paint::empty(ui, OFFERS_NOTHING);
         return;
     }
     for offered in &row.tools {
-        tool(ui, offered);
+        let place = if offered.subject_cwd {
+            SUBJECT
+        } else {
+            NO_SUBJECT
+        };
+        theme::paint::item(
+            ui,
+            &offered.name,
+            &format!("{}\n{place}", offered.description),
+            &mut |_| {},
+        );
     }
-}
-
-/// One tool: the handle a call addresses it by, the host's own words, and
-/// whether that box consents to run it somewhere the caller names.
-fn tool(ui: &mut egui::Ui, row: &ToolRow) {
-    let weak = theme::tone_ink(&crate::reply::convs::Tone::Weak);
-    // **Every row wraps**, because this pane stands in the central panel and
-    // the central panel is what the two side panels leave (bl-dc07).
-    ui.horizontal_wrapped(|ui| {
-        ui.label(row.name.clone());
-        ui.colored_label(weak, if row.subject_cwd { SUBJECT } else { NO_SUBJECT });
-    });
-    ui.colored_label(weak, row.description.clone());
 }
 
 #[cfg(test)]

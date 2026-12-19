@@ -13,7 +13,7 @@ fn the_conversation_s_card_carries_its_facts() {
     let text = painted(&mut model);
     for word in [
         "port the paint probe",
-        "on home — (this box's own server)",
+        "workspace home",
         "under 20260830T050000Z-root",
     ] {
         assert!(text.contains(word), "{word:?}:\n{text}");

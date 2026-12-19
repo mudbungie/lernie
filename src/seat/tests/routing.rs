@@ -7,7 +7,7 @@ use crate::render::Form;
 use crate::test_support::{Scratch, mint};
 use serde_json::json;
 
-/// **A gesture naming no workspace goes to the box's own server**, which is
+/// **A gesture naming no workspace goes to the default server**, which is
 /// where every name no entry holds goes too.
 #[test]
 fn an_unaddressed_gesture_goes_to_the_flat_root() {
@@ -132,7 +132,7 @@ fn a_selector_naming_no_entry_refuses_instead_of_answering_from_the_flat_root() 
         verdict.text
     );
     assert!(
-        verdict.text.contains(r#"(this box's own server), "alpha""#),
+        verdict.text.contains(r#"(default server), "alpha""#),
         "it says what this box does hold: {}",
         verdict.text
     );
@@ -187,7 +187,7 @@ fn a_name_that_falls_through_to_an_unprovisioned_flat_root_names_itself() {
         verdict.text
     );
     assert!(
-        verdict.text.contains(r#"(this box's own server), "alpha""#),
+        verdict.text.contains(r#"(default server), "alpha""#),
         "{}",
         verdict.text
     );
@@ -204,7 +204,7 @@ fn a_name_that_falls_through_to_an_unprovisioned_flat_root_names_itself() {
 }
 
 /// **§8.2's fallthrough survives the refusals above**: a name no entry holds,
-/// on an op that takes a workspace, still reaches this box's own server — which
+/// on an op that takes a workspace, still reaches the default server — which
 /// is where the flat server's own workspaces live, and they are named nowhere
 /// this seat can read.
 #[test]

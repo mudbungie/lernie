@@ -40,23 +40,23 @@ fn a_connection_states_every_fact_this_box_holds_about_it() {
     assert_eq!(
         said(0),
         [
-            "dials 127.0.0.1:7737",
-            "the same address as lab",
+            "address 127.0.0.1:7737",
+            "same address as lab — two connections to one server",
             "files: wire under this box's data root",
-            "answered with 1 workspace(s): home",
+            "connected, 1 workspace: home",
         ]
     );
     assert_eq!(
         said(1),
         [
-            "named \"lab\" on its host",
-            "dials 127.0.0.1:7737",
-            "the same address as (this box's own server)",
+            "called \"lab\" on that server",
+            "address 127.0.0.1:7737",
+            "same address as (default server) — two connections to one server",
             "files: wire/workspaces/lab under this box's data root",
-            "answered with 2 workspace(s): home, ops",
+            "connected, 2 workspaces: home, ops",
         ]
     );
-    assert_eq!(said(2)[0], "named \"home\" on its host");
+    assert_eq!(said(2)[0], "called \"home\" on that server");
     assert_eq!(said(2)[3], crate::ui::roster::NOT_ANSWERED);
     let bare = said(3);
     assert_eq!(bare[1], NO_ADDRESS);
@@ -65,7 +65,7 @@ fn a_connection_states_every_fact_this_box_holds_about_it() {
 }
 
 /// **The page lists every connection, offers removal on entries alone**, and
-/// says why this box's own server has none.
+/// says why the default server has none.
 #[test]
 fn the_page_lists_every_connection_and_offers_removal_on_entries_alone() {
     let mut model = held();
@@ -73,7 +73,7 @@ fn the_page_lists_every_connection_and_offers_removal_on_entries_alone() {
     for words in [ABOUT, OWN, "lab", "zoo", &remove("lab"), &remove("zoo")] {
         assert!(said.contains(words), "{words:?}:\n{said}");
     }
-    assert!(!said.contains(&remove("(this box's own server)")), "{said}");
+    assert!(!said.contains(&remove("(default server)")), "{said}");
     assert!(!said.contains(WARNING), "nothing armed:\n{said}");
 }
 

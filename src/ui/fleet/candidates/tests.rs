@@ -1,7 +1,7 @@
 //! The three acts one obligation's attempts earn: which row earns which, the
 //! word each stands down without, and what a click composes.
 
-use super::{ACCEPT, FEWER, GOAL_HINT, MORE, RELEASE, SPREAD, SUMMARY_HINT};
+use super::{ACCEPT, FEWER, GOAL_HINT, MORE, RELEASE, SPREAD, SUMMARY_HINT, TIMES};
 use crate::paint_probe::frame::Window;
 use crate::test_support::window::{click, fleeting, pane};
 use crate::ui::Model;
@@ -14,7 +14,7 @@ fn a_candidate_and_a_claim_each_wear_the_acts_they_earn() {
     let painted = pane(|ui| {
         super::super::render(ui, &mut model);
     });
-    for word in [ACCEPT, RELEASE, GOAL_HINT, SUMMARY_HINT, "spread it over 3"] {
+    for word in [ACCEPT, RELEASE, GOAL_HINT, SUMMARY_HINT, "try it 3 ways"] {
         assert!(painted.contains(word), "{word:?}:\n{painted}");
     }
 }
@@ -89,7 +89,7 @@ fn spreading_a_claim_stages_the_start_the_fan_will_carry() {
     if let Some(fleet) = model.fleet.as_mut() {
         fleet.goal = "try three ways".to_owned();
     }
-    click(&window, &format!("{SPREAD} 3"), |ctx| {
+    click(&window, &format!("{SPREAD} 3 {TIMES}"), |ctx| {
         crate::ui::render(ctx, &mut model);
     });
     let posted = model.outbox.first().expect("one act");
@@ -110,7 +110,7 @@ fn spreading_a_claim_stages_the_start_the_fan_will_carry() {
 fn a_spread_with_no_goal_composes_nothing() {
     let window = Window::new();
     let mut model = fleeting();
-    click(&window, &format!("{SPREAD} 3"), |ctx| {
+    click(&window, &format!("{SPREAD} 3 {TIMES}"), |ctx| {
         crate::ui::render(ctx, &mut model);
     });
     assert!(model.outbox.is_empty());

@@ -12,12 +12,14 @@
 
 use egui::{Color32, Pos2, Rect, Response, Sense, Stroke, vec2};
 
-use super::{BRAND, HAIRLINE, INK, INK_FAINT, INK_WEAK, RADIUS, RULE, space, type_scale};
+use super::{BRAND, INK, INK_FAINT, INK_WEAK, RADIUS, RULE, space, type_scale};
 
 /// The button, the toggle seat: the one home of egui's own controls.
 mod control;
 /// The two fields that take text: the one-line box and the composer.
 mod field;
+/// The item: a name, its sentence, its control and a hairline.
+mod item;
 /// The slider, the settings pane's number knob (DESIGN §4.46 item 4).
 mod knob;
 /// The seat's mark, as a door.
@@ -28,6 +30,7 @@ mod row;
 mod send;
 
 pub use control::{button, seat, toggle};
+pub use item::{STACK, detail, hairline, item, laid, title};
 pub use knob::slider;
 pub use mark::{MARK, emblem, mark};
 pub use row::{Row, middle, row, row_width};
@@ -126,19 +129,14 @@ pub fn empty(ui: &mut egui::Ui, sentence: &str) -> Response {
     ui.add(egui::Label::new(egui::RichText::new(sentence).color(INK_WEAK)).wrap())
 }
 
-/// **A section of a covering pane**: `L` of air, a hairline, and its word in
-/// weak ink — never a framed group.
+/// **A section of a covering pane**: `L` of air, its word in weak ink, and a
+/// hairline under it that the first item stands on — never a framed group.
 pub fn section(ui: &mut egui::Ui, word: &str) {
     ui.add_space(space::L);
-    let width = ui.available_width();
-    let (rect, _) = ui.allocate_exact_size(vec2(width, 1.0), Sense::hover());
-    ui.painter().hline(
-        rect.min.x..=rect.max.x,
-        rect.center().y,
-        Stroke::new(1.0, HAIRLINE),
-    );
-    ui.add_space(space::XS);
     ui.label(egui::RichText::new(word).color(INK_WEAK));
+    ui.add_space(space::XS);
+    hairline(ui);
+    ui.add_space(space::S);
 }
 
 /// **A run that is a door** (`docs/STYLE.md` §5, *the status rule*): `words`

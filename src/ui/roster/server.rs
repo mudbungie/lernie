@@ -138,7 +138,7 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model, server: &Server, open: bool,
 }
 
 /// **The row that founds a workspace** (§4.42 item 7; bl-673e), standing last
-/// under this box's own server beside the workspaces' `+ new` rows.
+/// under the default server beside the workspaces' `+ new` rows.
 pub const FOUND: &str = "+ new workspace";
 /// **What founding does** (bl-71d0): its own sentence, since what the row
 /// begins is a workspace and not a conversation.
@@ -151,7 +151,7 @@ pub const CLOSE_HELP: &str = "closes this server's list";
 /// **`+ new workspace`**: the box asks for `<name> <goal>`
 /// ([`Model::begin_founding`]), and the switcher closes on the way.
 ///
-/// **Under this box's own server and no other**: a gesture naming a
+/// **Under the default server and no other**: a gesture naming a
 /// workspace no entry holds goes down the flat root (REMOTE §8.2), so a name
 /// typed under an entry's heading would found it on a different server than
 /// the one it was offered under. It stands down where that channel will not
@@ -173,7 +173,7 @@ pub fn found(ui: &mut egui::Ui, model: &mut Model, server: &Server, reveal: bool
 /// **The channel `+ new workspace` founds on under this server**, where it
 /// stands at all — one answer for the paint and the walk.
 fn founds(server: &Server) -> Option<&str> {
-    // The box's own server leads any fold it is in (`crate::ui::model::fold`).
+    // The default server leads any fold it is in (`crate::ui::model::fold`).
     let chunk = &server.lead;
     (chunk.channel.name == crate::seat::OWN && !matches!(chunk.held, crate::ui::Held::Unheld(_)))
         .then_some(chunk.channel.name.as_str())

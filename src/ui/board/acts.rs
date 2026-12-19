@@ -47,6 +47,16 @@ use crate::ui::{Authoring, Model, keys, theme};
 
 /// The control that opens the block on a ball that does not exist yet.
 pub const FILE: &str = "file a ball…";
+/// The head over the form, and what each of its rows is for.
+pub const FORM: &str = "the ball you are writing";
+pub const PROJECT_HELP: &str = "the project the ball is filed in";
+pub const TITLE_HELP: &str = "one line that says what the ball is";
+pub const BODY_HELP: &str = "what it asks for, in full";
+pub const NOTE_HELP: &str = "appended to the ball's journal; the title and body stay";
+pub const ARM_HELP: &str =
+    "typed in full, it arms the delivery — a delivered ball cannot be reopened";
+/// How wide a box on a row stands.
+const BOX: f32 = 320.0;
 /// The control that opens it on a ball this workspace holds.
 pub const ACT: &str = "act on it…";
 /// The control that claims a ready ball for the aimed workspace — on a board row
@@ -58,20 +68,20 @@ pub const CLAIM_HELP: &str = "binds this ball to the workspace, so its agents wo
 /// because two controls reading the same word on one screen are one control to
 /// everything that aims at a word — the operator, the accessibility tree and
 /// the harness alike.
-pub const DONE: &str = "done with this ball";
+pub const DONE: &str = "close this form";
 /// What `done` does.
-pub const DONE_HELP: &str = "closes the authoring block; nothing typed in it is sent";
+pub const DONE_HELP: &str = "closes this form; nothing typed in it is sent";
 /// What the two doors on the board do.
 pub const FILE_HELP: &str = "opens a block to file a new ball on this workspace's project";
 pub const ACT_HELP: &str = "opens a block to amend, release, deliver or claim this ball";
 /// What the block says it is about, with no ball.
-pub const NEW: &str = "a ball that does not exist yet";
+pub const NEW: &str = "a new ball";
 /// The control that files it.
 pub const FILE_IT: &str = "file it";
 /// The control that amends it.
 pub const AMEND: &str = "amend it";
 /// The control that lets it go.
-pub const RELEASE: &str = "let it go";
+pub const RELEASE: &str = "unclaim it";
 /// The control that delivers it.
 pub const DELIVER: &str = "deliver it";
 /// What each act does.
@@ -88,9 +98,11 @@ pub const TITLE_HINT: &str = "title";
 /// What the body box asks for.
 pub const BODY_HINT: &str = "body";
 /// What the journal box asks for.
-pub const NOTE_HINT: &str = "a note for its journal";
+pub const NOTE_HINT: &str = "note";
 /// What the arming box asks for.
 pub const ARM_HINT: &str = "the ball's id";
+/// The label on that row.
+pub const ARM: &str = "confirm delivery";
 /// The refusal spelled beside a filing that cannot go.
 pub const UNFILEABLE: &str = "a project and a title are what files a ball";
 /// The refusal spelled beside an amendment that would change nothing.
@@ -109,13 +121,15 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) {
     let Some(block) = model.authoring.as_ref() else {
         return;
     };
-    ui.separator();
-    ui.label(subject(block));
-    ui.horizontal_wrapped(|ui| {
-        if theme::paint::button(ui, DONE, true, DONE_HELP).clicked() {
-            model.close_authoring();
-        }
+    let subject = subject(block);
+    theme::paint::section(ui, FORM);
+    let mut done = false;
+    theme::paint::item(ui, &subject, "", &mut |ui| {
+        done |= theme::paint::button(ui, DONE, true, DONE_HELP).clicked();
     });
+    if done {
+        model.close_authoring();
+    }
     boxes(ui, model);
     if let Some(fired) = acts(ui, model) {
         model.post_ball(&down, fired);
@@ -141,25 +155,36 @@ fn boxes(ui: &mut egui::Ui, model: &mut Model) {
     };
     let filing = block.filing();
     if filing {
-        typed(ui, &mut block.project, keys::PROJECT_ID, PROJECT_HINT);
+        typed(
+            ui,
+            (PROJECT_HINT, PROJECT_HELP),
+            &mut block.project,
+            keys::PROJECT_ID,
+        );
     }
-    typed(ui, &mut block.title, keys::TITLE_ID, TITLE_HINT);
-    typed(ui, &mut block.body, keys::BODY_ID, BODY_HINT);
+    typed(
+        ui,
+        (TITLE_HINT, TITLE_HELP),
+        &mut block.title,
+        keys::TITLE_ID,
+    );
+    typed(ui, (BODY_HINT, BODY_HELP), &mut block.body, keys::BODY_ID);
     if !filing {
-        typed(ui, &mut block.note, keys::NOTE_ID, NOTE_HINT);
-        typed(ui, &mut block.arm, keys::DELIVER_ID, ARM_HINT);
+        typed(ui, (NOTE_HINT, NOTE_HELP), &mut block.note, keys::NOTE_ID);
+        typed(ui, (ARM, ARM_HELP), &mut block.arm, keys::DELIVER_ID);
     }
 }
 
-/// One box that takes text, with the id the keyboard's own gate compares
-/// against (`crate::ui::keys`).
-fn typed(ui: &mut egui::Ui, text: &mut String, id: &str, hint: &str) {
-    ui.add(
-        egui::TextEdit::singleline(text)
-            .id(egui::Id::new(id))
-            .desired_width(f32::INFINITY)
-            .hint_text(hint),
-    );
+/// One row of the form: what the box is for at the left, the box at the right.
+fn typed(ui: &mut egui::Ui, (label, help): (&str, &str), text: &mut String, id: &str) {
+    theme::paint::item(ui, label, help, &mut |ui| {
+        ui.add(
+            egui::TextEdit::singleline(text)
+                .id(egui::Id::new(id))
+                .desired_width(BOX)
+                .hint_text(if label == ARM { ARM_HINT } else { label }),
+        );
+    });
 }
 
 /// The four acts, each dark until its own gesture composes — the enablement
@@ -203,35 +228,26 @@ fn acts(ui: &mut egui::Ui, model: &Model) -> Option<serde_json::Value> {
             ),
         ]
     };
+    let whys: Vec<&str> = offered
+        .iter()
+        .filter(|(_, _, gesture, why, _)| gesture.is_none() && !why.is_empty())
+        .map(|(_, _, _, why, _)| *why)
+        .collect();
     let mut fired = None;
-    ui.horizontal_wrapped(|ui| {
-        for (word, op, gesture, why, help) in offered {
-            fired = spend(ui, word, op, gesture, why, help).or(fired.take());
-        }
-    });
+    theme::paint::laid(
+        ui,
+        &mut |ui| theme::paint::detail(ui, &whys.join("\n"), theme::INK_WEAK),
+        &mut |ui| {
+            for (word, op, gesture, _, help) in offered.iter().rev() {
+                let control = theme::paint::button(ui, word, gesture.is_some(), help);
+                crate::ui::act::tag(&control, &[op]);
+                if control.clicked() {
+                    fired.clone_from(gesture);
+                }
+            }
+        },
+    );
     fired
-}
-
-/// **One act: its word, its parity token, the gesture it would send and the
-/// sentence that says why it cannot.**
-///
-/// The gesture's absence IS the enablement, so a control can never be live and
-/// unable to compose. An empty `why` is an act with no missing parameter —
-/// `release` is offered whenever there is a ball — and prints nothing.
-fn spend(
-    ui: &mut egui::Ui,
-    word: &str,
-    op: &str,
-    gesture: Option<serde_json::Value>,
-    why: &str,
-    help: &str,
-) -> Option<serde_json::Value> {
-    let control = theme::paint::button(ui, word, gesture.is_some(), help);
-    crate::ui::act::tag(&control, &[op]);
-    if gesture.is_none() && !why.is_empty() {
-        ui.colored_label(theme::tone_ink(&crate::reply::convs::Tone::Weak), why);
-    }
-    control.clicked().then_some(gesture).flatten()
 }
 
 #[cfg(test)]

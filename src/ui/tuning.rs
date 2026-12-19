@@ -49,16 +49,18 @@ pub const WORD: &str = "roles";
 /// pane (`crate::ui::status::dropup`), and the chord fires it.
 pub const MODEL: &str = "model";
 /// What it says for a workspace nobody has been answered about yet.
-pub const NOT_ANSWERED: &str = "waiting to hear what this workspace's roles are";
+pub const NOT_ANSWERED: &str = "waiting for the server's answer";
 /// What it says for a workspace that answered, and declares no role. A fact about
 /// the workspace, and the one empty state here that is not a wait.
 pub const NO_ROLES: &str = "this workspace's settings name no role — /config adds one";
 /// The word on the seat that asks for the priority lane.
 pub const PRIORITY: &str = "priority";
 /// The word that opens the assignment editor on a row.
-pub const ASSIGN: &str = "model…";
+pub const ASSIGN: &str = "change model…";
 /// The word that spends a draft assignment.
-pub const SET: &str = "set";
+pub const SET: &str = "save";
+/// The row the editor stands on.
+pub const EDITING: &str = "provider and model";
 /// The word that puts one down without spending it.
 pub const CANCEL: &str = "cancel";
 /// What each control does.
@@ -82,18 +84,11 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
     // **A page of the settings overlay** (§4.48 item 7): the breadcrumb is
     // the overlay's, and the workspace it is open on heads the rows.
     if let Some(aim) = model.aim.clone() {
-        ui.colored_label(
-            theme::INK_WEAK,
-            format!("on {} — {}", aim.address, aim.channel),
-        );
+        ui.colored_label(theme::INK_WEAK, model.place(&aim));
     }
     match model.roles.clone() {
-        None => {
-            ui.label(NOT_ANSWERED);
-        }
-        Some(rows) if rows.is_empty() => {
-            ui.label(NO_ROLES);
-        }
+        None => drop(theme::paint::empty(ui, NOT_ANSWERED)),
+        Some(rows) if rows.is_empty() => drop(theme::paint::empty(ui, NO_ROLES)),
         // The list scrolls, and the heading and the workspace above it do not — the
         // same shape the list pane keeps, and for the same reason: a workspace
         // with a dozen roles is longer than a pane at any width this seat opens
@@ -109,56 +104,52 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
 
 /// One role: what it runs on, how it is tuned, and the controls that retune it.
 fn role(ui: &mut egui::Ui, model: &mut Model, row: &RoleRow) {
-    ui.separator();
-    ui.label(row.role.clone());
-    ui.colored_label(
-        theme::tone_ink(&crate::reply::convs::Tone::Weak),
-        row.runs_on(),
-    );
-    offers::mark(ui, model, row);
-    // **Every row here WRAPS**, because this pane stands in the central panel
-    // and the central panel is what the two side panels leave (bl-dc07): at a
-    // 400-point window that is about 120 points, and an unwrapped row lays its
-    // seats on one line however long the line has to be. Four levels and a
-    // toggle do not fit one.
-    ui.horizontal_wrapped(|ui| {
-        for level in crate::verbs::tuning::levels() {
-            let chosen = row.effort == level;
-            let seat = theme::paint::seat(
-                ui,
-                chosen,
-                &crate::verbs::tuning::word(level.as_ref()),
-                EFFORT_HELP,
-            );
-            crate::ui::act::tag(&seat, &[crate::verbs::EFFORT]);
-            if seat.clicked() {
-                model.post_effort(&row.role, level.clone());
+    let editing = model.editing(&row.role).is_some();
+    let (mut effort, mut lane, mut assign) = (None, None, false);
+    theme::paint::laid(
+        ui,
+        &mut |ui| {
+            theme::paint::title(ui, &row.role);
+            theme::paint::detail(ui, &row.runs_on(), theme::INK_WEAK);
+            offers::mark(ui, model, row);
+            theme::paint::detail(ui, &unseated(row).unwrap_or_default(), theme::NOTICE);
+        },
+        &mut |ui| {
+            if !editing {
+                assign |= theme::paint::button(ui, ASSIGN, true, ASSIGN_HELP).clicked();
             }
-        }
-        // **A real checkbox and not a fifth seat beside the levels**, because
-        // upstream says what it is: *"a checkbox, not a choice of lanes …
-        // asking for the standard lane outright is a different intent that no
-        // setting expresses."* Two seats reading `on` and `off` would express
-        // exactly that intent. The bool is a **local mirroring the server's
-        // row**, re-seeded every frame and never read back for anything but
-        // the value to send — so nothing here holds an opinion about a lane
-        // between one answer and the next.
-        let mut on = row.priority;
-        let lane = theme::paint::toggle(ui, &mut on, PRIORITY, PRIORITY_HELP);
-        crate::ui::act::tag(&lane, &[crate::verbs::PRIORITY]);
-        if lane.clicked() {
-            model.post_priority(&row.role, on);
-        }
-    });
-    // **A level the four seats do not name is painted as itself** (`crate::reply`
-    // rung 3). The gesture asserts one of a closed set; this reports what the
-    // config file holds, and a file written by a hand can hold a word this seat
-    // has no seat for. Painting it as a neighbour would be a lie; painting
-    // nothing would leave four unselected seats saying the level is `off`.
-    if let Some(said) = unseated(row) {
-        ui.colored_label(theme::NOTICE, said);
+            let mut on = row.priority;
+            let seat = theme::paint::toggle(ui, &mut on, PRIORITY, PRIORITY_HELP);
+            crate::ui::act::tag(&seat, &[crate::verbs::PRIORITY]);
+            if seat.clicked() {
+                lane = Some(on);
+            }
+            for level in crate::verbs::tuning::levels().into_iter().rev() {
+                let seat = theme::paint::seat(
+                    ui,
+                    row.effort == level,
+                    &crate::verbs::tuning::word(level.as_ref()),
+                    EFFORT_HELP,
+                );
+                crate::ui::act::tag(&seat, &[crate::verbs::EFFORT]);
+                if seat.clicked() {
+                    effort = Some(level);
+                }
+            }
+        },
+    );
+    if let Some(level) = effort {
+        model.post_effort(&row.role, level);
     }
-    assignment(ui, model, row);
+    if let Some(on) = lane {
+        model.post_priority(&row.role, on);
+    }
+    if assign {
+        model.edit_assignment(row);
+    }
+    if editing {
+        assignment(ui, model, row);
+    }
 }
 
 /// The sentence for an effort level no seat on this pane names, or none.
@@ -170,33 +161,35 @@ pub fn unseated(row: &RoleRow) -> Option<String> {
 
 /// The assignment: the control that opens the editor, or the editor itself.
 fn assignment(ui: &mut egui::Ui, model: &mut Model, row: &RoleRow) {
-    if model.editing(&row.role).is_none() {
-        if theme::paint::button(ui, ASSIGN, true, ASSIGN_HELP).clicked() {
-            model.edit_assignment(row);
-        }
-        return;
-    }
-    let mut ready = false;
+    let (mut set, mut cancel) = (false, false);
     if let Some(edit) = model.draft_assignment() {
-        ready = edit.ready();
-        ui.horizontal_wrapped(|ui| {
-            ui.add(egui::TextEdit::singleline(&mut edit.provider).hint_text(PROVIDER_HINT));
-            ui.add(egui::TextEdit::singleline(&mut edit.model).hint_text(MODEL_HINT));
+        let ready = edit.ready();
+        theme::paint::item(ui, EDITING, SET_HELP, &mut |ui| {
+            cancel |= theme::paint::button(ui, CANCEL, true, CANCEL_HELP).clicked();
+            let save = theme::paint::button(ui, SET, ready, SET_HELP);
+            crate::ui::act::tag(&save, &[crate::verbs::MODEL.word]);
+            set |= save.clicked();
+            for (text, hint) in [
+                (&mut edit.model, MODEL_HINT),
+                (&mut edit.provider, PROVIDER_HINT),
+            ] {
+                ui.add(
+                    egui::TextEdit::singleline(text)
+                        .desired_width(160.0)
+                        .hint_text(hint),
+                );
+            }
         });
     }
     if let Some(edit) = model.editing(&row.role) {
         offers::pick(ui, model, &edit);
     }
-    ui.horizontal_wrapped(|ui| {
-        let set = theme::paint::button(ui, SET, ready, SET_HELP);
-        crate::ui::act::tag(&set, &[crate::verbs::MODEL.word]);
-        if set.clicked() {
-            model.post_assignment();
-        }
-        if theme::paint::button(ui, CANCEL, true, CANCEL_HELP).clicked() {
-            model.cancel_assignment();
-        }
-    });
+    if set {
+        model.post_assignment();
+    }
+    if cancel {
+        model.cancel_assignment();
+    }
 }
 
 pub mod offers;

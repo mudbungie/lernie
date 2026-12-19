@@ -76,7 +76,7 @@ fn the_open_server_is_painted_first() {
             .find(needle)
             .unwrap_or_else(|| panic!("{needle:?} is on the glass:\n{painted}"))
     };
-    assert!(at("lab") < at("(this box's own server)"));
+    assert!(at("lab") < at("(default server)"));
     assert!(at("lab") < at("bench"), "and its workspaces stand under it");
 }
 
@@ -199,7 +199,7 @@ fn new_stands_down_while_a_pane_covers_the_conversation() {
     );
 }
 
-/// **`+ new workspace` stands under this box's own server and no other**
+/// **`+ new workspace` stands under the default server and no other**
 /// (§4.42 item 7; bl-673e): the open own server offers it, even holding no
 /// workspace; an entry's server does not, because a name no entry holds routes
 /// to the flat root; and an own server that will not dial does not either.

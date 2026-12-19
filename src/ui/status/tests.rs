@@ -260,7 +260,7 @@ fn a_server_that_will_not_dial_says_so_at_the_right_end() {
     assert_eq!(super::seat::dial(&model), None);
     model.roster[0].held = crate::ui::Held::Unheld("nothing provisioned".to_owned());
     let said = format!(
-        "(this box's own server) — {}nothing provisioned",
+        "(default server) — {}nothing provisioned",
         crate::ui::model::UNHELD
     );
     assert_eq!(super::seat::dial(&model), Some(said.clone()));

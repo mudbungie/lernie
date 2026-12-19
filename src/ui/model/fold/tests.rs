@@ -5,7 +5,7 @@ use super::ALSO;
 use crate::test_support::window::{own, painted, seated, workspace};
 use crate::ui::{Channel, Chunk, Held, Model};
 
-/// A workspace entry naming `there` on the server this box's own server is.
+/// A workspace entry naming `there` on the server the default server is.
 fn entry(name: &str, there: &str, dials: &str) -> Chunk {
     Chunk {
         channel: Channel {
@@ -43,7 +43,7 @@ fn two_channels_dialling_one_address_fold_into_one_server() {
     let servers = model.folded();
     assert_eq!(servers.len(), 1);
     let one = &servers[0];
-    assert_eq!(one.name(), "(this box's own server)");
+    assert_eq!(one.name(), "(default server)");
     assert!(one.holds("annex"));
     assert_eq!(one.workspaces().len(), 1);
     assert_eq!(one.held(), Held::Heard);
@@ -53,7 +53,7 @@ fn two_channels_dialling_one_address_fold_into_one_server() {
         one.header()
     );
     let aim = one.aim(&one.workspaces()[0]).expect("addressable");
-    assert_eq!(aim.channel, "(this box's own server)");
+    assert_eq!(aim.channel, "(default server)");
     assert_eq!(model.lead_of("annex").as_deref(), Some(one.name()));
     let mut apart = doubled();
     apart.roster[1].channel.dials = None;
@@ -121,7 +121,7 @@ fn the_queue_holds_one_server_s_rows_once() {
     model.roster[1].workspaces.push(workspace("far"));
     let rows = vec![waiting("home", "c-1"), waiting("far", "c-2")];
     answer(&mut model, "annex", rows.clone());
-    answer(&mut model, "(this box's own server)", rows);
+    answer(&mut model, "(default server)", rows);
     let sections = model.sections();
     assert_eq!(sections.len(), 1);
     assert!(sections[0].header.ends_with(&format!("{ALSO} annex")));
@@ -132,7 +132,7 @@ fn the_queue_holds_one_server_s_rows_once() {
         .collect();
     assert_eq!(
         down,
-        [("annex", "c-1"), ("(this box's own server)", "c-2")],
+        [("annex", "c-1"), ("(default server)", "c-2")],
         "each row once, down a channel that reaches it"
     );
     answer(&mut model, "elsewhere", vec![waiting("x", "c-9")]);
@@ -150,7 +150,7 @@ fn the_open_queue_paints_each_asking_row_once() {
     let mut model = doubled();
     let rows = vec![waiting("home", "c-1")];
     answer(&mut model, "annex", rows.clone());
-    answer(&mut model, "(this box's own server)", rows);
+    answer(&mut model, "(default server)", rows);
     model.begin_queue();
     let text = painted(&mut model);
     assert_eq!(text.matches("c-1").count(), 1, "{text}");

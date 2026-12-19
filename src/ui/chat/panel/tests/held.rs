@@ -76,7 +76,7 @@ fn a_dead_server_is_red_on_the_status_bar_and_its_count_is_not_green() {
     let seen = glass(&mut model, 1400.0, 900.0);
     let read = said_in(&seen, theme::accent(theme::State::Error));
     assert!(
-        read.contains("(this box's own server) — cannot reach this server: connection refused"),
+        read.contains("(default server) — cannot reach this server: connection refused"),
         "{read:?}"
     );
     assert!(!seen.iter().any(|run| run.text.contains("waiting")));

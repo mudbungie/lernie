@@ -131,7 +131,7 @@ fn an_operator_who_read_something_else_is_not_yarded_back() {
 fn a_receipt_from_a_workspace_the_window_left_paints_its_name_and_takes_no_selection() {
     let mut model = firing();
     model.aim = Some(Aim {
-        channel: "(this box's own server)".to_owned(),
+        channel: "(default server)".to_owned(),
         address: "elsewhere".to_owned(),
     });
     model.absorb(&own().channel, minted("brisk-otter"));

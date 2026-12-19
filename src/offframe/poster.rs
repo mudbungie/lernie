@@ -41,7 +41,7 @@
 //! entries and falls through to the flat root when there is none — which is
 //! right for `lernie ask`, where the operator named one channel by hand, and
 //! wrong for a frame. A window that composed `workspaces` would have asked
-//! this box's own server and said nothing about the rest, which is bl-0d54's
+//! the default server and said nothing about the rest, which is bl-0d54's
 //! defect one surface over.
 //!
 //! So the poster asks the envelope instead: a gesture with no workspace field

@@ -19,7 +19,7 @@ fn server(name: &str) -> Stand {
 /// `+ new` under the own server's `home`, and `+ new workspace` under it
 /// (bl-f991): the two begins the walk stands on before the next server.
 fn begins() -> [Option<Stand>; 2] {
-    let own = "(this box's own server)".to_owned();
+    let own = "(default server)".to_owned();
     let home = Aim {
         channel: own.clone(),
         address: "home".to_owned(),
@@ -41,7 +41,7 @@ fn the_arrows_walk_the_server_rows_and_the_open_server_s_workspaces() {
     typed(&mut model, &[egui::Key::ArrowDown]);
     assert_eq!(
         model.standing,
-        Some(server("(this box's own server)")),
+        Some(server("(default server)")),
         "a list nobody has entered opens at its first row, which is a server"
     );
     assert_eq!(model.aim, None, "and standing there selects nothing");
@@ -191,10 +191,7 @@ fn enter_on_a_begin_the_walk_stands_on_fires_it() {
     assert_eq!(begun.standing, None, "an aim is where the cursor is");
     assert!(shown.contains("home"), "{shown}");
     let (founding, shown) = at(2);
-    assert_eq!(
-        founding.founding.as_deref(),
-        Some("(this box's own server)")
-    );
+    assert_eq!(founding.founding.as_deref(), Some("(default server)"));
     assert_eq!(founding.standing, None);
     assert!(shown.contains(crate::ui::composer::found::HINT), "{shown}");
 }

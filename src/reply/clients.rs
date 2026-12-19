@@ -105,11 +105,14 @@ impl ClientRow {
     /// how much it offers. The count rather than the set, because the set is
     /// painted under it and a number is what a glance wants.
     pub fn line(&self) -> String {
+        let tools = match self.tools.len() {
+            1 => "1 tool".to_owned(),
+            n => format!("{n} tools"),
+        };
         format!(
-            "{}  — {}, {} tool(s){}",
+            "{}  — {}, {tools}{}",
             self.client,
             if self.present { HERE } else { AWAY },
-            self.tools.len(),
             if self.last_seen.is_none() {
                 format!(", {NEVER}")
             } else {

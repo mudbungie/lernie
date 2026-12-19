@@ -130,11 +130,11 @@ fn every_line_the_pane_paints_reaches_the_glass() {
     let mut model = fleeting();
     let glass = painted(&mut model);
     for said in [
-        "fleet: it is standing",
+        "the fleet is running",
         "ship it",
         "judge-one — candidate B reads cleaner",
         "accepted at ccc",
-        "work/bl-3 → main",
+        "work/bl-3 into main",
         "no such ref: work/bl-2",
         "src/a.rs  +3 −1",
         "assets/x.png  binary",

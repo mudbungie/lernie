@@ -53,7 +53,7 @@ fn a_renamed_channel_says_both_names_and_an_unrenamed_one_says_one() {
         "home (named \"personal\" on its host)"
     );
     assert_eq!(header(&entry("home")), "home");
-    assert_eq!(header(&own().channel), "(this box's own server)");
+    assert_eq!(header(&own().channel), "(default server)");
 }
 
 /// The server's currency notes ride with the rows they are about.
@@ -162,7 +162,7 @@ fn a_dead_channel_keeps_the_workspaces_it_last_answered_under_its_sentence() {
 
 /// **The section header carries the address it dials** (bl-77df), which is the
 /// one fact that explains a duplicate: an entry whose `address` file holds what
-/// this box's own server listens on paints every workspace of that server
+/// the default server listens on paints every workspace of that server
 /// twice, under two headers, and the window used to say nothing on either.
 /// `lernie entries` has always printed it. **And since bl-13b9 the duplicate
 /// is one row**: the two channels fold into one server, the address said once
@@ -189,7 +189,7 @@ fn a_section_header_names_the_address_it_dials() {
         .collect();
     assert_eq!(
         carrying,
-        vec!["(this box's own server) — 127.0.0.1:7737 — also held as lab"],
+        vec!["(default server) — 127.0.0.1:7737 — also held as lab"],
         "one server, both names, the listener said once:\n{painted}"
     );
 }
@@ -204,9 +204,7 @@ fn a_channel_with_nothing_to_dial_names_no_address() {
     };
     let painted = pane(|ui| render(ui, &mut model));
     assert!(
-        painted
-            .lines()
-            .any(|line| line == "(this box's own server)"),
+        painted.lines().any(|line| line == "(default server)"),
         "{painted}"
     );
 }

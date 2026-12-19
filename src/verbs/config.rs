@@ -34,7 +34,7 @@
 //! yog's own `cadence.yaml` — belong to the SERVER and name no workspace at
 //! all, so what they address is a **channel**, and the pane asks them down the
 //! channel the window is aimed at (DESIGN §4.30) rather than letting a
-//! workspace-less gesture fall through to this box's own server.
+//! workspace-less gesture fall through to the default server.
 
 use serde_json::{Map, Value};
 

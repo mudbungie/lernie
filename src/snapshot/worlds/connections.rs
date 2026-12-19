@@ -1,4 +1,4 @@
-//! **The connections page's world** (DESIGN §4.52): this box's own server,
+//! **The connections page's world** (DESIGN §4.52): the default server,
 //! an entry dialling the same address, and one armed for removal — the
 //! page's every shape on one screen.
 

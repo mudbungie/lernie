@@ -71,11 +71,11 @@ const ROOT_ID: &str = "root_id";
 /// object — **written only where set**, so a seat that touched nothing
 /// writes nothing and reads the table's defaults (`crate::settings`).
 const SETTINGS: &str = "settings";
-/// **The own channel's spelling before bl-dab9's sweep** (bl-ba9d). A channel
-/// is keyed here by its display name, so the sweep that reworded
-/// [`crate::seat::OWN`] orphaned every file a seat wrote before it. Read as the
-/// current name for one release and never written; delete it after.
-const RETIRED_OWN: &str = "(this box's own engine)";
+/// **The default channel's earlier spellings** (bl-ba9d, bl-fba7). A channel
+/// is keyed here by its display name, so each sweep that reworded
+/// [`crate::seat::OWN`] orphaned every file a seat wrote before it. Read as
+/// the current name and never written.
+const RETIRED_OWN: [&str; 2] = ["(this box's own engine)", "(this box's own server)"];
 
 /// **Everything the seat remembers between runs.** One value, because it is
 /// one file: read whole at boot and written whole once the event loop has
@@ -178,7 +178,7 @@ fn aim_in(held: &Value) -> Option<Aim> {
 /// **A channel name as this build spells it**: the retired own spelling read
 /// as [`crate::seat::OWN`], every other name as itself (bl-ba9d).
 fn current(name: &str) -> String {
-    if name == RETIRED_OWN {
+    if RETIRED_OWN.contains(&name) {
         crate::seat::OWN
     } else {
         name

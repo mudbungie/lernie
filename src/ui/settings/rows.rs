@@ -27,39 +27,15 @@ pub const DEFAULTS: &str = "defaults";
 pub const DEFAULTS_HELP: &str =
     "puts every knob on the seat's three pages back to its default; the pin stays";
 
-/// **The width under which a row stacks**: twice a slider's span, so the
-/// words keep at least a slider's width beside the control. Under it — the
-/// matrix size with the bar open — the control stands under the sentence
-/// instead of beside it, and nothing is laid past the box (§4.32).
-pub const STACK: f32 = 2.0 * SLIDER;
-
-/// **One row**: the label over its sentence at the left, `control` at the
-/// right end — or under the sentence where the row is narrower than
-/// [`STACK`]. Answers the row's seat, for a search hit to scroll to.
+/// **One row** — the window's item (`theme::paint::item`), which this page's
+/// row became when every pane took the shape (bl-fba7).
 pub fn row(
     ui: &mut egui::Ui,
     label: &str,
     help: &str,
-    control: impl FnOnce(&mut egui::Ui),
+    mut control: impl FnMut(&mut egui::Ui),
 ) -> egui::Response {
-    let words = |ui: &mut egui::Ui| {
-        ui.label(egui::RichText::new(label).color(theme::INK));
-        ui.add(egui::Label::new(egui::RichText::new(help).color(theme::INK_WEAK)).wrap());
-    };
-    let laid = if ui.available_width() >= STACK {
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| {
-            control(ui);
-            ui.add_space(theme::space::S);
-            ui.vertical(words);
-        })
-    } else {
-        ui.vertical(|ui| {
-            words(ui);
-            control(ui);
-        })
-    };
-    ui.add_space(theme::space::M);
-    laid.response
+    theme::paint::item(ui, label, help, &mut control)
 }
 
 /// **One knob page**: its knobs' rows, the pin on the bar's, and the

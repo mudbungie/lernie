@@ -29,7 +29,7 @@ fn it_opens_on_an_unaimed_seat_and_keeps_its_rows_when_it_shuts() {
 #[test]
 fn no_aim_and_no_selection_can_retire_it() {
     let mut model = queued();
-    model.aim_at("(this box's own server)", "home");
+    model.aim_at("(default server)", "home");
     model.select("c-2");
     assert!(
         model.showing(crate::ui::Listing::Queue),
@@ -78,7 +78,7 @@ fn a_row_resolves_against_its_own_channel_s_roster() {
     assert_eq!(
         model.workspace(&own(), "home"),
         Some(Aim {
-            channel: "(this box's own server)".to_owned(),
+            channel: "(default server)".to_owned(),
             address: "home".to_owned(),
         })
     );
@@ -154,7 +154,7 @@ fn going_to_a_row_aims_selects_and_closes() {
     assert_eq!(
         model.aim,
         Some(Aim {
-            channel: "(this box's own server)".to_owned(),
+            channel: "(default server)".to_owned(),
             address: "home".to_owned(),
         })
     );

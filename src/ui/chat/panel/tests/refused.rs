@@ -51,7 +51,7 @@ fn a_refused_roster_is_said_on_the_status_bar_and_not_as_a_notice() {
     assert_eq!(model.notice, None, "the bar is not the channel's");
     let seen = glass(&mut model);
     let red = words(&seen, theme::accent(theme::State::Error));
-    let expected = format!("(this box's own server) — the server refused: {NOWHERE}");
+    let expected = format!("(default server) — the server refused: {NOWHERE}");
     assert!(red.contains(&expected), "{red:?}");
     assert!(
         !seen

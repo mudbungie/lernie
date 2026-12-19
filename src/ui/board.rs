@@ -57,7 +57,7 @@ pub mod workspace;
 /// **The word typed after the slash** that opens it (`crate::ui::slash`).
 pub const WORD: &str = "board";
 /// The pane's own heading.
-pub const HEADING: &str = "the board";
+pub const HEADING: &str = WORD;
 /// What it says before any channel has answered.
 pub const NOT_ANSWERED: &str = "waiting to hear what is on the board";
 /// What it says once they have and nothing is on it. A fact about the box, and

@@ -18,7 +18,9 @@ fn the_menu_stands_while_the_draft_is_a_slash_line() {
     let text = painted(&mut model);
     assert!(text.contains(HINT), "{text}");
     for row in rows(&model) {
-        assert!(text.contains(&row.line()), "{}:\n{text}", row.line());
+        for said in [row.typed().as_str(), row.summary] {
+            assert!(text.contains(said), "{said}:\n{text}");
+        }
     }
     model.draft = "/zzz".to_owned();
     let text = painted(&mut model);
@@ -91,7 +93,7 @@ fn a_click_on_a_row_fires_it() {
     for _ in 0..2 {
         window.text(|ctx| crate::ui::render(ctx, &mut model));
     }
-    let line = Row::new(crate::verbs::STOP.word, crate::verbs::STOP.summary, &[]).line();
+    let line = Row::new(crate::verbs::STOP.word, crate::verbs::STOP.summary, &[]).typed();
     crate::test_support::window::click(&window, &line, |ctx| crate::ui::render(ctx, &mut model));
     assert_eq!(model.draft, "");
     assert_eq!(

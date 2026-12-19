@@ -32,26 +32,59 @@ fn offered(model: &Model, act: Offer) -> bool {
     model.agent().is_none_or(|row| row.offers.contains(&act))
 }
 
+/// **What `word` does, whatever is aimed or selected** (bl-751f): its row's
+/// summary read off the whole table — every row any seat could be offered —
+/// so the pane a word opens says under its name what the menu says beside
+/// it (`crate::ui::overlay::about`).
+pub fn summary(word: &str) -> Option<&'static str> {
+    let mut all = Vec::new();
+    conversation_rows(&|_| true, &mut all);
+    workspace_rows(false, &mut all);
+    window_rows(&mut all);
+    all.into_iter()
+        .find(|row| row.word == word)
+        .map(|row| row.summary)
+}
+
 /// **Every row this seat offers right now**, in the order they are read: the
 /// selected conversation's, the aimed workspace's, then the window's own.
 pub fn rows(model: &Model) -> Vec<Row> {
     let mut out = Vec::new();
     let addressable = model.conversation.is_some() && model.pending().is_none();
     if addressable {
-        conversation_rows(model, &mut out);
+        conversation_rows(&|act| offered(model, act), &mut out);
     } else if model.aim.is_some() {
         out.push(Row::new(PLAN, "the next start is a plan", &[]));
     }
+    about(&mut out, 0, CONVERSATION);
+    let from = out.len();
     if let Some(workspace) = aimed(model) {
         workspace_rows(workspace.pinned.is_some(), &mut out);
     }
+    about(&mut out, from, WORKSPACE);
+    let from = out.len();
     window_rows(&mut out);
+    about(&mut out, from, WINDOW);
     out
+}
+
+/// **What a row acts on** (bl-751f) — the three subjects the table is read
+/// in, said at the right end of the first row of each
+/// (`crate::ui::slash::menu`) so twenty-eight rows read as three short lists.
+pub const CONVERSATION: &str = "this conversation";
+pub const WORKSPACE: &str = "this workspace";
+pub const WINDOW: &str = "everywhere";
+
+/// Say what the rows from `from` on act on.
+fn about(out: &mut [Row], from: usize, of: &'static str) {
+    for row in out.iter_mut().skip(from) {
+        row.of = of;
+    }
 }
 
 /// The verbs on the selected conversation: its ledger, the acts on its turn
 /// the server offers, and the acts on it as an object.
-fn conversation_rows(model: &Model, out: &mut Vec<Row>) {
+fn conversation_rows(offered: &dyn Fn(Offer) -> bool, out: &mut Vec<Row>) {
     use crate::verbs;
     out.push(Row::new(
         crate::ui::records::WORD,
@@ -65,7 +98,7 @@ fn conversation_rows(model: &Model, out: &mut Vec<Row>) {
             verbs::INBOX.word,
         ],
     ));
-    if offered(model, Offer::Stop) {
+    if offered(Offer::Stop) {
         out.push(Row::new(
             verbs::INTERRUPT.word,
             said(verbs::INTERRUPT.word),
@@ -77,7 +110,7 @@ fn conversation_rows(model: &Model, out: &mut Vec<Row>) {
             &[verbs::STOP.word],
         ));
     }
-    if offered(model, Offer::Nudge) {
+    if offered(Offer::Nudge) {
         out.push(Row::new(
             verbs::NUDGE.word,
             said(verbs::NUDGE.word),
@@ -161,7 +194,7 @@ fn workspace_rows(pinned: bool, out: &mut Vec<Row>) {
     out.push(
         Row::new(
             crate::ui::fleet::WORD,
-            "the fleet: run this workspace's balls and watch them",
+            "run this workspace's balls and watch them",
             &[verbs::SCIENCE.word, verbs::WORK_DIFF.word],
         )
         .paged(),
@@ -192,7 +225,7 @@ fn window_rows(out: &mut Vec<Row>) {
     );
     out.push(Row::new(
         crate::ui::commands::WORD,
-        verbs::HELP.summary,
+        "every word and key this window takes, then each server's own commands",
         &[verbs::HELP.word],
     ));
     out.push(Row::new(

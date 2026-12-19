@@ -248,11 +248,7 @@ fn the_hint_names_the_ways_in_and_drops_them_from_the_right() {
             });
         });
     });
-    for way in [
-        "Ctrl+X for a conversation",
-        "Ctrl+O for the model",
-        "/login for a provider",
-    ] {
+    for way in crate::ui::chat::panel::WAYS {
         assert!(wide.contains(way), "{way:?}: {wide}");
     }
     assert_eq!(narrow, HINT);

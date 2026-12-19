@@ -85,7 +85,15 @@ fn row(
 pub(super) fn render(ui: &mut egui::Ui, model: &mut Model) {
     let asking = crate::ui::status::waiting::waiting(model);
     let mut fired = None;
-    for page in slash::rows(model).into_iter().filter(|page| page.page) {
+    // **The page that calls for you leads** (bl-751f): `attention` is the
+    // one a count lights, so it stands first and the rest keep the menu's
+    // order beneath it.
+    let mut pages: Vec<_> = slash::rows(model)
+        .into_iter()
+        .filter(|page| page.page)
+        .collect();
+    pages.sort_by_key(|page| page.word != crate::ui::queue::WORD);
+    for page in pages {
         let count = (page.word == crate::ui::queue::WORD && asking > 0)
             .then(|| (asking.to_string(), Some(theme::State::Attention)));
         let help = keys::cited_word(page.summary, page.word);

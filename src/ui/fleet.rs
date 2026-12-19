@@ -52,7 +52,7 @@ mod rows;
 /// **The word typed after the slash** that opens it (`crate::ui::slash`).
 pub const WORD: &str = "fleet";
 /// The pane's own heading.
-pub const HEADING: &str = "the fleet";
+pub const HEADING: &str = WORD;
 /// The word that starts the loop.
 pub const RUN: &str = "run this many at once";
 /// The word that stops it.

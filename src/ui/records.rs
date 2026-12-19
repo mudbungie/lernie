@@ -73,7 +73,7 @@ pub use steps::{auth, headline, orphaned, provenance, wounded};
 /// **The word typed after the slash** that opens it (`crate::ui::slash`).
 pub const WORD: &str = "records";
 /// The pane's own heading.
-pub const HEADING: &str = "records";
+pub const HEADING: &str = WORD;
 /// The steps half's own heading.
 pub const STEPS_HEAD: &str = "steps";
 /// The files half's.

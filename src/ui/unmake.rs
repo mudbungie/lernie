@@ -48,7 +48,7 @@ pub const CONFIRM: &str = "unmake it";
 pub const CONFIRM_HELP: &str =
     "deletes this workspace and everything in it on the server; nothing brings it back";
 /// The pane's own heading.
-pub const HEADING: &str = "unmake this workspace";
+pub const HEADING: &str = WORD;
 /// What the arming box asks for.
 pub const ARM: &str = "the workspace's own name";
 /// What it says while the box does not hold that name. The refusal is stated

@@ -160,9 +160,9 @@ fn the_symbol_keeps_paper_and_ink() {
     assert!((contrast(QR_PAPER, QR_INK) - 21.0).abs() < 1e-9);
 }
 
-/// **Dark, with no light face, and no outline on anything at rest**: the
-/// ground is the panel, the one stroke left is the brand ring on a focused
-/// field, and a boundary between rows is a hairline.
+/// **Dark, with no light face, and no pane boxed**: the ground is the panel,
+/// a control wears the hairline (bl-751f), the brand ring is on whatever
+/// holds the keyboard, and a boundary between rows is a hairline.
 #[test]
 fn the_window_is_dark_and_unboxed() {
     let v = visuals();
@@ -172,8 +172,8 @@ fn the_window_is_dark_and_unboxed() {
     for rung in [v.widgets.inactive, v.widgets.hovered] {
         assert_eq!(
             rung.bg_stroke,
-            egui::Stroke::NONE,
-            "no outline on a control"
+            egui::Stroke::new(1.0, HAIRLINE),
+            "a control wears the hairline"
         );
     }
     for rung in [v.widgets.inactive, v.widgets.hovered, v.widgets.active] {

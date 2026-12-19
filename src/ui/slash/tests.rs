@@ -27,7 +27,7 @@ fn a_line_parses_to_its_word_and_the_rest() {
     assert_eq!(parsed(""), None);
 }
 
-/// **A row's line is its word and its summary**, and a wire verb's summary is
+/// **A row is typed as its word after the slash**, and a wire verb's summary is
 /// the verb table's own.
 #[test]
 fn a_row_says_what_lernie_help_says() {
@@ -37,10 +37,9 @@ fn a_row_says_what_lernie_help_says() {
         .find(|row| row.word == crate::verbs::STOP.word)
         .expect("stop is offered on a seated window");
     assert_eq!(stop.summary, crate::verbs::STOP.summary);
-    assert_eq!(
-        stop.line(),
-        format!("/stop  {}", crate::verbs::STOP.summary)
-    );
+    assert_eq!(stop.typed(), "/stop");
+    assert_eq!(super::summary(stop.word), Some(stop.summary));
+    assert_eq!(super::summary("no such word"), None);
     assert_eq!(stop.ops, &[crate::verbs::STOP.word]);
 }
 

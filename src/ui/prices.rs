@@ -26,7 +26,7 @@ use crate::ui::{Model, PriceTable, theme};
 /// **The word typed after the slash** that opens it (`crate::ui::slash`).
 pub const WORD: &str = "prices";
 /// The pane's own heading.
-pub const HEADING: &str = "what the models cost";
+pub const HEADING: &str = WORD;
 /// What it says before any channel has answered.
 pub const NOT_ANSWERED: &str = "waiting to hear what these servers charge";
 /// What a section with no row says — every count it reports is unpriced.

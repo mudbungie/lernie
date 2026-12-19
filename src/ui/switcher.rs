@@ -26,7 +26,7 @@ use crate::ui::{Model, roster};
 /// The word typed after the slash that opens it.
 pub const WORD: &str = "conversations";
 /// Its name on the glass: the roster's own word.
-pub const HEADING: &str = roster::HEADING;
+pub const HEADING: &str = WORD;
 
 /// Paint the switcher in the overlay's frame, and say whether it stood.
 pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {

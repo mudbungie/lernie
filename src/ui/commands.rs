@@ -50,7 +50,7 @@ use crate::ui::{Model, theme};
 pub const WORD: &str = "help";
 /// The pane's own heading — what the operator asked for, which is what the
 /// window takes (bl-55ed).
-pub const HEADING: &str = "what this window takes";
+pub const HEADING: &str = WORD;
 /// The window's own words, said above the rows they head.
 pub const WORDS: &str = "the words, typed after / in the box — the menu's own rows";
 /// The window's keys, said above the table.
@@ -100,16 +100,37 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
 /// answers first.
 fn window(ui: &mut egui::Ui, model: &Model) {
     ui.label(egui::RichText::new(WORDS).color(theme::INK_WEAK));
-    for row in crate::ui::slash::rows(model) {
-        ui.add(egui::Label::new(row.line()).wrap());
-    }
+    pairs(
+        ui,
+        WORDS,
+        crate::ui::slash::rows(model)
+            .iter()
+            .map(|row| (row.typed(), row.summary)),
+    );
     ui.add_space(theme::space::XS);
     ui.label(egui::RichText::new(KEYS_SAID).color(theme::INK_WEAK));
     // **The keys are the bindings table** (§4.46 item 3): one home, so a
     // chord added is printed here with no second edit.
-    for row in crate::ui::keys::BINDINGS {
-        ui.add(egui::Label::new(format!("{}  {}", row.says(), row.does)).wrap());
-    }
+    pairs(
+        ui,
+        KEYS_SAID,
+        crate::ui::keys::BINDINGS
+            .iter()
+            .map(|row| (row.says(), row.does)),
+    );
+}
+
+/// **Two columns** (bl-751f): what to type or press in body ink, what it
+/// does beside it in weak ink — so a list of fifty is scanned down its left
+/// edge rather than read as fifty sentences.
+fn pairs(ui: &mut egui::Ui, id: &str, rows: impl Iterator<Item = (String, &'static str)>) {
+    egui::Grid::new(id).num_columns(2).show(ui, |ui| {
+        for (left, right) in rows {
+            ui.label(left);
+            ui.add(egui::Label::new(egui::RichText::new(right).color(theme::INK_WEAK)).wrap());
+            ui.end_row();
+        }
+    });
 }
 
 /// One op: what to type and who it is for, then the sentence, then the page.

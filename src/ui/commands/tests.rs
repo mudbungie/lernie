@@ -119,7 +119,7 @@ fn the_window_s_own_words_and_keys_come_before_the_servers() {
     let places: Vec<usize> = crate::ui::slash::rows(&model)
         .iter()
         .map(|row| {
-            let line = row.line();
+            let line = row.typed();
             painted
                 .match_indices(&line)
                 .map(|(at, _)| at)
@@ -130,8 +130,9 @@ fn the_window_s_own_words_and_keys_come_before_the_servers() {
     assert!(places.is_sorted(), "the menu's order:\n{painted}");
     let at = places.last().copied().unwrap_or_default();
     for row in crate::ui::keys::BINDINGS {
-        let line = format!("{}  {}", row.says(), row.does);
-        assert!(painted.contains(&line), "{line}:\n{painted}");
+        for said in [row.says().as_str(), row.does] {
+            assert!(painted.contains(said), "{said}:\n{painted}");
+        }
     }
     let servers = painted.find(super::SERVERS).expect("the servers' heading");
     let message = painted.find("/message <workspace>").expect("a server row");

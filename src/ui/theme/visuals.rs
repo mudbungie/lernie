@@ -143,8 +143,13 @@ pub fn visuals() -> egui::Visuals {
     v.selection.bg_fill = tint(State::Working);
     v.selection.stroke = Stroke::new(1.0, BRAND);
     v.widgets.noninteractive = widget(GROUND, Stroke::new(1.0, HAIRLINE), INK);
-    v.widgets.inactive = widget(SURFACE, Stroke::NONE, INK);
-    v.widgets.hovered = widget(RAISED, Stroke::NONE, INK);
+    // **A control wears a hairline** (STYLE §1 rule 2, relaxed 2026-12-06;
+    // bl-751f): every pane floats on `SURFACE`, which is a control's own
+    // fill, so a bare control there was a word among words — nothing said
+    // it could be pressed. The stroke is what does.
+    let edge = Stroke::new(1.0, HAIRLINE);
+    v.widgets.inactive = widget(SURFACE, edge, INK);
+    v.widgets.hovered = widget(RAISED, edge, INK);
     // **A control that holds the keyboard wears the brand ring** (bl-2d6b):
     // egui paints a focused control with its `active` visuals, so the ring on
     // whatever holds the keyboard — the one stroke the language leaves — is

@@ -46,7 +46,7 @@ use crate::ui::{Channel, Model, theme};
 /// **The word typed after the slash** that opens it (`crate::ui::slash`).
 pub const WORD: &str = "attention";
 /// The pane's own heading.
-pub const HEADING: &str = "waiting on you";
+pub const HEADING: &str = WORD;
 /// What it says before any channel has answered.
 pub const NOT_ANSWERED: &str = "waiting to hear what is asking for you";
 /// What it says once they have, and nothing is. A fact about the world, and

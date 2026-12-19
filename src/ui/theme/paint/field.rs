@@ -11,8 +11,9 @@ use egui::{Color32, Key, KeyboardShortcut, Modifiers, Response, Stroke};
 
 use super::super::{BRAND, HAIRLINE, RADIUS, SURFACE, space};
 
-/// **A field that takes text**: `SURFACE` with no stroke at rest and the brand
-/// ring while it holds the caret. The box wears `id`, which is what the
+/// **A field that takes text**: `SURFACE` inside a hairline at rest — a pane
+/// floats on `SURFACE` too, so the stroke is what says *type here* (bl-751f)
+/// — and the brand ring while it holds the caret. The box wears `id`, which is what the
 /// keyboard's gate compares against (`crate::ui::keys`).
 pub fn field(
     ui: &mut egui::Ui,
@@ -57,7 +58,6 @@ pub fn prompt(
     // the focus away would complete it into nothing.
     let lock = text.starts_with(crate::ui::slash::LEAD);
     let seat = frame(ui, id, space::S)
-        .stroke(Stroke::new(1.0, ring(ui, id).unwrap_or(HAIRLINE)))
         .show(ui, |ui| {
             // **The trailing end shares the field's line while the field
             // keeps a third of the box**, and stands on its own line under
@@ -109,7 +109,7 @@ fn ring(ui: &egui::Ui, id: egui::Id) -> Option<Color32> {
 }
 
 fn frame(ui: &egui::Ui, id: egui::Id, down: f32) -> egui::Frame {
-    let ring = ring(ui, id).map_or(Stroke::NONE, |ink| Stroke::new(1.0, ink));
+    let ring = Stroke::new(1.0, ring(ui, id).unwrap_or(HAIRLINE));
     egui::Frame::none()
         .fill(SURFACE)
         .stroke(ring)

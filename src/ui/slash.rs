@@ -45,11 +45,13 @@ use crate::ui::{Model, theme};
 
 /// What firing a word does.
 mod fire;
+/// One row of the menu, painted.
+mod laid;
 /// The rows this seat offers right now, and the table they are read from.
 mod rows;
 
 pub use fire::{fire, wanting};
-pub use rows::rows;
+pub use rows::{rows, summary};
 
 /// The glyph that opens the menu, and the one character a slash line starts
 /// with.
@@ -78,6 +80,9 @@ pub struct Row {
     /// its verb rows (`crate::ui::bar::verbs`), so a page added here is on
     /// the bar with no second edit.
     pub page: bool,
+    /// What the row acts on — [`rows::CONVERSATION`], [`rows::WORKSPACE`] or
+    /// [`rows::WINDOW`]; empty on a row built outside the table.
+    pub of: &'static str,
 }
 
 impl Row {
@@ -87,6 +92,7 @@ impl Row {
             summary,
             ops,
             page: false,
+            of: "",
         }
     }
 
@@ -95,9 +101,9 @@ impl Row {
         Row { page: true, ..self }
     }
 
-    /// The row as one run of text: the word, then its summary.
-    pub fn line(&self) -> String {
-        format!("/{}  {}", self.word, self.summary)
+    /// The word as it is typed and painted: the slash, then the word.
+    pub fn typed(&self) -> String {
+        format!("{LEAD}{}", self.word)
     }
 }
 
@@ -173,6 +179,7 @@ pub fn menu(ui: &mut egui::Ui, model: &mut Model) {
     at = at.min(rows.len().saturating_sub(1));
     ui.data_mut(|d| d.insert_temp(id, at));
     let mut chose = None;
+    let mut of = "";
     // **A window of rows centred on the choice, never a scroll** — the
     // baseline's own shape, and the one the matrix admits: every control
     // laid is on the glass whole, so a menu longer than the pane lays the
@@ -207,16 +214,8 @@ pub fn menu(ui: &mut egui::Ui, model: &mut Model) {
             ui.colored_label(theme::NOTICE, why);
         }
         for (i, row) in shown.iter().enumerate() {
-            let seat = theme::paint::row(
-                ui,
-                &row.line(),
-                theme::INK,
-                None,
-                start + i == at,
-                0.0,
-                // **A row a chord also opens cites it** (§4.46 item 3).
-                &crate::ui::keys::cited_word(row.summary, row.word),
-            );
+            let seat = laid::lay(ui, row, start + i == at, row.of != of);
+            of = row.of;
             crate::ui::act::tag(&seat, row.ops);
             if seat.clicked() {
                 chose = Some(*row);
@@ -247,6 +246,9 @@ pub fn menu(ui: &mut egui::Ui, model: &mut Model) {
     }
 }
 
+/// **Where a row's sentence starts**, from the row's left edge: wide enough
+/// for the longest word the table holds at the body size.
+pub const COLUMN: f32 = 150.0;
 /// What the menu says when nothing starts with what was typed.
 pub const NOTHING: &str = "nothing here answers to that — Esc clears it";
 /// The keys, said once under the rows.

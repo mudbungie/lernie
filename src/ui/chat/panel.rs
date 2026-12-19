@@ -13,12 +13,7 @@ use crate::ui::{Model, theme};
 /// **The ways in**, in the order they are dropped last to first where a
 /// line has no room for all of them (`crate::ui::composer::hint`): the verbs,
 /// what you talk in, what you talk to, and who pays for it.
-pub const WAYS: [&str; 4] = [
-    "/help for commands",
-    "Ctrl+X for a conversation",
-    "Ctrl+O for the model",
-    "/login for a provider",
-];
+pub const WAYS: [&str; 2] = ["/ for commands", "Ctrl+X to switch conversation"];
 /// What parts one way from the next.
 pub const PART: &str = " · ";
 

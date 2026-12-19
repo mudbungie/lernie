@@ -43,6 +43,10 @@ it looks like and where a person's eye goes first.
    stays refused is what the rule was written against — the grid of grey
    chips and the pane boxed for its own sake. A bare
    control is still permitted; neither form is a defect.
+   **Every button and every text field wears the hairline** (bl-751f): a
+   pane floats on `SURFACE`, which is a control's own fill, so on a pane a
+   bare button was a word among words and a bare field was its hint alone.
+   A row, a link and a tab stay bare.
 3. **One module.** `src/ui/theme.rs` holds every byte, size and gap;
    `src/ui/theme/visuals.rs` is the one adapter into egui, installing the
    tokens as a `Style` at the top of every frame; `rules/no-literal-colour.yml`
@@ -273,14 +277,23 @@ lines and never taller.
 
 **An overlay** (`overlay`): a `SURFACE` box with a `HAIRLINE` frame and
 `RADIUS` corners over the transcript, `S` under the top of the pane and `L`
-in from each side, padded `S`; its name on the first line in `INK` at `BODY`
+in from each side, padded `S`. **Its head** (bl-751f): its name on the first
+line in `INK` at `HEADING` — **the name is the word that opens it**, so
+`/attention`, the bar's `attention` row and the pane's title are one word —
 with what it is open on beside it in `INK_WEAK` and the way out at the
-line's other end — *ESC*, a link in `INK_WEAK` at `SMALL`, and a click on it
-is the key (bl-a4bd); its body under that. The
+line's other end — *ESC* in `INK_WEAK` at `SMALL` inside a `HAIRLINE` seat,
+and a click on it is the key (bl-a4bd); under the name, the menu's own
+sentence for that word in `INK_WEAK` (`slash::summary`, one text for the
+menu, the help pane and the pane); then a `HAIRLINE`; its body under that. The
 completion menu is the same box as tall as the rows it lays — a window of
 them around the chosen one, never a scroll — with the keys said in one
-`SMALL` line above them; a row is the row above, its line `/word  summary`,
-and the chosen one wears `RAISED`.
+`SMALL` line above them; a row is the row above — `/word` in `INK`, its
+sentence in `INK_WEAK` from a fixed column (`slash::COLUMN`), and on the
+first row of each subject (*this conversation*, *this workspace*,
+*everywhere*) the subject at the right end in `INK_FAINT` at `SMALL` where
+the row has the room (bl-751f) — and the chosen one wears `RAISED`. The
+help pane lays the same words and the keys in the same two columns. The
+bar's page rows lead with `attention`, the one a count lights.
 
 **The ask is removed** (DESIGN §4.42 item 8; bl-8b6a). Operator ruling
 2026-12-04, verbatim: *"Remove this ENTIRELY. I don't want the multiselect
@@ -348,11 +361,11 @@ card the same with each server's line in the attention accent while any of
 its workspaces asks.
 
 **The composer** (`theme::paint::composer`): a `SURFACE` field
-`COMPOSER_ROWS` lines tall, no stroke at rest, the brand ring when focused,
+`COMPOSER_ROWS` lines tall, a `HAIRLINE` at rest, the brand ring when focused,
 no tint for an asking conversation; `send` inside it at the
 bottom right, in the brand on the brand's tint. Its height is allocated from
 the rows and grows only from the words, never from the panel it stands in.
-**A control**: `SURFACE` fill, no stroke, `RADIUS` corners, its word in
+**A control**: `SURFACE` fill inside a `HAIRLINE` (§1 rule 2), `RADIUS` corners, its word in
 `INK`; `RAISED` pressed or open; `INK_FAINT` disabled and still on the
 glass; the attention accent on an armed irreversible act. **A compact
 control** is a glyph and a word in one run — `theme::worded` — and the glyph

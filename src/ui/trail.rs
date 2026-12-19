@@ -46,7 +46,7 @@ pub const ACK_HELP: &str = "marks every standing alarm seen; the trail keeps it"
 /// What `cut every trail…` does.
 pub const OPEN_HELP: &str = "opens the clearing, which asks before it cuts";
 /// The pane's own heading.
-pub const HEADING: &str = "the trail";
+pub const HEADING: &str = WORD;
 /// What it says before any channel has answered.
 pub const NOT_ANSWERED: &str = "waiting to hear what has been done on these servers";
 /// What it says once they have and nothing has. A fact about the servers, and

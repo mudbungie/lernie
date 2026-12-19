@@ -34,9 +34,9 @@ use crate::ui::{Model, theme};
 /// **The word typed after the slash** that opens it (`crate::ui::slash`).
 pub const WORD: &str = "find";
 /// The pane's own heading.
-pub const HEADING: &str = "find text";
+pub const HEADING: &str = WORD;
 /// The word on the control that spends the needle.
-pub const FIND: &str = "find";
+pub const FIND: &str = "search";
 /// What `find` does.
 pub const FIND_HELP: &str = "asks the server for every place the words above appear";
 /// What stands beside the control while there is nothing to search for.

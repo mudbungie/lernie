@@ -119,8 +119,10 @@ pub fn float_at(
     rect
 }
 
-/// **The name a pane paints at its head**, in body ink, with the way out said
-/// at the line's other end in weak ink. The one line the frame leaves to the
+/// **The name a pane paints at its head** — the word that opens it, at the
+/// heading size (bl-751f: a pane is named by its word, so what was clicked or
+/// typed is what the pane says it is) — with the way out at the line's other
+/// end, the menu's sentence for the word beneath, and a hairline under both. The one line the frame leaves to the
 /// pane, because the pane is what knows its name — and the hint rides it
 /// rather than taking a line of its own, because every pane is built to fit
 /// the narrowest shape the layout promises and a line is what that costs.
@@ -139,7 +141,18 @@ pub fn name(ui: &mut egui::Ui, word: &str) {
 pub fn way_out(ui: &mut egui::Ui) {
     let first = egui::Id::new(FIRST);
     let held = ui.ctx().data_mut(|d| d.remove_temp::<bool>(first));
-    if theme::paint::pointer_link(ui, HINT, theme::INK_WEAK, OUT_HELP).clicked() {
+    // **The way out wears a control's hairline** (bl-751f): it is the one
+    // act every pane shares, and a bare small word in a corner was found
+    // only by those who already knew it.
+    let out = egui::Frame::none()
+        .stroke(egui::Stroke::new(1.0, theme::HAIRLINE))
+        .rounding(theme::RADIUS)
+        .inner_margin(egui::Margin::symmetric(theme::space::XS, 0.0))
+        .show(ui, |ui| {
+            theme::paint::pointer_link(ui, HINT, theme::INK_WEAK, OUT_HELP)
+        })
+        .inner;
+    if out.clicked() {
         ui.ctx()
             .data_mut(|d| d.insert_temp(egui::Id::new(OUT), true));
         ui.ctx().request_repaint();
@@ -165,7 +178,7 @@ pub fn about(ui: &mut egui::Ui, word: &str, subject: Option<&str>) {
             egui::vec2(ui.available_width(), theme::ROW),
             egui::Layout::left_to_right(egui::Align::Center),
             |ui| {
-                ui.label(egui::RichText::new(word).color(theme::INK));
+                ui.label(egui::RichText::new(word).heading().color(theme::INK));
                 if let Some(subject) = subject {
                     let subject = egui::RichText::new(subject).color(theme::INK_WEAK);
                     ui.add(egui::Label::new(subject).truncate());
@@ -173,6 +186,14 @@ pub fn about(ui: &mut egui::Ui, word: &str, subject: Option<&str>) {
             },
         );
     });
+    // **What the pane is, said under its name** (bl-751f): the sentence the
+    // menu says beside the word that opens it — one text, so the menu, the
+    // bar's row and the pane never describe one thing three ways.
+    if let Some(what) = crate::ui::slash::summary(word) {
+        ui.add(egui::Label::new(egui::RichText::new(what).color(theme::INK_WEAK)).wrap());
+    }
+    ui.add_space(theme::space::XS);
+    ui.separator();
     ui.add_space(theme::space::XS);
 }
 

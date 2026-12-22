@@ -93,6 +93,10 @@ pub enum Said {
     /// that channel's own roster section rather than in the shell's bar
     /// (REMOTE §8.2, bl-e620).
     Unreachable(String),
+    /// **The edition this channel's server stated at the dial just made**
+    /// (REMOTE §3.2): what decides whether a control stamped above the floor
+    /// stands or stands down (`crate::ui::Model::spells`).
+    Spelled(u32),
     /// **An ACT that earned no reply**, and what the transport can say about
     /// whether it crossed (REMOTE §3, bl-3969).
     ///

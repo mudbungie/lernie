@@ -1,0 +1,12 @@
+{
+  "direction": "request",
+  "frames": [
+    {
+      "agent": "c-1",
+      "op": "clear-binding",
+      "workspace": "ws"
+    }
+  ],
+  "protocol": 20,
+  "shape": "clear-binding"
+}

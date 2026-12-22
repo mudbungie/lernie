@@ -58,6 +58,26 @@ impl Channel {
     }
 }
 
+impl super::Model {
+    /// **File what a channel's server said it can spell.**
+    pub fn spelled(&mut self, channel: &Channel, edition: u32) {
+        self.servers.editions.insert(channel.name.clone(), edition);
+    }
+
+    /// **Whether the aimed workspace's server can spell one field of one
+    /// shape** (`crate::channel::edition`): the question a control stamped
+    /// above the floor asks before it stands. A server not heard from yet is
+    /// at the floor, so the control stands down until one has answered.
+    pub fn spells(&self, shape: &str, key: &str) -> bool {
+        let stated = self
+            .aim
+            .as_ref()
+            .and_then(|aim| self.servers.editions.get(&aim.channel));
+        let edition = stated.map_or(crate::channel::edition::FLOOR, |at| *at);
+        crate::channel::edition::spells(edition, shape, key)
+    }
+}
+
 /// **What a section has instead of workspaces, when it has none** (bl-08b6).
 ///
 /// Four states and they are four different facts, which is why an empty

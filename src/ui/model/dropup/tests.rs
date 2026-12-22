@@ -108,13 +108,17 @@ fn the_worker_s_model_is_listed_before_the_listing() {
 fn nothing_aimed_asks_nothing_of_a_workspace() {
     let mut model = Model::default();
     model.drop_up(Selector::Provider);
-    assert_eq!(model.dropup, None, "and one of the chat's opens on a chat");
+    assert_eq!(model.dropup, None, "one of the chat's opens on a workspace");
     assert!(model.outbox.is_empty());
+    let said = crate::ui::Notice::Said(crate::ui::model::chat::NO_CHAT.to_owned());
+    assert_eq!(model.notice, Some(said));
     let mut unaimed = crate::test_support::window::selecting();
+    unaimed.drop_up(Selector::Machine);
     unaimed.aim = None;
     unaimed.outbox.clear();
-    unaimed.drop_up(Selector::Provider);
-    assert_eq!(unaimed.dropup.as_ref().map(|open| open.reload), Some(None));
+    unaimed.pick(0);
+    let open = unaimed.dropup.as_ref().expect("the machine's providers");
+    assert_eq!(open.reload, None, "nothing to ask a workspace that is gone");
     assert!(unaimed.outbox.is_empty());
     let named = std::hint::black_box(Selector::Workspace).name();
     assert_eq!(named, "workspace");

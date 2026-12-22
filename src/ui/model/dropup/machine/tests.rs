@@ -2,6 +2,8 @@
 //! lists it parts, and the walk machine → provider → model that ends in one
 //! write.
 
+use serde_json::json;
+
 use super::{SERVER, word};
 use crate::test_support::window::{place, provider, provider_on, selecting};
 use crate::ui::{Model, Pick, Selector};
@@ -109,16 +111,17 @@ fn a_machine_opens_its_providers_and_nothing_writes_the_role() {
         .offers
         .insert("farvendor@attic".to_owned(), vec!["far-1".to_owned()]);
     model.pick(0);
+    let sent = model.outbox.last().map(|posted| posted.envelope.clone());
+    let sent = sent.expect("the chat's binding");
     assert_eq!(
-        model.outbox.last().map(|posted| posted.envelope.clone()),
-        Some(crate::verbs::models(
-            "home".to_owned(),
-            "farvendor@attic".to_owned()
-        )),
-        "the listing's read is the last thing posted"
+        (&sent["op"], &sent["provider"], &sent["model"]),
+        (
+            &json!("binding"),
+            &json!("farvendor@attic"),
+            &json!("far-1")
+        ),
+        "the binding carries the machine in the provider's whole name"
     );
-    let said = model.notice.as_ref().map(crate::ui::Notice::line);
-    assert!(said.is_some_and(|said| said.starts_with("far-1 was not set")));
 }
 
 /// **A worker on a machine's row opens on that machine**, and its machine

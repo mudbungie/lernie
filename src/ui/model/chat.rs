@@ -1,35 +1,50 @@
 //! **One chat's own settings, and the one place that knows their wire**
-//! (bl-0baf; bl-acc7): the machine, the provider, the model, the effort and
-//! the options the selected conversation runs on, which the status bar says
-//! right of its divider (`crate::ui::status`).
+//! (bl-0baf; bl-acc7; bl-4a73): the machine, the provider, the model, the
+//! effort and the options one conversation runs on, which the status bar
+//! says right of its divider (`crate::ui::status`).
 //!
-//! They are **per chat, never per workspace**. The server takes a provider,
-//! a model, an effort and a priority per workspace per role and nothing per
-//! conversation (`crate::verbs::tuning`), so today this seam is a read and a
-//! refusal:
+//! They are **per chat, never per workspace**, and the wire says so (yog's
+//! `docs/REMOTE.md` §9.29, edition 34): a conversation runs its role's entry
+//! in the workspace's config until it is given a binding of its own, and the
+//! binding is one whole value — provider, model, effort and priority.
 //!
-//! - [`Model::chat_settings`] says what the selected chat runs on. No reply
-//!   states that per conversation yet, so it is the workspace's worker role
-//!   — what every chat on the workspace runs on today — and, where the
-//!   roles read has not answered, the model the conversation's own records
-//!   name ([`Model::answered_by`]).
-//! - [`Model::set_chat`] is where a pick lands. It writes nothing and says
-//!   [`NEEDS`]: posting the workspace's role write here would rebind every
-//!   chat on the workspace from a control that says it is this chat's.
+//! - [`Model::chat_settings`] says what the chat in hand runs on: the
+//!   selected conversation's binding off its `governing` read, which says
+//!   whether it is the chat's own or its role's; and with none selected, what
+//!   the chat being composed will start on — the worker role's, or what was
+//!   picked for it ([`Model::chosen`]).
+//! - [`Model::set_chat`] posts ONE `binding` carrying the four values in
+//!   force with the picked one replaced, and [`Model::unset_chat`] posts
+//!   `clear-binding`. A chat not started yet has no name to address, so its
+//!   pick is held and sent the moment the start's receipt names it
+//!   (`super::start`) — the server's first step may already have begun on
+//!   the role's entry by then, which REMOTE §9.29 states and no seat can
+//!   close.
 //!
-//! **What makes the five controls live** is the whole of this file: read the
-//! conversation's own settings in `chat_settings`, raise `choosable` where
-//! the server takes the write, and post that write from `set_chat`. Nothing
-//! on the glass names an op.
+//! **The machine is the provider's** (REMOTE §5.7): a provider row is named
+//! `<row>@<client>` where it is on a registered machine, so picking a machine
+//! browses to one of its rows and the binding carries the whole name.
+//!
+//! **Against a server below edition 34 the lists stand down** and say
+//! [`OLDER`] (`Model::spells`). Nothing on the glass names an op.
 
-use super::{Model, Notice, Selector, machine};
-use crate::reply::providers::Place;
+use super::{Model, Notice, Posted, Selector, WORKER, machine};
+use crate::reply::providers::{Place, ProviderRow};
+use crate::reply::roles::RoleRow;
 
-/// **Why a pick sets nothing**, said under every list of the five and by a
-/// pick itself.
-pub const NEEDS: &str = "every chat here runs on this workspace's worker role today — \
-                         choosing per chat needs the next server release";
-/// What the five say where no conversation is selected.
+/// **Whose the values are**, said in weak ink under every list of the five:
+/// the chat's own, or the workspace's until one is picked.
+pub const OWN: &str = "this chat's own";
+pub const DEFAULT: &str = "the workspace's default — a pick sets this chat only";
+/// **Why a pick sets nothing** against a server that takes none per chat.
+pub const OLDER: &str = "this server sets these for a whole workspace only — \
+                         choosing for one chat needs a newer server";
+/// **The two writes the bar's five spend**: each one's receipt is the
+/// segment it was picked on, which the selection's next read repaints.
+pub(super) const WRITES: [&str; 2] = [crate::verbs::BINDING, crate::verbs::CLEAR_BINDING.word];
+/// The row that takes a chat's own values away.
+pub const UNSET: &str = "use the workspace's setting";
+/// What the five say where no workspace is aimed.
 pub const NO_CHAT: &str = "no chat selected";
 /// The effort's word before its level.
 pub const EFFORT: &str = "effort";
@@ -49,6 +64,8 @@ pub struct ChatSettings {
     pub fast: Option<bool>,
     /// Whether the server takes a pick for this chat alone.
     pub choosable: bool,
+    /// Whether the values are this chat's own, and not its workspace's.
+    pub own: bool,
 }
 
 /// **One pick for one chat.**
@@ -102,6 +119,15 @@ impl ChatSettings {
         }
     }
 
+    /// **Whose the values are, in a sentence** — or why none can be picked.
+    pub(crate) const fn whose(&self) -> &'static str {
+        match (self.choosable, self.own) {
+            (false, _) => OLDER,
+            (true, true) => OWN,
+            (true, false) => DEFAULT,
+        }
+    }
+
     /// **The same value where the line is short**: the effort's level alone.
     pub fn short(&self, selector: Selector) -> Option<String> {
         match selector {
@@ -134,36 +160,104 @@ impl Model {
         })
     }
 
-    /// **What the selected chat runs on**, or `None` with no chat selected.
+    /// **The row the chat in hand runs on, and whether it is its own**: the
+    /// selected conversation's binding, or what was picked for the chat being
+    /// composed — and the worker role's where neither has said.
+    pub fn chat_row(&self) -> Option<(RoleRow, bool)> {
+        let own = if self.conversation.is_some() {
+            let config = self.records.governing.as_ref();
+            config
+                .and_then(|config| config.binding.as_ref())
+                .map(|binding| (binding.row.clone(), binding.marked))
+        } else {
+            self.chosen.clone().map(|row| (row, true))
+        };
+        own.or_else(|| self.worker().map(|row| (row.clone(), false)))
+    }
+
+    /// The provider table's row by that name, where the table holds one.
+    fn provider_row(&self, name: &str) -> Option<&ProviderRow> {
+        self.providers.as_ref()?.iter().find(|row| row.name == name)
+    }
+
+    /// **What the chat in hand runs on**, or `None` with no workspace aimed.
     pub fn chat_settings(&self) -> Option<ChatSettings> {
-        self.conversation.as_ref()?;
-        let worker = self.worker();
-        let row = self.worker_row();
+        self.aim.as_ref()?;
+        let bound = self.chat_row();
+        let row = bound.as_ref().map(|(row, _)| row);
+        let table = row.and_then(|row| self.provider_row(&row.provider));
         Some(ChatSettings {
-            machine: worker.map(|w| machine::word(Place::machine(w.on.as_ref()).as_deref()).into()),
-            provider: worker.map(|w| Place::shown(w.on.as_ref(), &w.provider)),
-            model: worker
-                .map(|w| w.model.clone())
-                .or_else(|| self.answered_by()),
-            effort: worker
-                .filter(|_| row.is_none_or(|row| row.effort))
-                .map(|w| crate::verbs::tuning::word(w.effort.as_ref())),
-            fast: worker
-                .filter(|_| row.is_none_or(|row| row.priority))
-                .map(|w| w.priority),
-            choosable: false,
+            machine: row.map(|r| machine::word(Place::machine(r.on.as_ref()).as_deref()).into()),
+            provider: row.map(|r| Place::shown(r.on.as_ref(), &r.provider)),
+            model: row.map(|r| r.model.clone()).or_else(|| self.answered_by()),
+            effort: row
+                .filter(|_| table.is_none_or(|table| table.effort))
+                .map(|r| crate::verbs::tuning::word(r.effort.as_ref())),
+            fast: row
+                .filter(|_| table.is_none_or(|table| table.priority))
+                .map(|r| r.priority),
+            choosable: self.spells("request/binding", "/op"),
+            own: bound.is_some_and(|(_, own)| own),
         })
     }
 
-    /// **Set one of the selected chat's settings.** The server takes none
-    /// per conversation yet, so nothing is posted and the notice says why.
+    /// **Set one of the chat's settings**: the four values in force with this
+    /// one replaced, as one binding. A provider that takes no effort or has
+    /// no priority lane is given none, whatever the last one had.
     pub fn set_chat(&mut self, setting: &ChatSetting) {
-        self.notice = Some(Notice::Said(format!(
-            "{} was not set: {NEEDS}",
-            setting.said()
-        )));
+        if !self.spells("request/binding", "/op") {
+            let said = format!("{} was not set: {OLDER}", setting.said());
+            self.notice = Some(Notice::Said(said));
+            return;
+        }
+        let base = self.chat_row().map(|(row, _)| row);
+        let row = match (setting, base) {
+            (ChatSetting::Model { provider, model }, base) => {
+                let table = self.provider_row(provider.as_str());
+                let takes = |knob: fn(&ProviderRow) -> bool| table.is_none_or(knob);
+                RoleRow {
+                    role: WORKER.to_owned(),
+                    provider: provider.clone(),
+                    model: model.clone(),
+                    priority: takes(|row| row.priority)
+                        && base.as_ref().is_some_and(|b| b.priority),
+                    effort: base
+                        .and_then(|b| b.effort)
+                        .filter(|_| takes(|row| row.effort)),
+                    on: table.and_then(|row| row.on.clone()),
+                }
+            }
+            (ChatSetting::Effort(level), Some(base)) => RoleRow {
+                effort: level.clone(),
+                ..base
+            },
+            (ChatSetting::Fast(on), Some(base)) => RoleRow {
+                priority: *on,
+                ..base
+            },
+            // An effort or a lane with nothing to ride on is no binding.
+            (_, None) => return,
+        };
+        match (self.aim.clone(), self.conversation.clone()) {
+            (Some(aim), Some(agent)) => {
+                let gesture = crate::verbs::binding(aim.address, agent, &row);
+                self.outbox.push(Posted::act(gesture));
+            }
+            _ => self.chosen = Some(row),
+        }
+    }
+
+    /// **Take the chat's own values away**, so it runs the workspace's again.
+    pub fn unset_chat(&mut self) {
+        match (self.aim.clone(), self.conversation.clone()) {
+            (Some(aim), Some(agent)) => {
+                let gesture = crate::verbs::clear_binding(aim.address, agent);
+                self.outbox.push(Posted::act(gesture));
+            }
+            _ => self.chosen = None,
+        }
     }
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

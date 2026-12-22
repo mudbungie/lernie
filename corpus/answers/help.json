@@ -62,6 +62,20 @@
           "verb": "clear-workflow"
         },
         {
+          "detail": "Gives the selected conversation its own model binding (`litany model`): the provider row, the model id, the reasoning level (`off` asks for none) and whether it asks the provider's priority lane. It takes effect at the conversation's next step boundary and stands until set again or cleared. Nothing else moves: `/model`, `/effort` and `/priority` write the workspace's role, which every conversation without a binding of its own follows, and this writes one conversation and no other — not its children either, whose roles have their own entries. All four are stated every time, because the binding replaces the role's four whole: a level or a lane left out would be turned off, not inherited. `/governing` says what is in force and whether the conversation's own binding or its role answered; `/providers` and `/models` say what there is to name. A provider row the workspace does not have, a row that cannot carry a turn, and an id that is not a plain word are each refused before anything is written.",
+          "summary": "run the selected conversation, and only it, on this provider, model, effort and priority lane",
+          "surface": "control",
+          "usage": "/binding <provider> <model> <low|medium|high|off> <on|off>",
+          "verb": "binding"
+        },
+        {
+          "detail": "Deletes the selected conversation's own model binding (`litany model --clear`), so from its next step boundary it runs what the workspace's config gives its role, and follows that as it changes. Removing it deletes a setting, never a branch. Takes the workspace and the conversation from the seat.",
+          "summary": "let the selected conversation run its role's provider, model, effort and lane again",
+          "surface": "control",
+          "usage": "/clear-binding",
+          "verb": "clear-binding"
+        },
+        {
           "detail": "Delivers a ball (`bl close`): folds `main` into its worktree, runs the project's pre-commit gate, squashes the work onto the target branch and removes the worktree. A failing gate aborts and leaves the ball claimed. With no id, the focused ball; stamped with its claimant, never your login name.",
           "summary": "close a ball (the focused one by default) and deliver its work",
           "surface": "control",

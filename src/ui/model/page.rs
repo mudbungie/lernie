@@ -156,7 +156,9 @@ impl Page {
     pub(crate) const fn help(self) -> &'static str {
         match self {
             Self::Seat(page) => page.help(),
-            Self::Roles => "what each of this workspace's roles runs on, and how hard it thinks",
+            Self::Roles => {
+                "the default a chat on this workspace starts on, by role, until it is given its own"
+            }
             Self::Providers => "what this workspace can sign in to, and the sign-in itself",
             Self::Config => "the files this workspace's policy is written in",
             Self::Clients => "which machines may execute for this workspace",

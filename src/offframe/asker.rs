@@ -33,6 +33,8 @@ use super::down;
 
 /// The records pane's reads, asked only while it is open.
 mod records;
+/// The selected conversation's reads, asked ahead of everything else.
+mod selection;
 /// The questions that name one workspace, asked of the aimed workspace.
 mod workspace;
 use crate::state::{Link, Open, Said};
@@ -94,7 +96,7 @@ fn caught_up(link: &Link, root: &Path, asked: Asked) -> Asked {
     if selection != asked
         && let Some((channel, aim, conversation)) = &selection
     {
-        workspace::selected(link, root, &now, channel, &aim.address, conversation);
+        selection::selected(link, root, &now, channel, &aim.address, conversation);
     }
     selection
 }

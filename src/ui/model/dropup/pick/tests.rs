@@ -1,6 +1,9 @@
 //! What a pick fires: the aim, the steps toward a model, one chat's own
 //! setting — and the gear beside a workspace.
 
+use serde_json::json;
+
+use crate::reply::{Read, Reply};
 use crate::test_support::window::{own, selecting};
 use crate::ui::{Aim, Model, Pick, Selector};
 
@@ -9,13 +12,16 @@ fn last(model: &Model) -> Option<serde_json::Value> {
     model.outbox.last().map(|posted| posted.envelope.clone())
 }
 
-/// **Each pick fires its door**: a workspace aims, a provider opens its
-/// models — and a model, an effort or an option, which are one chat's own,
-/// go to the one seam that knows their wire and write nothing to the
-/// workspace's role (bl-0baf).
+/// **Each pick fires its door**: a workspace aims, and a provider, a model,
+/// an effort or an option — one chat's own — posts that chat's binding and
+/// never the workspace's role write (bl-4a73). **A provider is set with a
+/// model it offers**: at once where its listing is in hand, keeping the
+/// model in force where it offers that one; else its model list stands until
+/// the listing answers, and the answer sets its first.
 #[test]
 fn each_pick_fires_its_door() {
     let mut model = selecting();
+    let channel = own().channel;
     model.drop_up(Selector::Provider);
     model.pick(1);
     let open = model
@@ -23,29 +29,38 @@ fn each_pick_fires_its_door() {
         .clone()
         .expect("the model list on the picked row");
     assert_eq!(
-        (open.selector, open.provider.as_deref()),
-        (Selector::Model, Some("othervendor"))
+        (open.selector, open.provider.as_deref(), open.settling),
+        (Selector::Model, Some("othervendor"), true)
     );
     let asked = crate::verbs::models("home".to_owned(), "othervendor".to_owned());
     assert_eq!(last(&model), Some(asked));
-    model
-        .offers
-        .insert("othervendor".to_owned(), vec!["other-1".to_owned()]);
-    let said = |model: &Model| model.notice.as_ref().map(crate::ui::Notice::line);
-    let unset = |named: &str| {
-        Some(format!(
-            "{named} was not set: {}",
-            crate::ui::model::chat::NEEDS
-        ))
-    };
+    let none = Read::Answer(Reply::Models(Vec::new()));
+    model.absorb(&channel, none);
+    assert!(
+        model.dropup.is_some(),
+        "a listing of nothing settles nothing"
+    );
+    let listed = Read::Answer(Reply::Models(vec!["other-1".to_owned()]));
+    model.absorb(&channel, listed);
+    assert_eq!(model.dropup, None);
+    let sent = |model: &Model, key: &str| last(model).map(|sent| sent[key].clone());
+    assert_eq!(sent(&model, "op"), Some(json!("binding")));
+    assert_eq!(sent(&model, "provider"), Some(json!("othervendor")));
+    assert_eq!(sent(&model, "model"), Some(json!("other-1")));
+    model.drop_up(Selector::Provider);
     model.pick(0);
-    assert_eq!(said(&model), unset("other-1"));
+    assert_eq!(model.dropup, None, "its listing was in hand");
+    assert_eq!(sent(&model, "provider"), Some(json!("housevendor")));
+    assert_eq!(sent(&model, "model"), Some(json!("house-model-1")));
+    model.drop_up(Selector::Model);
+    model.pick(1);
+    assert_eq!(sent(&model, "model"), Some(json!("house-model-2")));
     model.drop_up(Selector::Priority);
     model.pick(0);
-    assert_eq!(said(&model), unset("fast on"));
+    assert_eq!(sent(&model, "priority"), Some(json!(true)));
     model.drop_up(Selector::Effort);
     model.pick(3);
-    assert_eq!(said(&model), unset("effort off"));
+    assert_eq!(sent(&model, "effort"), Some(json!(null)));
     let writes = crate::ui::model::tuning::WRITES;
     assert!(
         model
@@ -66,6 +81,7 @@ fn each_pick_fires_its_door() {
         machine: None,
         cursor: 0,
         reload: None,
+        settling: false,
     });
     model
         .offers
@@ -147,5 +163,39 @@ fn a_workspace_s_gear_aims_at_it_and_opens_its_settings() {
     assert_eq!(
         model.page().map(crate::ui::Page::group),
         Some(crate::ui::Group::Workspace)
+    );
+}
+
+/// **A chat with its own values lists the row that gives them up**, last,
+/// on each list that sets one — and picking it posts the clear. A chat on
+/// its workspace's has no such row, nor has one a server takes no pick for.
+#[test]
+fn a_chat_s_own_values_can_be_given_back() {
+    let mut model = selecting();
+    let unset = |model: &Model| {
+        model
+            .choices()
+            .last()
+            .is_some_and(|row| row.pick == Pick::Unset)
+    };
+    model.drop_up(Selector::Effort);
+    assert!(!unset(&model), "the workspace's are in force");
+    model.records.governing = Some(crate::ui::model::chat::tests::governed("m", true));
+    for selector in [Selector::Provider, Selector::Model, Selector::Priority] {
+        model.drop_up(selector);
+        assert!(unset(&model), "{selector:?}");
+    }
+    model.drop_up(Selector::Machine);
+    assert!(!unset(&model), "a machine sets nothing by itself");
+    model.servers.editions.clear();
+    model.drop_up(Selector::Effort);
+    assert!(!unset(&model), "this server takes no pick");
+    model.servers = selecting().servers;
+    let at = model.choices().len() - 1;
+    model.pick(at);
+    assert_eq!(model.dropup, None);
+    assert_eq!(
+        last(&model).map(|sent| sent["op"].clone()),
+        Some(json!("clear-binding"))
     );
 }

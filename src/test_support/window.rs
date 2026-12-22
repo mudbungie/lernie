@@ -129,7 +129,14 @@ pub(crate) fn own() -> Chunk {
 /// and selected is a seat looking at what it selected, and the column is where
 /// the operator's own navigation is recorded.
 pub(crate) fn seated() -> Model {
+    // Its server states this build's own edition, as one of today's does.
+    let mut servers = crate::ui::Servers::default();
+    let edition = crate::channel::edition::EDITION;
+    servers
+        .editions
+        .insert("(default server)".to_owned(), edition);
     Model {
+        servers,
         roster: vec![own()],
         convs: vec![conv("20260830T051200Z-a1b2", "port the paint probe")],
         transcript: Transcript {

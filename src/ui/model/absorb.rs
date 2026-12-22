@@ -279,10 +279,12 @@ impl Model {
 }
 
 /// Whether `op`'s receipt is already on the glass: the two deposits put the
-/// operator's own words on the transcript, and the three role writes the
-/// rule's selectors spend repaint the segment they were picked on.
+/// operator's own words on the transcript, and the role writes and a chat's
+/// own binding repaint the segment they were picked on.
 fn witnessed(op: &str) -> bool {
-    super::sent::DEPOSITS.contains(&op) || super::tuning::WRITES.contains(&op)
+    super::sent::DEPOSITS.contains(&op)
+        || super::tuning::WRITES.contains(&op)
+        || super::chat::WRITES.contains(&op)
 }
 
 #[cfg(test)]

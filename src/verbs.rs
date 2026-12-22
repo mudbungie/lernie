@@ -158,7 +158,10 @@ pub use rows::{
 pub use spine::{FORK, GOVERNING, RAIL, fork, governing, rail};
 pub use start::{PREPARE, PROMPT, prepare, prompt};
 pub use trail::{ACK, CLEAR_TRAIL, DEPTH, OPS, ack, clear_trail, ops};
-pub use tuning::{EFFORT, MODEL, PRIORITY, ROLES, effort, model, priority, roles};
+pub use tuning::{
+    BINDING, CLEAR_BINDING, EFFORT, MODEL, PRIORITY, ROLES, binding, clear_binding, effort, model,
+    priority, roles,
+};
 pub use verb::{Verb, find, table};
 pub use window::{HELP, SEARCH, search};
 pub use workspace::{DELETE_WORKSPACE, PIN, UNPIN, delete_workspace, pin, unpin};

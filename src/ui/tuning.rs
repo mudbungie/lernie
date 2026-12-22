@@ -74,6 +74,10 @@ pub const CANCEL_HELP: &str = "closes the editor and changes nothing";
 pub const PROVIDER_HINT: &str = "provider";
 /// The second of them.
 pub const MODEL_HINT: &str = "model id";
+/// **What the page's rows are**: a default, since a chat may carry its own
+/// (`crate::ui::model::chat`).
+pub const DEFAULTS: &str = "the default a chat starts on, by role — \
+                            one chat's own is set on the status bar";
 
 /// Paint the page's rows and take the clicks on them. Answers whether there
 /// was a page to paint — the overlay scrolls it (`crate::ui::settings`).
@@ -86,6 +90,7 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
     if let Some(aim) = model.aim.clone() {
         ui.colored_label(theme::INK_WEAK, model.place(&aim));
     }
+    theme::paint::empty(ui, DEFAULTS);
     match model.roles.clone() {
         None => drop(theme::paint::empty(ui, NOT_ANSWERED)),
         Some(rows) if rows.is_empty() => drop(theme::paint::empty(ui, NO_ROLES)),

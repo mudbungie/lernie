@@ -71,8 +71,18 @@ fn the_runs_are_the_chat_s_five_then_its_facts() {
         "the level alone where the line is short"
     );
     assert_eq!(texts(&Model::default()), vec![NO_CHAT, READY]);
+    // **With no chat selected the five are the next chat's** (bl-4a73), in
+    // weak ink while they are the workspace's and body ink once one is its
+    // own; with no workspace aimed they are one run that opens nothing.
     let mut unselected = model.clone();
     unselected.conversation = None;
+    let next = super::selectors::chat(&unselected, false);
+    assert_eq!(next.len(), 5);
+    assert!(next.iter().all(|run| run.ink == theme::INK_WEAK));
+    unselected.chosen = unselected.worker().cloned();
+    let own = super::selectors::chat(&unselected, false);
+    assert!(own.iter().take(4).all(|run| run.ink == theme::INK));
+    unselected.aim = None;
     let stood_down = super::selectors::chat(&unselected, false);
     assert_eq!(stood_down.len(), 1);
     assert_eq!(stood_down[0].door, None, "nothing to open with no chat");
@@ -101,11 +111,13 @@ fn the_name_is_the_conversation_or_the_window() {
     starting.conversation = None;
     assert_eq!(name(&starting).text, SERVERS);
     assert_eq!(name(&Model::default()).text, SERVERS);
-    let glass = painted(&mut starting);
+    let mut unaimed = Model::default();
+    let glass = painted(&mut unaimed);
     assert!(
         glass.contains(NO_CHAT),
         "the five stand down and say so: {glass}"
     );
+    let glass = painted(&mut starting);
     assert_eq!(
         glass.matches("home").count(),
         2,
@@ -186,6 +198,8 @@ mod dropup;
 mod edge;
 /// How the line degrades as its room runs out.
 mod fit;
+/// What a pick on the glass posts.
+mod pick;
 /// The workspace's selector, its list and its gear.
 mod workspace;
 

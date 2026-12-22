@@ -128,3 +128,33 @@ fn a_malformed_mark_refuses_and_names_the_field() {
     let why = marked(Some(json!("strict"))).expect_err("a non-object mark refuses");
     assert!(why.contains("workflow_mark"), "{why}");
 }
+
+/// **The binding is a roles row and one key more** (REMOTE §9.29): what the
+/// conversation runs on, and whether its own mark answered. `null` and a
+/// missing key are the same absence, and a binding short a field is refused
+/// naming it.
+#[test]
+fn the_binding_is_a_roles_row_and_whose_it_is() {
+    let answer = |binding: serde_json::Value| {
+        let mut frame = json!({
+            "oid": "dddddddd", "short_oid": "dddd", "follows": "default",
+            "diverged_lineages": 0, "files": [],
+        });
+        frame["binding"] = binding;
+        governing(frame.as_object().expect("an object"))
+    };
+    let own = answer(json!({
+        "role": "worker", "provider": "codex", "model": "gpt-5.4",
+        "effort": null, "priority": true, "marked": true,
+    }))
+    .expect("a bound answer reads")
+    .binding
+    .expect("a binding");
+    assert!(own.marked && own.row.priority);
+    assert_eq!((own.row.model.as_str(), own.row.effort), ("gpt-5.4", None));
+    assert_eq!(answer(json!(null)).expect("reads").binding, None);
+    let short = answer(json!({
+        "role": "worker", "provider": "codex", "model": "gpt-5.4", "priority": true,
+    }));
+    assert!(short.is_err_and(|why| why.contains("marked")));
+}

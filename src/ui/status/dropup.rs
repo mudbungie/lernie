@@ -15,10 +15,13 @@
 //! **Beside each workspace stands a gear** ([`GEAR_HELP`]): the door to that
 //! workspace's settings, a seat of its own so its click is never the row's.
 //!
-//! **A list of the chat's five stands down where the server takes no pick
-//! for one chat** (`crate::ui::model::chat`): its rows in weak ink, one
-//! sentence under them saying why ([`NEEDS`]), and under that the door to
-//! where the workspace's roles are set ([`ROLES`]).
+//! **Under every list of the chat's five stands one sentence in weak ink**
+//! (`crate::ui::model::chat`): whose the values are — the chat's own, or the
+//! workspace's default a pick would replace for this chat alone — and under
+//! it the door to where the workspace's defaults are set ([`ROLES`]). On a
+//! chat with its own, the list's last row gives them up. **Against a server
+//! that takes no pick for one chat the list stands down**: its rows in weak
+//! ink, and the sentence says why.
 
 use crate::ui::{Choice, Model, Pick, Selector, theme};
 
@@ -41,13 +44,13 @@ const CURRENT: &str = theme::glyph::CALL;
 /// What the gear beside a workspace does.
 pub const GEAR_HELP: &str =
     "aims the window at this workspace and opens its settings: roles, providers, config, clients";
-pub use crate::ui::model::chat::NEEDS;
+pub use crate::ui::model::chat::{DEFAULT, OLDER, OWN, UNSET};
 /// What the list says under the hint while it has no row.
 pub const NOTHING: &str = "nothing heard yet";
 /// The door under every list of the chat's five, and what it does.
 pub const ROLES: &str = "workspace roles…";
-pub const ROLES_HELP: &str = "opens the page where this workspace's roles are set: \
-                              what each runs on, and how hard it thinks";
+pub const ROLES_HELP: &str = "opens the page where this workspace's defaults are set: \
+                              what a chat starts on, by role, until it is given its own";
 
 /// **Record where `selector`'s segment stood**, where its list is open.
 pub fn anchor(ui: &egui::Ui, model: &Model, selector: Selector, rect: egui::Rect) {
@@ -69,8 +72,8 @@ pub fn toggle(ui: &egui::Ui, model: &mut Model, selector: Selector) {
 }
 
 /// **The ops a row's pick spends**: the aim reads the workspace's
-/// conversations, a machine opens its providers and a provider its model
-/// list. A chat's own setting spends none — the server takes none yet
+/// conversations, a machine opens its providers, a provider reads its models
+/// and sets the chat on one, and a chat's own setting is its binding
 /// (`crate::ui::model::chat`).
 fn ops(pick: &Pick) -> &'static [&'static str] {
     use crate::verbs;
@@ -80,9 +83,11 @@ fn ops(pick: &Pick) -> &'static [&'static str] {
         // A machine opens its providers, which posts their read again —
         // as one of the five opened off the list that folds them does.
         Pick::Machine(_) | Pick::Open(_) => &[verbs::PROVIDERS.word],
-        Pick::Provider(_) => &[verbs::MODELS.word],
-        // A door on this box, or a pick the server does not take.
-        Pick::Manage | Pick::Model(_) | Pick::Effort(_) | Pick::Priority(_) => &[],
+        Pick::Provider(_) => &[verbs::MODELS.word, verbs::BINDING],
+        Pick::Model(_) | Pick::Effort(_) | Pick::Priority(_) => &[verbs::BINDING],
+        Pick::Unset => &[verbs::CLEAR_BINDING.word],
+        // A door on this box.
+        Pick::Manage => &[],
     }
 }
 
@@ -181,9 +186,13 @@ pub fn stand(ui: &mut egui::Ui, model: &mut Model) {
         return;
     }
     let choices = model.choices();
-    // **One of the chat's five stands down** where the server takes no pick
-    // for one chat: its rows in weak ink, and the sentence under them.
-    let down = selector.of_chat() && !model.chat_settings().is_some_and(|chat| chat.choosable);
+    // **Under one of the chat's five stands whose the values are** — and
+    // where the server takes no pick for one chat, its rows in weak ink.
+    let whose = model
+        .chat_settings()
+        .filter(|_| selector.of_chat())
+        .map(|chat| (chat.whose(), chat.choosable));
+    let down = whose.is_some_and(|(_, choosable)| !choosable);
     let room = ui.max_rect();
     let air = 2.0 * theme::space::S;
     // **As wide as its longest row, capped at the pane** (bl-8d6d): each row
@@ -207,11 +216,7 @@ pub fn stand(ui: &mut egui::Ui, model: &mut Model) {
         .max(room.left() + theme::space::L);
     let line = theme::ROW + ui.spacing().item_spacing.y;
     let lines = std::iter::repeat_n(line, choices.len().max(1) + 1).sum::<f32>();
-    let said = if down {
-        tall(ui, NEEDS, wide - air) + line
-    } else {
-        0.0
-    };
+    let said = whose.map_or(0.0, |(said, _)| tall(ui, said, wide - air) + line);
     let (mut picked, mut geared, mut roles) = (None, None, false);
     let span = egui::Rangef::new(left, left + wide);
     let stood = crate::ui::overlay::float_at(ui, NAME, span, lines + said + air, |ui| {
@@ -219,7 +224,7 @@ pub fn stand(ui: &mut egui::Ui, model: &mut Model) {
         for (at, choice) in choices.iter().enumerate() {
             // **A door stays a door**: the rows that would set one chat's
             // setting stand down, the ones that open something do not.
-            let door = matches!(choice.pick, Pick::Open(_));
+            let door = matches!(choice.pick, Pick::Open(_) | Pick::Machine(_));
             let ink = if down && !door {
                 theme::INK_WEAK
             } else {
@@ -232,8 +237,8 @@ pub fn stand(ui: &mut egui::Ui, model: &mut Model) {
         if choices.is_empty() {
             theme::paint::empty(ui, NOTHING);
         }
-        if down {
-            let words = egui::RichText::new(NEEDS).small().color(theme::INK_WEAK);
+        if let Some((said, _)) = whose {
+            let words = egui::RichText::new(said).small().color(theme::INK_WEAK);
             ui.add(egui::Label::new(words).wrap());
             let door = theme::paint::link(ui, ROLES, theme::INK, ROLES_HELP);
             crate::ui::act::tag(&door, &[crate::verbs::ROLES.word]);

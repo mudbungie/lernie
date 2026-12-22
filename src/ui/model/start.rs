@@ -50,6 +50,9 @@ pub struct Start {
     /// retires it with the goal back in the box, and an unread answer takes it
     /// back.
     pub spread: Option<Spread>,
+    /// **What was picked for it on the status bar before it had a name**
+    /// (`super::chat`): the binding sent the moment the receipt names it.
+    pub binding: Option<crate::reply::roles::RoleRow>,
 }
 
 /// The three states of a start, which are two acts and a receipt.
@@ -117,6 +120,7 @@ impl Model {
             goal,
             phase: Phase::Staging,
             spread: None,
+            binding: self.chosen.take(),
         });
     }
 
@@ -133,6 +137,7 @@ impl Model {
             .start
             .clone()
             .filter(|start| matches!(start.phase, Phase::Staging));
+        let binding = held.as_ref().and_then(|start| start.binding.clone());
         let (address, goal) = held.map_or_else(
             || (prepared.workspace.clone(), prepared.goal.clone()),
             |start| (start.address, start.goal),
@@ -158,6 +163,7 @@ impl Model {
             goal,
             phase: Phase::Firing,
             spread: None,
+            binding,
         });
     }
 
@@ -179,6 +185,7 @@ impl Model {
     pub(super) fn refuse_start(&mut self, why: String) {
         if let Some(mut start) = self.start.take() {
             self.refund(&start.goal);
+            self.chosen = self.chosen.take().or(start.binding.take());
             start.phase = Phase::Refused(why);
             self.start = Some(start);
         }
@@ -192,6 +199,7 @@ impl Model {
     pub(super) fn take_back_start(&mut self) {
         if let Some(start) = self.start.take() {
             self.refund(&start.goal);
+            self.chosen = self.chosen.take().or(start.binding);
         }
     }
 
@@ -230,8 +238,16 @@ impl Model {
             goal: String::new(),
             phase: Phase::Firing,
             spread: None,
+            binding: None,
         });
         start.phase = Phase::Started(conversation.clone());
+        // **What was picked before it had a name goes now** (REMOTE §9.29):
+        // the receipt is the first moment the conversation can be addressed.
+        // Its first step may already be running on the role's entry.
+        if let Some(row) = &start.binding {
+            let gesture = crate::verbs::binding(start.address.clone(), conversation.clone(), row);
+            self.outbox.push(super::Posted::act(gesture));
+        }
         // **A spread selects nothing** (§4.36). *A start focuses what it
         // started* is a sentence about ONE conversation; n receipts land one
         // after another and the focus would be whichever arrived last, which

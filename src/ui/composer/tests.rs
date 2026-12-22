@@ -184,6 +184,7 @@ fn a_started_conversation_the_server_cannot_resolve_yet_has_no_box() {
             goal: "port it".to_owned(),
             phase: crate::ui::model::Phase::Started("brisk-otter".to_owned()),
             spread: None,
+            binding: None,
         }),
         ..seated()
     };

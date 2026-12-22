@@ -234,6 +234,7 @@ fn a_started_conversation_stands_in_the_list_before_the_server_can_answer() {
             goal: "port the paint probe".to_owned(),
             phase: crate::ui::model::Phase::Started("brisk-otter".to_owned()),
             spread: None,
+            binding: None,
         }),
         ..seated()
     };

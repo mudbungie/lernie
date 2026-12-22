@@ -177,14 +177,16 @@ fn ctrl_o_opens_the_model_s_dropup_where_a_workspace_is_aimed() {
     let mut nowhere = Model::default();
     ctrl_o(&mut nowhere);
     assert!(nowhere.dropup.is_none());
-    // **With no chat selected there is nothing for the list to be about**,
-    // and the notice says so.
+    // **With no chat selected the list is the next chat's** (bl-4a73); with
+    // no workspace aimed there is nothing for it to be about, and the notice
+    // says so.
     let mut unselected = selecting();
     unselected.conversation = None;
     unselected.drop_up(Selector::Model);
-    assert!(unselected.dropup.is_none());
+    assert!(unselected.dropup.is_some());
+    nowhere.drop_up(Selector::Model);
     let said = crate::ui::Notice::Said(crate::ui::status::NO_CHAT.to_owned());
-    assert_eq!(unselected.notice, Some(said));
+    assert_eq!(nowhere.notice, Some(said));
 }
 
 /// **A notice's slash words are doors beside it** (bl-7a77): each menu row the

@@ -40,13 +40,13 @@
 pub(crate) const FLOOR: u32 = 33;
 
 /// What this build can spell — the newest stamp in its vendored corpus, its
-/// `retired` map included: 33 is the edition major 20 was cut at, where the
-/// capability control stopped parking calls and the `answer` op, the
-/// `answered` reply and the `held` keys left the wire (REMOTE §3.2; bl-72a4).
+/// `retired` map included: 34 is where one conversation gained a binding of
+/// its own — the `binding` and `clear-binding` ops and the `binding` key on
+/// `reply/governing` (REMOTE §9.29).
 ///
 /// Stated in the preface beside the major so the far end knows what this one
 /// can read, and re-read from the corpus by [`tests`] on every run.
-pub(crate) const EDITION: u32 = 33;
+pub(crate) const EDITION: u32 = 34;
 
 /// **The post-floor ledger**: `(shape, field path, the edition it appeared
 /// at)`, for every path stamped above [`FLOOR`].
@@ -60,7 +60,27 @@ pub(crate) const EDITION: u32 = 33;
 /// A plain slice, searched linearly. It holds what one major has added since
 /// its cut, which is a handful of paths — an index over it would be a second
 /// representation of a list short enough to read.
-pub(crate) const STAMPS: &[(&str, &str, u32)] = &[];
+pub(crate) const STAMPS: &[(&str, &str, u32)] = &[
+    ("reply/governing", "/binding", 34),
+    ("reply/governing", "/binding/effort", 34),
+    ("reply/governing", "/binding/marked", 34),
+    ("reply/governing", "/binding/model", 34),
+    ("reply/governing", "/binding/priority", 34),
+    ("reply/governing", "/binding/provider", 34),
+    ("reply/governing", "/binding/role", 34),
+    ("request/binding", "", 34),
+    ("request/binding", "/agent", 34),
+    ("request/binding", "/effort", 34),
+    ("request/binding", "/model", 34),
+    ("request/binding", "/op", 34),
+    ("request/binding", "/priority", 34),
+    ("request/binding", "/provider", 34),
+    ("request/binding", "/workspace", 34),
+    ("request/clear-binding", "", 34),
+    ("request/clear-binding", "/agent", 34),
+    ("request/clear-binding", "/op", 34),
+    ("request/clear-binding", "/workspace", 34),
+];
 
 /// **What upstream has announced it will remove**, vendored the same way and
 /// for a different reason: this one is a WARNING with a deadline on it.

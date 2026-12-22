@@ -10,12 +10,32 @@ pub(crate) fn lane(on: bool) -> &'static str {
 }
 
 impl Model {
-    /// **The open dropup's rows**, or none where nothing is open.
+    /// **The open dropup's rows**, or none where nothing is open — and under
+    /// a chat's own values, the row that takes them away.
     pub fn choices(&self) -> Vec<Choice> {
         let Some(open) = &self.dropup else {
             return Vec::new();
         };
-        let worker = self.worker();
+        let mut rows = self.listed(open);
+        let sets = matches!(
+            open.selector,
+            Selector::Provider | Selector::Model | Selector::Effort | Selector::Priority
+        );
+        let chat = self.chat_settings().unwrap_or_default();
+        if sets && chat.own && chat.choosable {
+            rows.push(Choice {
+                text: crate::ui::model::chat::UNSET.to_owned(),
+                current: false,
+                pick: Pick::Unset,
+            });
+        }
+        rows
+    }
+
+    /// What `open` lists, off what the chat in hand runs on.
+    fn listed(&self, open: &super::Dropup) -> Vec<Choice> {
+        let bound = self.chat_row().map(|(row, _)| row);
+        let worker = bound.as_ref();
         match open.selector {
             Selector::Workspace => self.workspaces(),
             Selector::Machine => self.machine_rows(),

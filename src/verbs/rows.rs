@@ -234,6 +234,7 @@ pub(super) const TABLE: &[Verb] = &[
     super::conversation::RETARGET,
     super::conversation::WORKFLOW,
     super::conversation::CLEAR_WORKFLOW,
+    super::tuning::CLEAR_BINDING,
     super::queue::FLAG,
     super::queue::SEEN,
     super::proposals::PROPOSAL,

@@ -2,6 +2,14 @@
   "direction": "reply",
   "frames": [
     {
+      "binding": {
+        "effort": "high",
+        "marked": true,
+        "model": "gpt-5.4",
+        "priority": true,
+        "provider": "codex",
+        "role": "worker"
+      },
       "diverged_lineages": 0,
       "files": [
         "workflow.yaml",
@@ -20,6 +28,7 @@
       }
     },
     {
+      "binding": null,
       "diverged_lineages": 2,
       "files": [],
       "follows": null,
@@ -35,6 +44,14 @@
       }
     },
     {
+      "binding": {
+        "effort": null,
+        "marked": false,
+        "model": "claude-sonnet-5",
+        "priority": false,
+        "provider": "anthropic",
+        "role": "reviewer"
+      },
       "diverged_lineages": 0,
       "files": [],
       "follows": "default",

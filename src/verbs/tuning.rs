@@ -56,7 +56,8 @@ pub const ROLES: Verb = Verb {
              same assignment `model`, `effort` and `priority` write, so a \
              control opens showing what is in force rather than blank. Under \
              follow-the-tip these are the settings every conversation here \
-             resolves at its next step, not only the next one started. A \
+             without a binding of its own resolves at its next step, not \
+             only the next one started. A \
              workspace whose config declares no role answers an empty list \
              rather than refusing — nothing set is a state a fresh workspace \
              is really in.",
@@ -72,7 +73,8 @@ pub const MODEL: Verb = Verb {
              config lineage, through `litany config`. It reaches the \
              conversations already running: each follows its lineage's head at \
              every step boundary, so this governs the next step of every \
-             conversation on the workspace and not only the next one started. A \
+             conversation on the workspace that has no binding of its own, \
+             and not only the next one started. A \
              provider row the server does not have, and a row whose dialect \
              cannot carry a turn, are each refused before anything is written.",
 };
@@ -123,6 +125,50 @@ pub fn priority(workspace: String, role: String, on: bool) -> Value {
         ROLE: role,
         ON: on,
     })
+}
+
+/// **One conversation's own binding** (REMOTE §9.29, edition 34): the four
+/// knobs a role's entry carries, set on ONE conversation and overlaid on its
+/// role's at every step boundary. A door for the pair above's two reasons at
+/// once — `effort` is a word or `null` and `priority` is a bool — and **all
+/// four ride every time**: the mark is a whole binding, so a knob left out
+/// would mean *none requested*, never *keep the role's*.
+pub const BINDING: &str = "binding";
+
+/// **The binding's removal**, the other half of the pair: the conversation
+/// goes back to following its role's entry. The op token is the direction, on
+/// the pin pair's precedent.
+pub const CLEAR_BINDING: Verb = Verb {
+    word: "clear-binding",
+    params: &["workspace", "agent"],
+    flags: &[],
+    summary: "delete a conversation's own binding, so its role's entry governs again",
+    detail: "Deletes the provider, model, effort and priority this one \
+             conversation was given. From its next step it runs what the \
+             workspace's config sets for its role, and keeps following that \
+             as it changes. `governing` reads which of the two answers now.",
+};
+
+/// The fields the binding carries beyond its address.
+const AGENT: &str = "agent";
+const PROVIDER: &str = "provider";
+
+/// **Give one conversation this binding**, whole.
+pub fn binding(workspace: String, agent: String, row: &crate::reply::roles::RoleRow) -> Value {
+    json!({
+        envelope::OP: BINDING,
+        envelope::WORKSPACE: workspace,
+        AGENT: agent,
+        PROVIDER: row.provider,
+        MODEL.word: row.model,
+        EFFORT: row.effort,
+        PRIORITY: row.priority,
+    })
+}
+
+/// **Take one conversation's binding away.**
+pub fn clear_binding(workspace: String, agent: String) -> Value {
+    CLEAR_BINDING.built(vec![workspace, agent], &[])
 }
 
 /// **The four levels a control offers**, in the order it offers them — the

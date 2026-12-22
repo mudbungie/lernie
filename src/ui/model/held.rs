@@ -44,6 +44,8 @@ pub struct Model {
     pub roles: Option<Vec<crate::reply::roles::RoleRow>>,
     /// **The rule's open dropup**, if any (`dropup`; DESIGN §4.42 item 11).
     pub dropup: Option<Dropup>,
+    /// What was picked for the chat being composed (`chat`), until it starts.
+    pub chosen: Option<crate::reply::roles::RoleRow>,
     /// **The tuning pane, while it is open** — the second pane in this window
     /// that covers the conversation ([`Tuning`]).
     pub tuning: Option<Tuning>,

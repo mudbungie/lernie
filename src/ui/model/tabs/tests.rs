@@ -121,6 +121,7 @@ fn a_start_opens_its_tab_and_keeps_it_through_resolving() {
         goal: "port it".to_owned(),
         phase: Phase::Firing,
         spread: None,
+        binding: None,
     });
     model.absorb(
         &own().channel,

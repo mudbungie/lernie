@@ -75,6 +75,9 @@ impl Model {
         }
         self.convs.clear();
         self.answered = None;
+        // A pick made for a chat being composed names another workspace's
+        // provider (`chat`).
+        self.chosen = None;
         // **The tuning pane goes with the workspace it was opened on** (bl-4a2c).
         // It holds no aim of its own, deliberately — every gesture it composes
         // reads `Model::aim` at the moment of composing — so leaving it open

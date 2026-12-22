@@ -1,0 +1,25 @@
+{
+  "direction": "request",
+  "frames": [
+    {
+      "agent": "c-1",
+      "effort": "high",
+      "model": "gpt-5.4",
+      "op": "binding",
+      "priority": true,
+      "provider": "codex",
+      "workspace": "ws"
+    },
+    {
+      "agent": "c-1",
+      "effort": null,
+      "model": "gpt-5.4",
+      "op": "binding",
+      "priority": false,
+      "provider": "codex",
+      "workspace": "ws"
+    }
+  ],
+  "protocol": 20,
+  "shape": "binding"
+}

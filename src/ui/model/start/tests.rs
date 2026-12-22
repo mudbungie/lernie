@@ -6,6 +6,9 @@ use crate::test_support::window::{own, seated};
 use crate::ui::{Aim, Model};
 use serde_json::json;
 
+/// A pick made before the chat had a name.
+mod binding;
+
 /// A staging receipt as a server answers one.
 fn staged(workspace: &str, goal: &str) -> crate::reply::Read {
     read(&json!({"ok": true, "kind": "prepared",
@@ -127,6 +130,7 @@ fn a_receipt_with_nothing_held_still_carries_the_minted_name() {
                 goal: String::new(),
                 phase: Phase::Started("brisk-otter".to_owned()),
                 spread: None,
+                binding: None,
             })
         );
     }
@@ -141,6 +145,7 @@ fn a_start_in_flight_reads_the_same_whichever_act_is_out() {
         goal: "do it".to_owned(),
         phase: Phase::Staging,
         spread: None,
+        binding: None,
     };
     let firing = Start {
         phase: Phase::Firing,

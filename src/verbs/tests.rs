@@ -70,6 +70,7 @@ fn the_roster_is_the_verbs_the_seat_can_read_the_answers_to() {
             "retarget",
             "workflow",
             "clear-workflow",
+            "clear-binding",
             "flag",
             "seen",
             "proposal",

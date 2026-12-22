@@ -240,6 +240,7 @@ pub(crate) fn recorded() -> Model {
                 governance: crate::reply::governing::Governance::Follows("default".to_owned()),
                 files: vec!["workflow.yaml".to_owned()],
                 workflow_mark: Some(mark(Some("strict"))),
+                binding: None,
             }),
             ..crate::ui::Records::default()
         },

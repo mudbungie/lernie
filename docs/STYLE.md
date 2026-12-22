@@ -106,11 +106,19 @@ context N% | name` `N waiting` `version`.
   a dropup **whose label is its value** (`server`, `housevendor`,
   `house-model-1`, `effort medium`, `fast`), or its name in weak ink where
   nothing has said (`options` with none on). **They are per chat, never per
-  workspace.** With no chat selected they stand down and the line says `no
-  chat selected`. Until the server takes a setting for one conversation
-  their lists stand down too: rows in weak ink, one sentence under them
-  saying why, and `workspace roles…` under that — the door to where a
-  workspace's roles are set. A pick there writes nothing.
+  workspace**, and a pick sets the one chat: the four values in force with
+  the picked one replaced. **Whose they are is in the ink**: the workspace's
+  default stands in weak ink on the line, a chat's own in body ink; and
+  under each list one weak sentence says it — `this chat's own`, or `the
+  workspace's default — a pick sets this chat only` — over `workspace
+  roles…`, the door to where the defaults are set. A chat with its own has
+  one row more, last: `use the workspace's setting`. Picking a provider
+  sets it with a model it offers (the one in force where it offers that,
+  else its first); picking a machine lists the providers on it. With no
+  chat selected the five say what the next chat will start on, and a pick
+  is kept for it. With no workspace aimed the line says `no chat selected`.
+  Against a server too old to set one chat's own, the lists stand down in
+  weak ink and the sentence says so; a pick there writes nothing.
 - **The facts** stand at the right end in weak ink, the state first in its
   state's ink — where the notice stands while there is one, and Esc puts it
   down — then the chat's name, the switcher's door; then the seat's: the

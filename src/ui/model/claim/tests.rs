@@ -31,6 +31,7 @@ fn firing() -> Model {
             goal: "port the paint probe".to_owned(),
             phase: Phase::Firing,
             spread: None,
+            binding: None,
         }),
         ..seated()
     }

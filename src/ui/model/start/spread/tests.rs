@@ -84,6 +84,7 @@ fn a_spread_refuses_while_a_start_is_outstanding() {
             goal: "already going".to_owned(),
             phase: Phase::Staging,
             spread: None,
+            binding: None,
         }),
         ..seated()
     };

@@ -19,9 +19,9 @@ use std::collections::BTreeMap;
 use serde_json::{Map, Value, json};
 
 use super::super::super::{
-    CREATE, DELIVER, DOCTOR, EFFORT, FAN, FORK, LOGIN, OPS, PREPARE, PRIORITY, PROMPT, PROPOSALS,
-    RETIRE, UPDATE, create, deliver, doctor, effort, fan, find, fork, login, ops, prepare,
-    priority, prompt, proposals, retire, update,
+    BINDING, CREATE, DELIVER, DOCTOR, EFFORT, FAN, FORK, LOGIN, OPS, PREPARE, PRIORITY, PROMPT,
+    PROPOSALS, RETIRE, UPDATE, binding, create, deliver, doctor, effort, fan, find, fork, login,
+    ops, prepare, priority, prompt, proposals, retire, update,
 };
 use super::{emitted, request};
 use crate::envelope;
@@ -146,6 +146,20 @@ fn rebuilt(frame: &Value) -> Option<Value> {
             text(obj, envelope::WORKSPACE),
             text(obj, "role"),
             obj["level"].as_str().map(str::to_owned),
+        )),
+        // The binding rides off the frame's own types for the pair's reason,
+        // through the row the model holds one as.
+        BINDING => Some(binding(
+            text(obj, envelope::WORKSPACE),
+            text(obj, "agent"),
+            &crate::reply::roles::RoleRow {
+                role: String::new(),
+                provider: text(obj, "provider"),
+                model: text(obj, "model"),
+                priority: obj["priority"].as_bool().expect("a lane"),
+                effort: obj["effort"].as_str().map(str::to_owned),
+                on: None,
+            },
         )),
         PRIORITY => obj["on"]
             .as_bool()

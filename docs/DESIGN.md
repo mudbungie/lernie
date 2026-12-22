@@ -7485,22 +7485,53 @@ item 1's foot and item 3, and §4.48 item 4's pills.
    instant, the ease is read off one clock). The workspace's name is cut to
    the pane's width, so the divider leaves the edge only where the pane is
    narrower than the selector's mark.
-4. **The five are one chat's, behind one seam** (`ui/model/chat.rs`).
-   The server takes a provider, a model, an effort and a priority per
-   workspace per role and nothing per conversation (`verbs/tuning.rs`;
-   bl-acc7). A selector that posted the role write from a control saying
-   *this chat* would rebind every chat on the workspace, which is the defect
-   this section ends. So `Model::chat_settings` is the one read — today the
-   workspace's worker role, which is what every chat on it runs on, and
-   where the roles read has not answered the model the conversation's own
-   records name — and `Model::set_chat` is the one write, which today posts
-   nothing and says why. The lists still stand (the same reads), in weak
-   ink, over one sentence and a `workspace roles…` door to the page where a
-   role is set (`ui/tuning.rs`, unchanged). **When the server takes a
-   conversation's own settings, that file is the whole change**: read them
-   in `chat_settings`, raise `choosable`, post the write in `set_chat`.
-   With no chat selected the five are one run saying so, and `/model` and
-   Ctrl+O say the same in the notice.
+4. **The five are one chat's, behind one seam** (`ui/model/chat.rs`;
+   bl-4a73; yog REMOTE §9.29, edition 34). A conversation runs its role's
+   entry in the workspace's config until it is given a **binding** of its
+   own — provider, model, effort and priority, one whole value.
+   - **The read** is `Model::chat_settings`: the selected conversation's
+     `binding` off its `governing` answer, which says by `marked` whether
+     the conversation's own answered or its role's entry did. That read
+     stands on every selection now, beside the transcript, not on the
+     records pane (`offframe/asker/workspace.rs`). Until it answers, and
+     against a server that never writes the key, the worker role's row is
+     shown, as the workspace's.
+   - **The write** is `Model::set_chat`: ONE `binding` op carrying the four
+     values in force with the picked one replaced — the wire refuses a
+     partial one, by design. `Model::unset_chat` posts `clear-binding`; its
+     row, *use the workspace's setting*, is the last of each list that sets
+     a value and stands only on a chat with its own.
+   - **A provider is half a pair**, so picking one sets it with a model it
+     offers: the model in force where the new provider offers it, else its
+     first (`Model::settle`). Where its listing is not in hand the model
+     list stands, reloading, and the listing's answer settles it. A model on
+     a provider that takes no effort, or has no priority lane, carries none.
+   - **The machine is the provider's** (REMOTE §5.7): a row on a registered
+     machine is named `<row>@<client>` and the binding takes the whole name,
+     so the machine list browses to a machine's rows and there is no machine
+     op to send.
+   - **Whose the values are is said twice in weak ink**: on the line, the
+     workspace's default stands in weak ink and a chat's own in body ink;
+     under each list, one sentence — *this chat's own*, or *the workspace's
+     default — a pick sets this chat only* — over the `workspace roles…`
+     door to the page where the defaults are set (`ui/tuning.rs`, which now
+     says its rows are defaults).
+   - **Before the first message** there is no conversation to address, so
+     with none selected the five say what the next chat starts on and a pick
+     is held (`Model::chosen`), carried by the start (`Start::binding`) and
+     posted by the frame that absorbs the start's receipt — the first moment
+     the name exists. **The first step can still run on the role's entry**:
+     `prompt` launches the conversation, and the binding takes effect at the
+     next step boundary after it lands (REMOTE §9.29, *What it does not
+     solve*). Closing that needs a `prompt` that carries a binding, which is
+     the server's to grow. A refused start hands the pick back with the goal.
+   - **Against a server below edition 34** the lists stand down in weak ink
+     over one sentence saying so, and a pick posts nothing. The edition is
+     the hello's, carried from the dial to the frame as `Said::Spelled` and
+     asked of by `Model::spells` — `channel::edition`'s ledger, the one
+     mechanism, now with rows and a reader in the window.
+   With no workspace aimed the five are one run saying *no chat selected*,
+   and `/model` and Ctrl+O say the same in the notice.
 5. **Options** is the per-call options' list — today the provider's priority
    lane alone, which the glass calls `fast`; the wire's word stays
    `priority`.

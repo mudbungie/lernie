@@ -6,12 +6,16 @@
 
 use std::path::Path;
 
-use super::workspace::about;
+use super::selection::about;
 use super::{aimed, asked, read};
 use crate::state::Link;
 use crate::ui::{Channel, FileAt};
 
-/// **The records pane's six standing reads**, asked only while it is open.
+/// **The records pane's standing reads**, asked only while it is open. The
+/// config commit governing the conversation is not among them since bl-4a73:
+/// it carries what the conversation runs on, which the status bar says on
+/// every selection, so it stands with the transcript
+/// ([`super::selection::selected`]) and this pane reads the same field.
 ///
 /// A body of its own rather than six more calls inside [`ask`]: that function
 /// is *the questions that name one workspace*, and this is one pane's — the
@@ -42,7 +46,6 @@ pub(super) fn records(
     for ask in [
         crate::verbs::steps(workspace.to_owned(), conversation.to_owned()),
         crate::verbs::files(workspace.to_owned(), conversation.to_owned()),
-        crate::verbs::governing(workspace.to_owned(), conversation.to_owned()),
         crate::verbs::inbox(workspace.to_owned(), conversation.to_owned()),
     ] {
         about(link, root, channel, conversation, &ask);

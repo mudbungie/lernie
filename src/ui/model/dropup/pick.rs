@@ -8,8 +8,8 @@ use crate::ui::model::chat::ChatSetting;
 
 impl Model {
     /// **Pick the row at `at`**: fire its door and close the dropup — or, for
-    /// a machine, open its providers, and for a provider its models, since
-    /// a model is a pair and nothing is set until a model is picked.
+    /// a machine, open its providers. A provider is half a pair, so picking
+    /// one sets it with a model it offers ([`Self::settle`]).
     pub fn pick(&mut self, at: usize) {
         let Some(choice) = self.choices().into_iter().nth(at) else {
             return;
@@ -29,7 +29,12 @@ impl Model {
             Pick::Provider(name) => {
                 let machine = self.machine_of(&name);
                 self.open_on(Selector::Model, Some(name), machine);
+                if let Some(open) = &mut self.dropup {
+                    open.settling = true;
+                }
+                self.settle();
             }
+            Pick::Unset => self.unset_chat(),
             Pick::Model(model) => {
                 if let Some(provider) = asked {
                     self.set_chat(&ChatSetting::Model { provider, model });
@@ -37,6 +42,24 @@ impl Model {
             }
             Pick::Effort(level) => self.set_chat(&ChatSetting::Effort(level)),
             Pick::Priority(on) => self.set_chat(&ChatSetting::Fast(on)),
+        }
+    }
+
+    /// **Set the chat to the provider just picked, with a model it offers**:
+    /// the model in force where that provider offers it, else its first. Until
+    /// its listing is in hand its model list stands, reloading, and the
+    /// answer settles it (`super::Model::landing`).
+    pub(super) fn settle(&mut self) {
+        let picked = self.dropup.as_ref().filter(|open| open.settling);
+        let Some(provider) = picked.and_then(|open| open.provider.clone()) else {
+            return;
+        };
+        let offered = self.offered_by(&provider);
+        let kept = self.chat_row().map(|(row, _)| row.model);
+        let kept = kept.filter(|model| offered.contains(model));
+        if let Some(model) = kept.or_else(|| offered.first().cloned()) {
+            self.dropup = None;
+            self.set_chat(&ChatSetting::Model { provider, model });
         }
     }
 
@@ -54,8 +77,8 @@ impl Model {
     }
 
     /// **The door under a list of the chat's five**: close the list and open
-    /// the page where the workspace's roles are set — what a chat runs on
-    /// until the server takes a chat's own.
+    /// the page where the workspace's roles are set — what a chat starts on,
+    /// and runs until it is given its own.
     pub fn roles_from_dropup(&mut self) {
         self.dropup = None;
         self.turn_to(crate::ui::Page::Roles);

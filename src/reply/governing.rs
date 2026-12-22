@@ -48,6 +48,14 @@
 //! key reads the answer it always did"* — and a mark whose `lineage` is `null`
 //! is a commit its lineage has advanced past, which is a reading, never a
 //! refusal.
+//!
+//! # And so does the binding
+//!
+//! REMOTE §9.29 (edition 34) grew `binding`: the provider, model, effort and
+//! priority this ONE conversation resolves at its next step — a `roles` row,
+//! read by that row's own reader, with `marked` saying whether the
+//! conversation's own mark answered or its role's entry did. `null`, a
+//! missing key and a server that never wrote one are the same absence.
 
 use serde_json::{Map, Value};
 
@@ -74,6 +82,21 @@ pub struct Governing {
     /// **The mark that moves `workflow.yaml` off the tip**, or `None` where
     /// the tip's own governs (REMOTE §9.24).
     pub workflow_mark: Option<Mark>,
+    /// **What this conversation runs on**, or `None` where its role has no
+    /// entry or the server is older than the key (REMOTE §9.29). Boxed, so
+    /// one answer's row does not size every reply.
+    pub binding: Option<Box<Binding>>,
+}
+
+/// **One conversation's provider, model, effort and priority**, and whose
+/// they are.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Binding {
+    /// The four, with the role they overlay — a `roles` row.
+    pub row: super::roles::RoleRow,
+    /// `true` where the conversation's own binding answered; `false` where
+    /// its role's entry in the workspace's config did.
+    pub marked: bool,
 }
 
 /// **A standing workflow mark**: where `workflow.yaml` is read from instead of
@@ -152,6 +175,15 @@ pub(crate) fn governing(obj: &Map<String, Value>) -> Result<Governing, String> {
         governance,
         files: fields::list(obj, "files", path)?,
         workflow_mark: fields::nested(obj, "workflow_mark", mark)?,
+        binding: fields::nested(obj, "binding", binding)?.map(Box::new),
+    })
+}
+
+/// The binding, strictly: a roles row and the one key more.
+fn binding(obj: &Map<String, Value>) -> Result<Binding, String> {
+    Ok(Binding {
+        row: super::roles::row(&Value::Object(obj.clone()))?,
+        marked: fields::flag(obj, "marked")?,
     })
 }
 

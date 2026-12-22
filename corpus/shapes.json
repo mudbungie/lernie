@@ -437,6 +437,15 @@
     },
     "reply/governing": {
       "signature": {
+        "/binding/effort:null": 34,
+        "/binding/effort:string": 34,
+        "/binding/marked:bool": 34,
+        "/binding/model:string": 34,
+        "/binding/priority:bool": 34,
+        "/binding/provider:string": 34,
+        "/binding/role:string": 34,
+        "/binding:null": 34,
+        "/binding:object": 34,
         "/diverged_lineages:number": 5,
         "/files/[]:string": 5,
         "/files:array": 5,
@@ -1102,6 +1111,19 @@
         ":object": 1
       }
     },
+    "request/binding": {
+      "signature": {
+        "/agent:string": 34,
+        "/effort:null": 34,
+        "/effort:string": 34,
+        "/model:string": 34,
+        "/op:string": 34,
+        "/priority:bool": 34,
+        "/provider:string": 34,
+        "/workspace:string": 34,
+        ":object": 34
+      }
+    },
     "request/board": {
       "signature": {
         "/op:string": 1,
@@ -1130,6 +1152,14 @@
         "/op:string": 19,
         "/usd:number": 19,
         ":object": 19
+      }
+    },
+    "request/clear-binding": {
+      "signature": {
+        "/agent:string": 34,
+        "/op:string": 34,
+        "/workspace:string": 34,
+        ":object": 34
       }
     },
     "request/clear-trail": {

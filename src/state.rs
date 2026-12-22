@@ -119,6 +119,7 @@ impl Link {
                 // frame for a row nobody shows is an entry nothing reads.
                 Said::Offering { provider, read } => model.offering(&provider, read),
                 Said::Unreachable(why) => model.unreachable(&heard.channel, why),
+                Said::Spelled(edition) => model.spelled(&heard.channel, edition),
                 // **An act that earned no reply is an exchange, not a
                 // relationship** (REMOTE §3, bl-3969), so it goes to the bar
                 // and never to a channel's section — see `Model::acted`.

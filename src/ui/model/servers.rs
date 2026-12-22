@@ -46,6 +46,9 @@ pub struct Servers {
     /// (`super::forget`). The seat's own, like the rest, and never kept: the
     /// place file reads the three above by name.
     pub forgetting: super::Forgetting,
+    /// **The edition each channel's server last stated** (REMOTE §3.2), by
+    /// the channel's name. One never heard from is at the floor.
+    pub editions: BTreeMap<String, u32>,
 }
 
 impl Servers {

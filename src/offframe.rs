@@ -77,9 +77,12 @@ pub(crate) fn down(
     channel: &Channel,
     envelope: &Value,
 ) -> Result<(), Reach> {
-    let stream = crate::seat::dial(root, &channel.name)
-        .map_err(Reach::Unsent)
-        .and_then(|open| open.ask(envelope))?;
+    let open = crate::seat::dial(root, &channel.name).map_err(Reach::Unsent)?;
+    let stream = open.ask(envelope)?;
+    // **What the server just said it can spell rides ahead of its answer**
+    // (REMOTE §3.2), so the frame that files the answer already knows which
+    // of its controls this server takes.
+    link.heard(channel, Said::Spelled(open.edition()));
     file(link, channel, &crate::envelope::op(envelope), stream);
     Ok(())
 }

@@ -121,7 +121,7 @@ prompt box, where Enter sends and Shift+Enter breaks a line, with the model
 and effort pills and a round send door at its trailing end; and across the
 window's whole bottom edge a one-line status bar. The pills and the bar's
 provider and priority are dropups: a click lists what the seat holds and
-reloads it, and a pick sets the worker role (`/model` and Ctrl+O open the
+reloads it, and a pick sets that one chat (`/model` and Ctrl+O open the
 model's; the workspace's is the bar's foot). After them the status bar says
 this conversation's state, tokens, cost and context, and its name is a link
 to the switcher; at its right end stand the version, the waiting count and,

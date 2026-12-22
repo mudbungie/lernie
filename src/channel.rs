@@ -130,7 +130,14 @@ impl Channel {
     /// channel that has not dialled answers for the floor, which is every
     /// field this major requires.
     pub fn spells(&self, shape: &str, key: &str) -> bool {
-        edition::spells(self.spelled.load(Ordering::Relaxed), shape, key)
+        edition::spells(self.edition(), shape, key)
+    }
+
+    /// **The edition the server stated at the last dial** — the one number
+    /// [`Self::spells`] reads, for the window to ask the same question of on
+    /// its own side of the lock (`crate::ui::Model::spells`).
+    pub fn edition(&self) -> u32 {
+        self.spelled.load(Ordering::Relaxed)
     }
 
     /// The addresses it dials, in the order its entry states them.

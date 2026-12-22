@@ -61,6 +61,9 @@ pub struct Dropup {
     pub cursor: usize,
     /// `None` where nothing could be asked (a model list with no provider).
     pub reload: Option<Reload>,
+    /// A model list opened by picking a provider: it sets the chat the
+    /// moment that provider's listing is in hand (`pick`).
+    pub settling: bool,
 }
 
 /// **What picking a row does.**
@@ -80,6 +83,8 @@ pub enum Pick {
     Model(String),
     Effort(Option<String>),
     Priority(bool),
+    /// Back to the workspace's values, on a chat that has its own.
+    Unset,
     /// One of the chat's five, off the list that folds them
     /// ([`Selector::More`]): it opens that selector's own list.
     Open(Selector),
@@ -159,14 +164,14 @@ impl Model {
     /// from under a pane, and a dropup opened under a cover was closed by the
     /// cover the same frame — the chord did nothing.
     ///
-    /// **One of the chat's five opens only on a chat**: with none selected
-    /// there is nothing for the list to be about, and the notice says so.
+    /// **One of the chat's five opens only on a workspace**: with none aimed
+    /// there is no chat for the list to be about, and the notice says so.
     pub fn drop_up(&mut self, selector: Selector) {
         if self.dropup.as_ref().is_some_and(|d| d.selector == selector) {
             self.dropup = None;
             return;
         }
-        if selector.of_chat() && self.conversation.is_none() {
+        if selector.of_chat() && self.aim.is_none() {
             self.notice = Some(super::Notice::Said(super::chat::NO_CHAT.to_owned()));
             return;
         }
@@ -174,9 +179,9 @@ impl Model {
         self.open(selector);
     }
 
-    /// Open `selector`'s list on what the worker's row says is in force.
+    /// Open `selector`'s list on what the chat's row says is in force.
     fn open(&mut self, selector: Selector) {
-        let provider = self.worker().map(|row| row.provider.clone());
+        let provider = self.chat_row().map(|(row, _)| row.provider);
         let on = provider.as_deref().and_then(|name| self.machine_of(name));
         self.open_on(selector, provider, on);
     }
@@ -190,6 +195,7 @@ impl Model {
             machine,
             cursor: 0,
             reload: None,
+            settling: false,
         };
         let asked = self.ask_for(&open);
         open.reload = asked.then_some(Reload::Asked);
@@ -255,6 +261,7 @@ impl Model {
         open.reload = Some(Reload::Landed);
         if let (Reply::Models(_), Some(provider)) = (reply, open.provider.clone()) {
             self.offering(&provider, crate::reply::Read::Answer(reply.clone()));
+            self.settle();
         }
     }
 }

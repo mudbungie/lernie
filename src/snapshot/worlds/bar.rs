@@ -55,3 +55,31 @@ pub(super) fn folded() -> World {
         model,
     }
 }
+
+/// **A chat running on its own values, its model list open** (§4.54 item
+/// 4): the five in body ink, the row that gives them back last, and the
+/// sentence saying whose they are.
+pub(super) fn bound() -> World {
+    let mut model = crate::test_support::window::selecting();
+    model.records.governing = Some(crate::ui::model::chat::tests::governed(
+        "house-model-2",
+        true,
+    ));
+    model.drop_up(crate::ui::Selector::Model);
+    World {
+        name: "chat's own",
+        model,
+    }
+}
+
+/// **The same list against a server too old to set one chat's own** (§4.54
+/// item 4): its rows in weak ink over the sentence that says so.
+pub(super) fn older() -> World {
+    let mut model = crate::test_support::window::selecting();
+    model.servers.editions.clear();
+    model.drop_up(crate::ui::Selector::Effort);
+    World {
+        name: "older server",
+        model,
+    }
+}

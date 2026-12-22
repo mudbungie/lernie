@@ -27,6 +27,9 @@ fn the_questions_nest_and_each_one_waits_for_the_last_to_have_an_answer() {
             vec![json!({"ok": true, "kind": "transcript", "rows": []})],
             vec![json!({"ok": true, "kind": "refused", "why": "no such agent"})],
             vec![json!({"ok": true, "kind": "rail", "rows": [], "cards": []})],
+            vec![
+                json!({"ok": true, "kind": "governing", "oid": "0f1e2d3c", "short_oid": "0f1e2d3", "follows": "default", "diverged_lineages": 0, "files": []}),
+            ],
             vec![json!({"ok": true, "kind": "workspaces", "rows": []})],
             vec![json!({"ok": true, "kind": "conversations", "rows": []})],
             vec![json!({"ok": true, "kind": "roles", "rows": []})],
@@ -70,6 +73,7 @@ fn the_questions_nest_and_each_one_waits_for_the_last_to_have_an_answer() {
             "transcript",
             "agent",
             "rail",
+            "governing",
             "workspaces",
             "conversations",
             "roles",

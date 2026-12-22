@@ -122,6 +122,7 @@ fn a_start_in_flight_paints_its_sentence_and_offers_no_second_start() {
                 goal: "do the thing".to_owned(),
                 phase,
                 spread: None,
+                binding: None,
             }),
             ..unselected()
         };
@@ -148,6 +149,7 @@ fn a_finished_start_paints_its_name_over_the_box_that_begins_the_next() {
             goal: "do the thing".to_owned(),
             phase: Phase::Started("brisk-otter".to_owned()),
             spread: None,
+            binding: None,
         }),
         ..unselected()
     };
@@ -173,6 +175,7 @@ fn a_refused_start_paints_its_sentence_over_the_box_that_carries_the_goal_back()
             goal: "do the thing".to_owned(),
             phase: Phase::Refused("sign in first: no provider holds a credential".to_owned()),
             spread: None,
+            binding: None,
         }),
         draft: "do the thing".to_owned(),
         ..unselected()
@@ -204,6 +207,7 @@ fn a_refused_start_carries_the_doors_it_names() {
             goal: "do the thing".to_owned(),
             phase: Phase::Refused(why.to_owned()),
             spread: None,
+            binding: None,
         }),
         ..unselected()
     };

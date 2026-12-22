@@ -49,6 +49,9 @@ fn a_selection_is_read_before_the_fan_and_the_fan_still_visits_every_channel() {
             vec![json!({"ok": true, "kind": "transcript", "rows": []})],
             vec![json!({"ok": true, "kind": "refused", "why": "no such agent"})],
             vec![json!({"ok": true, "kind": "rail", "rows": [], "cards": []})],
+            vec![
+                json!({"ok": true, "kind": "governing", "oid": "0f1e2d3c", "short_oid": "0f1e2d3", "follows": "default", "diverged_lineages": 0, "files": []}),
+            ],
             roster(),
             vec![json!({"ok": true, "kind": "conversations", "rows": []})],
             vec![json!({"ok": true, "kind": "roles", "rows": []})],
@@ -72,6 +75,7 @@ fn a_selection_is_read_before_the_fan_and_the_fan_still_visits_every_channel() {
             "transcript",
             "agent",
             "rail",
+            "governing",
             "workspaces",
             "conversations",
             "roles",
@@ -94,24 +98,27 @@ fn a_leg_boundary_asks_only_about_a_selection_that_moved() {
             vec![json!({"ok": true, "kind": "transcript", "rows": []})],
             vec![json!({"ok": true, "kind": "refused", "why": "no such agent"})],
             vec![json!({"ok": true, "kind": "rail", "rows": [], "cards": []})],
+            vec![
+                json!({"ok": true, "kind": "governing", "oid": "0f1e2d3c", "short_oid": "0f1e2d3", "follows": "default", "diverged_lineages": 0, "files": []}),
+            ],
         ],
     );
     let mut model = aimed_home(&scratch);
     model.select("20260830T051200Z-a1b2");
     let link = asking(&model);
     let asked = caught_up(&link, scratch.path(), None);
-    assert_eq!(ops(&own), vec!["transcript", "agent", "rail"]);
+    assert_eq!(ops(&own), vec!["transcript", "agent", "rail", "governing"]);
     assert_eq!(
         caught_up(&link, scratch.path(), asked.clone()),
         asked,
         "the same selection again"
     );
-    assert_eq!(ops(&own).len(), 3, "is not asked twice in one pass");
+    assert_eq!(ops(&own).len(), 4, "is not asked twice in one pass");
     model.aim = None;
     model.conversation = None;
     link.settle(&mut model);
     assert_eq!(caught_up(&link, scratch.path(), asked), None);
-    assert_eq!(ops(&own).len(), 3, "and no selection asks nothing");
+    assert_eq!(ops(&own).len(), 4, "and no selection asks nothing");
 }
 
 /// **A selection's read that lands after the selection moved is dropped**
@@ -129,6 +136,11 @@ fn a_selection_s_read_is_filed_only_while_it_is_selected() {
     };
     let refused = || vec![json!({"ok": true, "kind": "refused", "why": "no such agent"})];
     let rail = || vec![json!({"ok": true, "kind": "rail", "rows": [], "cards": []})];
+    let governing = || {
+        vec![
+            json!({"ok": true, "kind": "governing", "oid": "0f1e2d3c", "short_oid": "0f1e2d3", "follows": "default", "diverged_lineages": 0, "files": []}),
+        ]
+    };
     let scratch = Scratch::new();
     let _own = wired(
         &scratch,
@@ -137,9 +149,11 @@ fn a_selection_s_read_is_filed_only_while_it_is_selected() {
             transcript(),
             refused(),
             rail(),
+            governing(),
             transcript(),
             refused(),
             rail(),
+            governing(),
         ],
     );
     let mut model = aimed_home(&scratch);

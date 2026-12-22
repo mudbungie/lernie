@@ -44,8 +44,8 @@ pub(crate) fn word(machine: Option<&str>) -> &str {
 
 impl Model {
     /// Every provider this seat holds, by name and where it is: the table's,
-    /// then the worker's own where the table does not name it (bl-67aa — a
-    /// worker bound to a preset nobody named, or to a row on a machine that
+    /// then the chat's own where the table does not name it (bl-67aa — a
+    /// chat bound to a preset nobody named, or to a row on a machine that
     /// is asleep, is on no table row, and the lists still say where it
     /// stands).
     fn held(&self) -> Vec<(String, Option<Place>)> {
@@ -55,10 +55,10 @@ impl Model {
             .flatten()
             .map(|row| (row.name.clone(), row.on.clone()))
             .collect();
-        if let Some(worker) = self.worker()
-            && !held.iter().any(|(name, _)| *name == worker.provider)
+        if let Some((bound, _)) = self.chat_row()
+            && !held.iter().any(|(name, _)| *name == bound.provider)
         {
-            held.insert(0, (worker.provider.clone(), worker.on.clone()));
+            held.insert(0, (bound.provider, bound.on));
         }
         held
     }
@@ -73,7 +73,9 @@ impl Model {
     /// **The machines**: the server, always and first, then each client a
     /// held row is on, in the table's order.
     pub(super) fn machine_rows(&self) -> Vec<Choice> {
-        let at = self.worker().map(|w| Place::machine(w.on.as_ref()));
+        let at = self
+            .chat_row()
+            .map(|(row, _)| Place::machine(row.on.as_ref()));
         let mut machines: Vec<Option<String>> = vec![None];
         for (_, on) in self.held() {
             let machine = Place::machine(on.as_ref());
@@ -94,7 +96,8 @@ impl Model {
     /// **One machine's providers**, each said as that machine spells it and
     /// picked by the table's own whole name.
     pub(super) fn provider_rows(&self, machine: Option<&str>) -> Vec<Choice> {
-        let worker = self.worker().map(|w| w.provider.as_str());
+        let bound = self.chat_row().map(|(row, _)| row.provider);
+        let worker = bound.as_deref();
         self.held()
             .into_iter()
             .filter(|(_, on)| Place::machine(on.as_ref()).as_deref() == machine)

@@ -3,11 +3,10 @@
 //! pick's envelope, and every way it closes.
 
 use super::doors::click_rule;
-use crate::paint_probe::frame::{Window, click, press};
+use crate::paint_probe::frame::{Window, click};
 use crate::reply::{Read, Reply};
 use crate::test_support::window::{dropped, own, selecting};
 use crate::ui::{Model, Selector, theme};
-use egui_kittest::kittest::Queryable;
 
 /// Every run one idle frame put on the glass.
 fn glass(window: &Window, model: &mut Model) -> Vec<crate::paint_probe::Seen> {
@@ -62,10 +61,9 @@ fn the_cached_list_stands_under_the_reload_until_the_answer_lands() {
     let texts: Vec<&str> = seen.iter().map(|run| run.text.as_str()).collect();
     assert!(texts.contains(&"• housevendor"), "{texts:?}");
     assert!(!texts.contains(&"othervendor"), "{texts:?}");
-    // **Under every list of the five stands why a pick sets nothing, and
-    // the door to where the workspace's roles are set** (bl-0baf).
-    let said: String = texts.join(" ");
-    assert!(said.contains("choosing"), "{texts:?}");
+    // **Under every list of the five stands whose the values are, and the
+    // door to where the workspace's defaults are set** (bl-4a73).
+    assert!(texts.contains(&super::super::dropup::DEFAULT), "{texts:?}");
     assert!(texts.contains(&super::super::dropup::ROLES), "{texts:?}");
     model.roles = None;
     let seen = glass(&window, &mut model);
@@ -77,63 +75,6 @@ fn the_cached_list_stands_under_the_reload_until_the_answer_lands() {
     crate::test_support::window::click(&window, super::super::dropup::ROLES, &mut body);
     assert_eq!(model.dropup, None);
     assert_eq!(model.page(), Some(crate::ui::Page::Roles));
-}
-
-/// **↑↓ walk, Enter picks** — and a pick of one chat's setting writes
-/// nothing to the workspace's role (bl-0baf): no act is posted and the notice
-/// says why. The prompt neither sends nor takes the keys.
-#[test]
-fn the_keys_walk_and_pick() {
-    let window = Window::new();
-    let mut model = selecting();
-    model.draft = "half a thought".to_owned();
-    model.drop_up(Selector::Effort);
-    window.focus(egui::Id::new(crate::ui::keys::BOX_ID));
-    for key in [
-        egui::Key::ArrowDown,
-        egui::Key::ArrowUp,
-        egui::Key::ArrowDown,
-        egui::Key::Enter,
-    ] {
-        window.frame(vec![press(key)], |ctx| crate::ui::render(ctx, &mut model));
-    }
-    let posted: Vec<_> = model.outbox.iter().map(|p| p.envelope.clone()).collect();
-    assert_eq!(posted, vec![crate::verbs::providers("home".to_owned())]);
-    let said = model.notice.as_ref().map(crate::ui::Notice::line);
-    let said = said.unwrap_or_default();
-    assert!(said.starts_with("effort high was not set"), "{said}");
-    assert!(said.ends_with(super::super::dropup::NEEDS), "{said}");
-    assert!(model.dropup.is_none());
-    assert_eq!(model.draft, "half a thought", "the box sent nothing");
-}
-
-/// **A click on a row picks it**, and the row wears the op it spends: a
-/// provider's row the models read it opens on, a chat's own setting none.
-#[test]
-fn a_click_on_a_row_picks_it() {
-    let window = Window::new();
-    let mut model = selecting();
-    click_rule(&window, &mut model, &dropped("options"));
-    let mut body = |ctx: &egui::Context| crate::ui::render(ctx, &mut model);
-    crate::test_support::window::click(&window, "fast on", &mut body);
-    let said = model.notice.as_ref().map(crate::ui::Notice::line);
-    assert!(said.is_some_and(|said| said.starts_with("fast on was not set")));
-    assert!(model.dropup.is_none());
-    let harness = crate::snapshot::seat(
-        {
-            let mut open = selecting();
-            open.drop_up(Selector::Provider);
-            open
-        },
-        1400.0,
-        900.0,
-    );
-    let row = harness
-        .query_all_by_label("othervendor")
-        .next()
-        .expect("the row is on the glass");
-    let token = format!("{}{}", crate::ui::act::PREFIX, crate::verbs::MODELS.word);
-    assert_eq!(row.author_id(), Some(token.as_str()));
 }
 
 /// **Esc closes it, a click elsewhere closes it, and an overlay or the

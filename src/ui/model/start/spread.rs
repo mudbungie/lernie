@@ -74,6 +74,7 @@ impl Model {
             goal: goal.to_owned(),
             phase: Phase::Staging,
             spread: Some(spread),
+            binding: None,
         });
     }
 

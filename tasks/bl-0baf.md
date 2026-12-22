@@ -1,7 +1,8 @@
 +++
 title = "Bottom bar: workspace dropdown with per-workspace gear, a divider on the left pane's edge, then the chat's own machine, provider, model, effort and options"
 created = 1797907022
-updated = 1797907022
+updated = 1797907023
+claimant = "Unforeseen"
 parent = "bl-bbfa"
 root_commit = "3efc0d263898c425a0ff2bb042938233e838f436"
 +++

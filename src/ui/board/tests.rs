@@ -1,7 +1,7 @@
 //! The ball pane: the two emptinesses, every section it paints, the silence a
 //! quiet channel gets, and the control that opens it.
 
-use super::{BINDINGS, HEADING, NOT_ANSWERED, NOTHING, WORD};
+use super::{BINDINGS, NOT_ANSWERED, NOTHING, WORD};
 use crate::paint_probe::frame::Window;
 use crate::test_support::window::{boarded, escape, own, painted, seated};
 use crate::ui::{Bindings, Columns, Model};
@@ -15,7 +15,7 @@ fn the_word_opens_the_pane() {
     assert!(crate::ui::slash::fire(&mut model, WORD, ""));
     assert!(model.boarding(), "the control opened nothing");
     let glass = painted(&mut model);
-    assert!(glass.contains(HEADING), "{glass}");
+    assert!(glass.contains(WORD), "{glass}");
 }
 
 /// **The close puts it down**, and the roster comes back with it.

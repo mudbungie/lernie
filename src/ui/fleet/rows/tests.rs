@@ -15,14 +15,14 @@ fn the_receipt_names_the_op_it_answers_and_never_a_family() {
             op: "fleet".to_owned(),
             armed: true
         }),
-        "the fleet is running"
+        "the agents are running"
     );
     assert_eq!(
         receipt(&Armed {
             op: "disarm".to_owned(),
             armed: false
         }),
-        "the watcher is stopped"
+        "the checker is stopped"
     );
     // **An op this build has never seen says itself**, verbatim.
     assert_eq!(
@@ -30,7 +30,7 @@ fn the_receipt_names_the_op_it_answers_and_never_a_family() {
             op: "muster".to_owned(),
             armed: true
         }),
-        "muster is running"
+        "muster: on"
     );
 }
 

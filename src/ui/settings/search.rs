@@ -3,10 +3,11 @@
 //! baseline binds Ctrl+K to it; here a box in the overlay is enough, and no
 //! global chord is spent on it.
 //!
-//! **What it reads is the table**: the knob rows, the pin's row and the pages
-//! themselves by their labels and help. The workspace pages' rows are the
-//! wire's — a role, a provider, a machine — and are what their page shows,
-//! not what a search over this seat's words can promise.
+//! **What it reads is the table**: the knob rows, the pin's row, the pages
+//! themselves by their labels and help, and the fixed rows of the pages that
+//! have them (balls, agents, history, prices — each page's own `ROWS`). The
+//! rows the wire sends — a role, a provider, a machine, a ball — are what
+//! their page shows, not what a search over this seat's words can promise.
 //!
 //! While the box holds text the hits stand where the page would; picking one
 //! clears the box, turns the overlay to the hit's page and names the row for
@@ -68,8 +69,32 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
     true
 }
 
+/// **The fixed rows of the pages that are not knob tables**: each page's
+/// own list of what it labels and says.
+fn fixed() -> Vec<Hit> {
+    use crate::ui::{board, fleet, prices, trail};
+    let on = |page: Page, rows: &[(&'static str, &'static str)]| -> Vec<Hit> {
+        rows.iter()
+            .map(|(label, help)| Hit {
+                label,
+                help,
+                page,
+                key: None,
+            })
+            .collect()
+    };
+    [
+        on(Page::Balls, &board::ROWS),
+        on(Page::Balls, &fleet::candidates::ROWS),
+        on(Page::Agents, &fleet::ROWS),
+        on(Page::History, &trail::ROWS),
+        on(Page::Prices, &prices::ROWS),
+    ]
+    .concat()
+}
+
 /// **Every row whose label or help says `needle`** (lower-cased): the knobs,
-/// the pin, then the pages.
+/// the pin, the pages, then the pages' fixed rows.
 pub fn hits(needle: &str) -> Vec<Hit> {
     let says = |label: &str, help: &str| {
         label.to_lowercase().contains(needle) || help.to_lowercase().contains(needle)
@@ -95,6 +120,7 @@ pub fn hits(needle: &str) -> Vec<Hit> {
             page,
             key: None,
         }))
+        .chain(fixed())
         .filter(|hit| says(hit.label, hit.help))
         .collect()
 }

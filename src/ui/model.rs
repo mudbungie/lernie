@@ -43,7 +43,7 @@ mod doctor;
 mod dropup;
 /// Which composer box a row menu's navigation asked for the cursor in.
 mod fill;
-/// The fleet pane between frames: three words, five acts and two reads.
+/// The agents page between frames: three words, five acts and its reads.
 mod fleet;
 /// One server, every name it is held under: the roster folded by address.
 mod fold;
@@ -115,7 +115,7 @@ pub(crate) use dropup::choices::lane;
 pub(crate) use dropup::machine;
 pub use dropup::{Choice, Dropup, Pick, Reload, Selector, WORKER};
 pub use fill::Fill;
-pub use fleet::{Armed, Fleet};
+pub use fleet::{Armed, Fleet, Trying};
 pub use fold::Server;
 pub use forget::Forgetting;
 pub use held::Model;

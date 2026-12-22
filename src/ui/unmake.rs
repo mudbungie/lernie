@@ -54,9 +54,9 @@ pub const ARM: &str = "the workspace's own name";
 /// What it says while the box does not hold that name. The refusal is stated
 /// here rather than left to a greyed control: a disabled button says a control
 /// is not live and nothing about what would make it live.
-pub const NOT_ARMED: &str = "not armed — type the name above, exactly";
+pub const NOT_ARMED: &str = "not confirmed — type the name above, exactly";
 /// What it says once it does.
-pub const ARMED: &str = "armed";
+pub const ARMED: &str = "confirmed";
 /// What it says once the act has been asked for.
 pub const ASKED: &str = "asked — waiting for the server";
 /// What the server will refuse it for, said before it is asked rather than

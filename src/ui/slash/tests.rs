@@ -96,7 +96,12 @@ fn the_turn_s_verbs_follow_the_server_s_offers() {
 #[test]
 fn the_word_narrows_the_menu() {
     let model = seated();
-    assert_eq!(matching(&model, "/").len(), rows(&model).len());
+    assert_eq!(
+        matching(&model, "/").len(),
+        rows(&model).len() - 1,
+        "every row but the retired attention"
+    );
+    assert!(matching(&model, "/attention").is_empty());
     let re: Vec<&str> = matching(&model, "/re")
         .into_iter()
         .map(|row| row.word)

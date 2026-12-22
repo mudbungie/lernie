@@ -200,27 +200,21 @@ pub fn stand(ui: &mut egui::Ui, model: &mut Model) {
     let wants = !model.switching && ui.ctx().memory(egui::Memory::focused).is_none();
     ui.ctx().data_mut(|d| d.insert_temp(first, wants));
     float(ui, "the overlay", ceiling(ui), |ui| {
-        use crate::ui::{
-            board, clear, commands, find, fleet, prices, queue, settings, switcher, trail, unmake,
-        };
-        // **The settings overlay answers for seven of the panes** (§4.48
-        // item 7): the tuning, the login, the config, the clients, the
-        // doctor and the knob table are pages of it, and it paints whichever
-        // stands under its tree.
-        // **The two railed panes float only while they have no rail**
-        // (§4.48 item 8, §4.53; `crate::ui::rail` paints them otherwise).
-        // The conversation's pane is tried last: it is the one cover that
-        // stays open under another, so every other pane paints over it.
-        let floating = !model.docked();
+        use crate::ui::{commands, find, queue, settings, switcher, unmake};
+        // **The settings overlay answers for most of the panes** (§4.48
+        // items 7 and 10): the tuning, the login, the config, the clients,
+        // the doctor, the balls, the agents, the command history, the prices
+        // and the knob table are pages of it, and it paints whichever stands
+        // under its tree.
+        // **The conversation's pane floats only while it has no rail**
+        // (§4.48 item 8, §4.53; `crate::ui::rail` paints it otherwise). It
+        // is tried last: it is the one cover that stays open under another,
+        // so every other pane paints over it.
         let _ = switcher::render(ui, model)
             || settings::render(ui, model)
             || queue::render(ui, model)
-            || (floating && (trail::render(ui, model) || clear::render(ui, model)))
-            || board::render(ui, model)
-            || fleet::render(ui, model)
             || commands::render(ui, model)
             || find::render(ui, model)
-            || prices::render(ui, model)
             || unmake::render(ui, model)
             || (model.pane_floats() && crate::ui::pane::render(ui, model));
     });

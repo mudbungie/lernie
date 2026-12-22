@@ -67,7 +67,7 @@ use crate::ui::theme;
 pub const ARM: &str = "its name, to take the subtree";
 /// What the fire does.
 pub const FIRE_HELP: &str =
-    "stops this conversation and every child under it; the name above arms it";
+    "stops this conversation and every child under it; the name above confirms it";
 /// **What the arming box is worth**, in points, on
 /// `crate::ui::composer::acts::ARM_WIDTH`'s own reasoning: this pane covers
 /// the window and a box that took the rest of the line would push the control

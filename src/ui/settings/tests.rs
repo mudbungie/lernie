@@ -179,10 +179,11 @@ fn the_breadcrumb_s_root_and_section_turn_the_overlay() {
     assert_eq!(harness.state().page(), Some(Page::default()));
 }
 
-/// A section with no page on offer — the workspace's, once the aim is gone
-/// from under an open page — takes the click and turns nothing.
+/// A section's door turns to its first page ON OFFER: with the aim gone
+/// from under an open page, the workspace's is the balls — the first of its
+/// pages that needs no aim.
 #[test]
-fn a_section_with_no_page_on_offer_turns_nothing() {
+fn a_section_turns_to_its_first_page_on_offer() {
     let mut model = seated();
     model.begin_tuning();
     model.aim = None;
@@ -191,5 +192,5 @@ fn a_section_with_no_page_on_offer_turns_nothing() {
     let mut harness = crate::snapshot::seat(model, 600.0, 900.0);
     harness.get_by_label(Page::Roles.group().label()).click();
     harness.run();
-    assert_eq!(harness.state().page(), Some(Page::Roles));
+    assert_eq!(harness.state().page(), Some(Page::Balls));
 }

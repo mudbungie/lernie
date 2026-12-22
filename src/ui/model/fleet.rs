@@ -62,19 +62,37 @@ pub struct Fleet {
     pub cap: u64,
     /// The cheap model the monitor is pinned to.
     pub model: String,
-    /// **How many candidates a spread asks for** (§4.36). A stepper for the
-    /// cap's reason and floored at two for a sharper one: upstream reads 1 and
-    /// 0 as *materialize nothing and hand back the ordinary claim binding*,
-    /// which is a start and not a fan.
-    pub spread: u64,
-    /// What each of those candidates is for. A start with no goal is a driver
+    /// What the last of the four standing acts answered.
+    pub said: Option<Armed>,
+}
+
+/// **The words the acts on a finished change carry** (§4.36), held beside
+/// the balls page that paints them (`crate::ui::fleet::candidates`) rather
+/// than in it: a draft is typed once and outlives the page being turned.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Trying {
+    /// **How many attempts a spread asks for, over the floor of two**
+    /// ([`Self::ways`]). Upstream reads 1 and 0 as *materialize nothing and
+    /// hand back the ordinary claim binding*, which is a start and not a
+    /// fan — so the field counts what is added to two, and no value it can
+    /// hold spells either.
+    pub more: u64,
+    /// What each of those attempts is for. A start with no goal is a driver
     /// launched for nothing, and n of them is n.
     pub goal: String,
     /// The delivery subject one acceptance carries, verbatim — balls tags it
     /// with the handle, and that tag is the only acceptance mark there is.
     pub summary: String,
-    /// What the last of the four standing acts answered.
-    pub said: Option<Armed>,
+}
+
+impl Trying {
+    /// The fewest attempts a spread can ask for.
+    pub const LEAST: u64 = 2;
+
+    /// How many attempts a spread asks for.
+    pub fn ways(&self) -> u64 {
+        Self::LEAST.saturating_add(self.more)
+    }
 }
 
 /// **One receipt, in the op's own name.** The op is the poster's stamp and the
@@ -101,9 +119,6 @@ impl Model {
                 project: String::new(),
                 cap: 1,
                 model: String::new(),
-                spread: 2,
-                goal: String::new(),
-                summary: String::new(),
                 said: None,
             });
         }
@@ -116,12 +131,13 @@ impl Model {
         self.fleet = None;
     }
 
-    /// **The pane and its two answers go with the workspace they are about** —
-    /// called by the act that moves the aim.
+    /// **The page, its answers and the drafts go with the workspace they are
+    /// about** — called by the act that moves the aim.
     pub(super) fn retire_fleet(&mut self) {
         self.fleet = None;
         self.attempts = None;
         self.work = None;
+        self.trying = Trying::default();
     }
 
     /// **Spend one of the five acts**, composed against the aimed workspace. It is
@@ -133,7 +149,7 @@ impl Model {
     }
 
     /// **Spend one of the candidate acts**, ADDRESSED down the channel the
-    /// pane stands on (§4.30's ruling, §4.36's first customer).
+    /// aim is on (§4.30's ruling, §4.36's first customer).
     ///
     /// `deliver` and `retire` name no workspace anywhere in their envelopes —
     /// their subject is a ball in a project on one server — so the poster

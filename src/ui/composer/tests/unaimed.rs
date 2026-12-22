@@ -6,8 +6,8 @@
 
 use super::super::{NOWHERE, UNAIMED};
 use crate::paint_probe::frame::{Window, locate_in, press};
+use crate::ui::Model;
 use crate::ui::theme::glyph;
-use crate::ui::{Listing, Model};
 
 /// The whole hint at a window's width, where every part fits.
 fn said() -> String {
@@ -49,13 +49,13 @@ fn the_box_stands_with_nothing_aimed() {
     assert_eq!(lead.ink, crate::ui::theme::BRAND);
 }
 
-/// **`/att` and Enter open the queue on a seat aimed at nothing** — DESIGN
-/// §4.19's seat *most likely to be asking the question*.
+/// **`/hist` and Enter open the command history on a seat aimed at
+/// nothing** — a word whose subject is every server needs no aim.
 #[test]
 fn a_slash_verb_that_needs_no_aim_fires_with_nothing_aimed() {
     let mut model = Model::default();
-    typed(&mut model, "/att");
-    assert!(model.showing(Listing::Queue), "the queue stands");
+    typed(&mut model, "/hist");
+    assert!(model.trailing(), "the history stands");
     assert_eq!(model.draft, "", "fired, so no longer a draft");
 }
 

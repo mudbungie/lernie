@@ -1,4 +1,4 @@
-//! **The aimed workspace's half of the ball pane** (bl-d2af): what this workspace holds,
+//! **The aimed workspace's half of the balls page** (bl-d2af): what this workspace holds,
 //! what each of them has cost, and the branch its `bl` verbs track on.
 //!
 //! Two ops, both naming a workspace, so both are the tuning pane's shape
@@ -36,12 +36,14 @@ pub const NEW: &str = "a new ball";
 /// What it says about a workspace that answered and holds none.
 pub const NOTHING: &str = "this workspace holds no balls";
 
-/// Paint the section, and take the clicks that open the authoring block on
-/// one of its rows.
+/// Paint the section, and take the clicks on it: the ones that open the
+/// authoring block on one of its rows, and the acts a finished change earns
+/// on the row of the ball it changes (`crate::ui::fleet::candidates`).
 ///
-/// **Every control here opens a block and crosses no wire**, so none of them
-/// carries a parity token (§4.20). The acts themselves are [`acts`]'s.
+/// **The block's controls cross no wire**, so none of them carries a parity
+/// token (§4.20). The acts themselves are [`acts`]'s.
 pub fn render(ui: &mut egui::Ui, model: &mut Model) {
+    use crate::ui::fleet::candidates;
     use theme::paint::{button, detail, empty, item, laid, section, title};
     let Some(aim) = model.aim.clone() else {
         section(ui, HELD);
@@ -57,27 +59,55 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) {
     if filing {
         model.begin_filing();
     }
-    let Some(rows) = model.holding.clone() else {
-        empty(ui, NOT_ANSWERED);
-        return;
-    };
-    if rows.is_empty() {
-        empty(ui, NOTHING);
-        return;
+    let work = model.work.clone().unwrap_or_default();
+    if !work.is_empty() {
+        candidates::words(ui, &mut model.trying);
     }
+    let trying = model.trying.clone();
+    let mut fired = None;
+    let held = model.holding.clone();
+    match held.as_deref() {
+        None => drop(empty(ui, NOT_ANSWERED)),
+        Some([]) => drop(empty(ui, NOTHING)),
+        Some(_) => {}
+    }
+    let rows = held.unwrap_or_default();
     for row in &rows {
+        let of = |diff: &&crate::reply::diff::Diff| diff.ball_id == row.id;
+        // **The ball's own claim rides its row**: what it changed under
+        // what it cost, and the spread beside the act on the ball.
+        let own = work.iter().filter(of).find(|diff| diff.handle.is_none());
+        let mut said = vec![super::cost(&row.spend)];
+        said.extend(own.map(candidates::said));
         let mut acting = false;
         laid(
             ui,
             &mut |ui| {
                 title(ui, &bound(row));
-                detail(ui, &super::cost(&row.spend), theme::INK_WEAK);
+                detail(ui, &said.join("\n"), theme::INK_WEAK);
             },
-            &mut |ui| acting |= button(ui, acts::ACT, true, acts::ACT_HELP).clicked(),
+            &mut |ui| {
+                acting |= button(ui, acts::ACT, true, acts::ACT_HELP).clicked();
+                if let Some(own) = own {
+                    candidates::acts(ui, &trying, own, &mut fired);
+                }
+            },
         );
         if acting {
             model.begin_amending(row);
         }
+        for attempt in work.iter().filter(of).filter(|diff| diff.handle.is_some()) {
+            candidates::change(ui, &trying, attempt, &mut fired);
+        }
+    }
+    // **A change to a ball this listing does not hold is still a change
+    // waiting**: its row stands after the held ones, under its own ball's id.
+    let loose = |diff: &&crate::reply::diff::Diff| !rows.iter().any(|row| row.id == diff.ball_id);
+    for diff in work.iter().filter(loose) {
+        candidates::change(ui, &trying, diff, &mut fired);
+    }
+    if let Some(fired) = fired {
+        candidates::spend(model, &aim.address, fired);
     }
 }
 

@@ -1,7 +1,7 @@
 //! The menu over the box: what it shows while the draft is a slash line, and
 //! what the keys and a click on a row do.
 
-use super::super::{HINT, LEAD, NOTHING, Row, rows};
+use super::super::{HINT, LEAD, NOTHING, Row, matching};
 use crate::test_support::window::{painted, seated};
 use crate::ui::Model;
 use serde_json::json;
@@ -17,7 +17,7 @@ fn the_menu_stands_while_the_draft_is_a_slash_line() {
     model.draft = LEAD.to_string();
     let text = painted(&mut model);
     assert!(text.contains(HINT), "{text}");
-    for row in rows(&model) {
+    for row in matching(&model, "/") {
         for said in [row.typed().as_str(), row.summary] {
             assert!(text.contains(said), "{said}:\n{text}");
         }

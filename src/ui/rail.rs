@@ -125,6 +125,9 @@ fn body(ui: &mut egui::Ui, model: &mut Model, rail: Rail) {
                 .id_salt(rail.name())
                 .auto_shrink(false)
                 .show(ui, |ui| {
+                    // **The rail names its pane**: floating, the history is
+                    // a settings page and the breadcrumb is its head.
+                    crate::ui::overlay::name(ui, crate::ui::trail::WORD);
                     let _ =
                         crate::ui::trail::render(ui, model) || crate::ui::clear::render(ui, model);
                 });

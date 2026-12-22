@@ -25,8 +25,11 @@ use crate::ui::{Model, PriceTable, theme};
 
 /// **The word typed after the slash** that opens it (`crate::ui::slash`).
 pub const WORD: &str = "prices";
-/// The pane's own heading.
-pub const HEADING: &str = WORD;
+/// What the page is about: the tree row's help, the menu's sentence, and
+/// what the settings' search reads.
+pub const ABOUT: &str = "what each model costs, and the ceiling on what a conversation may spend";
+/// **The rows the settings' search finds on this page.**
+pub const ROWS: [(&str, &str); 3] = [(CEILING, SET_HELP), (WHO, WHO_HELP), (RATES, RATES_HELP)];
 /// What it says before any channel has answered.
 pub const NOT_ANSWERED: &str = "waiting for the server's answer";
 /// The heads, and the rows under them.
@@ -68,24 +71,18 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
     if !model.pricing() {
         return false;
     }
-    crate::ui::overlay::name(ui, HEADING);
     let tables = model.pricing.tables.clone();
     if tables.is_empty() {
         theme::paint::empty(ui, NOT_ANSWERED);
         return true;
     }
     let many = model.roster.len() > 1;
-    egui::ScrollArea::vertical()
-        .id_salt(HEADING)
-        .auto_shrink(false)
-        .show(ui, |ui| {
-            for table in &tables {
-                if many {
-                    theme::paint::section(ui, &crate::ui::roster::header(&table.channel));
-                }
-                section(ui, model, table);
-            }
-        });
+    for table in &tables {
+        if many {
+            theme::paint::section(ui, &crate::ui::roster::header(&table.channel));
+        }
+        section(ui, model, table);
+    }
     true
 }
 

@@ -38,24 +38,28 @@ use crate::reply::ops::{CLEAN, OpRow};
 use crate::ui::{Model, theme};
 
 /// **The word typed after the slash** that opens it (`crate::ui::slash`).
-pub const WORD: &str = "trail";
+pub const WORD: &str = "history";
+/// What the page is about: the tree row's help, the menu's sentence, and
+/// what the settings' search reads.
+pub const ABOUT: &str =
+    "command history: every command run on every server, the ones that failed, clearing it";
+/// **The rows the settings' search finds on this page.**
+pub const ROWS: [(&str, &str); 2] = [(ALARMS, ACK_HELP), (HISTORY, OPEN_HELP)];
 /// The word on the control that appends the operator's watermark.
 pub const ACK: &str = "acknowledge all";
 /// The two rows over the trail.
-pub const ALARMS: &str = "alarms";
-pub const HISTORY: &str = "history";
+pub const ALARMS: &str = "failed commands";
+pub const HISTORY: &str = "command history";
 /// What the acknowledge does.
 pub const ACK_HELP: &str = "marks every failed command seen; the history keeps them";
 /// What `cut every trail…` does.
 pub const OPEN_HELP: &str = "deletes this history on every server; it asks before it does";
-/// The pane's own heading.
-pub const HEADING: &str = WORD;
 /// What it says before any channel has answered.
 pub const NOT_ANSWERED: &str = "waiting for the server's answer";
 /// What it says once they have and nothing has. A fact about the servers, and
 /// the one empty state here that is not a wait.
 pub const NOTHING: &str =
-    "nothing has been done here yet — every act, from any window or box, lands here";
+    "no command has run yet — every one, from any window or box, is listed here";
 
 /// **Whether every channel that answered answered nothing** — the one reading
 /// of these rows this pane makes, and it is about the trail rather than about
@@ -71,7 +75,6 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
     if !model.trailing() {
         return false;
     }
-    crate::ui::overlay::name(ui, HEADING);
     // **The watermark is a control on the pane and not on a row**, because
     // that is what the op is: `ack` takes no address at all and appends one
     // line every failure-derived alarm reads past (bl-b8f7). It is offered
@@ -106,26 +109,17 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
     // One scroll for every section, and the heading above it fixed — the shape
     // every pane here keeps, for the reason the tuning pane states: a pane cut
     // off mid-row says nothing about having been cut.
-    egui::ScrollArea::vertical()
-        .id_salt(HEADING)
-        .auto_shrink(false)
-        .show(ui, |ui| {
-            for section in &trails {
-                // **A section that answered nothing is silent, not a sentence**
-                // — the queue's own rule: the union is the subject, and a
-                // header over a blank for every quiet server would bury the
-                // rows this pane exists for.
-                if section.rows.is_empty() {
-                    continue;
-                }
-                if many {
-                    theme::paint::section(ui, &crate::ui::roster::header(&section.channel));
-                }
-                for row in &section.rows {
-                    crossed(ui, row);
-                }
-            }
-        });
+    for section in &trails {
+        if section.rows.is_empty() {
+            continue;
+        }
+        if many {
+            theme::paint::section(ui, &crate::ui::roster::header(&section.channel));
+        }
+        for row in &section.rows {
+            crossed(ui, row);
+        }
+    }
     true
 }
 

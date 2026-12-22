@@ -19,7 +19,7 @@ use serde_json::{Value, json};
 /// are** — of the aimed workspace, because every one of the pane's seven ops names
 /// a workspace.
 #[test]
-fn the_fleet_pane_s_two_reads_stand_only_while_it_is_open() {
+fn the_agents_page_s_read_stands_only_while_it_is_open() {
     let scratch = Scratch::new();
     let server = wired(
         &scratch,
@@ -34,7 +34,6 @@ fn the_fleet_pane_s_two_reads_stand_only_while_it_is_open() {
             vec![json!({"ok": true, "kind": "roles", "rows": []})],
             vec![json!({"ok": true, "kind": "providers", "rows": []})],
             vec![json!({"ok": true, "kind": "science", "rows": []})],
-            vec![json!({"ok": true, "kind": "work-diff", "rows": []})],
         ],
     );
     let own = Channel {
@@ -73,10 +72,9 @@ fn the_fleet_pane_s_two_reads_stand_only_while_it_is_open() {
             "roles",
             "providers",
             "science",
-            "work-diff",
         ]
     );
     link.settle(&mut model);
     assert_eq!(model.attempts, Some(Vec::new()), "the attempts are filed");
-    assert_eq!(model.work, Some(Vec::new()), "what changed is filed");
+    assert_eq!(model.work, None, "what changed stands with the balls page");
 }

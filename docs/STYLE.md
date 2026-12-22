@@ -313,7 +313,7 @@ line per fact, in `INK_WEAK` under that; whatever acts on it at the right
 end, laid right to left; a hairline beneath. Under `STACK` (400) the controls
 stand under the words, same order, same edge. It is the settings page's row,
 and every listing and every form in a covering pane or a settings page is
-made of it: `/fleet`, `/board`, `/attention`, `/trail`, `/prices`, roles,
+made of it: balls, agents, history, prices, the attention pane, roles,
 machines, connections, invites and doctor. A **section** is `L` of air, its
 word in `INK_WEAK`, and the hairline its first item stands on. Three
 consequences: a box has a label beside it and never only a placeholder; a
@@ -416,6 +416,19 @@ unreadable answer, `Annotation` for a note — with no fill and no box, in the
 rule's state slot, or whole and wrapped just above the rule where the slot
 cannot hold it beside every fact (§2); Esc dismisses it.
 
+**The words on the glass say what the thing is** (bl-a423; DESIGN §4.48
+item 10). No label, help sentence, heading, empty state or menu summary says
+*fleet*, *board*, *trail*, *drone*, *watcher*, *standing*, *disband* or
+*arm*: the glass says **agents**, **balls**, **command history** and
+**checker** (the cheap model that reads what the agents do), and a
+destructive act is *confirmed*, not armed. The wire's op names and the
+code's identifiers keep theirs; text a server sends is painted verbatim and
+is the server's to fix. **A settings page has no head of its own**: the
+breadcrumb is its head, a Workspace page's first line is the workspace it is
+about (`Model::place`) in `INK_WEAK`, and it takes the page's width — the
+command history included, which is a narrow pane only where the advanced
+mode docks it.
+
 **The conversation's pane** (DESIGN §4.53): at the window's right where
 there is room for it, floating where there is not. Its head is one line —
 the tabs `files` and `activity` as weak words, the standing one in `INK`
@@ -430,7 +443,7 @@ list: `back to the list` in weak ink, the file's name in `INK`, then either
 weak sentence saying why there is neither; the text below is monospace on
 the pane's ground, wrapped, the only part that scrolls.
 
-**A covering pane** (queue, trail, offers and the rest): the
+**A covering pane** (queue, offers and the rest): the
 pane's heading, its subject line one step weaker, its close as a control at
 the right of that line, and sections separated by `L` of space and a
 `HAIRLINE` — never by a framed group.

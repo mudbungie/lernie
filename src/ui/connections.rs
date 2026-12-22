@@ -24,7 +24,8 @@ pub const ABOUT: &str = "Every server this seat can reach. Each connection is fo
      on this machine: a key, a certificate, the server's anchors and its address.";
 /// The first click, before the entry's name.
 pub const REMOVE: &str = "remove";
-pub const REMOVE_HELP: &str = "arms removing this connection; nothing is deleted until confirmed";
+pub const REMOVE_HELP: &str =
+    "asks before removing this connection; nothing is deleted until confirmed";
 /// What the armed entry says before the second click.
 pub const WARNING: &str = "Deletes this box's key and certificate for this server. The server \
      still lists this box until an operator there removes it, and joining again takes a new \

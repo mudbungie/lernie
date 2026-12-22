@@ -155,7 +155,8 @@ pub(crate) fn boarded() -> Model {
                 },
             ],
         }],
-        holding: Some(vec![bound("bl-1")]),
+        holding: Some(vec![bound("bl-1"), bound("bl-2")]),
+        work: Some(super::fleet::changes()),
         marks: Some("balls/tasks".to_owned()),
         ..seated()
     }

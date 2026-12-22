@@ -137,17 +137,16 @@ pub struct Model {
     /// it by, and because one block serves two subjects — a ball that does not
     /// exist yet, and one this workspace holds.
     pub authoring: Option<Authoring>,
-    /// **The fleet pane, while it is open** — the thirteenth covering pane,
-    /// and the fifth whose subject is the aimed workspace (`fleet`; DESIGN §4.33).
-    /// A struct rather than a flag because three of its five acts carry a word
-    /// nothing on the glass can derive, and because it holds the workspace it was
-    /// opened on rather than following the aim.
+    /// **The agents page, while it is open** (`fleet`; DESIGN §4.33): the
+    /// words three of its acts carry, and the workspace it was opened on.
     pub fleet: Option<Fleet>,
     /// **The aimed workspace's delivery attempts**, or `None` while nobody has been
     /// answered — the one-option reading [`Self::roles`] gets (`fleet`).
     pub attempts: Option<Vec<crate::reply::science::Attempt>>,
-    /// **What its agents changed**, on the same standing (`fleet`).
+    /// **What its agents changed**, standing with the balls page (`fleet`).
     pub work: Option<Vec<crate::reply::diff::Diff>>,
+    /// The words the acts on a finished change carry (`fleet`; §4.36).
+    pub trying: super::Trying,
     /// **What each channel last said it answers to** — the same per-channel
     /// reading, one noun over (`window`; bl-40ec).
     pub pages: Vec<Pages>,

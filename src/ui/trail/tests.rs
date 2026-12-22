@@ -1,7 +1,7 @@
 //! The trail pane: the three emptinesses, every sentence a row can carry, and
 //! the control that opens it.
 
-use super::{HEADING, NOT_ANSWERED, NOTHING, WORD, headline, output, provenance, standing};
+use super::{NOT_ANSWERED, NOTHING, WORD, headline, output, provenance, standing};
 use crate::paint_probe::frame::Window;
 use crate::test_support::window::{click, escape, own, painted, seated, trailed, trailing};
 use crate::ui::{Model, Trail};
@@ -15,7 +15,7 @@ fn the_word_opens_the_pane() {
     assert!(crate::ui::slash::fire(&mut model, WORD, ""));
     assert!(model.trailing(), "the control opened nothing");
     let glass = painted(&mut model);
-    assert!(glass.contains(HEADING), "{glass}");
+    assert!(glass.contains(WORD), "{glass}");
 }
 
 /// **The three emptinesses are three sentences.** Nobody has answered, the

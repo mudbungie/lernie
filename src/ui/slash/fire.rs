@@ -119,7 +119,7 @@ pub fn wanting(model: &Model, word: &str, rest: &str) -> Option<String> {
             let name = model.name_of(model.conversation.as_deref()?);
             (rest.trim() != name).then(|| {
                 format!(
-                    "{LEAD}{DELETE} is armed by the conversation's own name — {LEAD}{DELETE} {name}"
+                    "{LEAD}{DELETE} is confirmed by the conversation's own name — {LEAD}{DELETE} {name}"
                 )
             })
         }

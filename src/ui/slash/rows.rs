@@ -194,8 +194,8 @@ fn workspace_rows(pinned: bool, out: &mut Vec<Row>) {
     out.push(
         Row::new(
             crate::ui::fleet::WORD,
-            "run this workspace's balls and watch them",
-            &[verbs::SCIENCE.word, verbs::WORK_DIFF.word],
+            crate::ui::fleet::ABOUT,
+            &[verbs::SCIENCE.word],
         )
         .paged(),
     );
@@ -241,7 +241,7 @@ fn window_rows(out: &mut Vec<Row>) {
     out.push(
         Row::new(
             crate::ui::trail::WORD,
-            crate::verbs::doors::OPS.summary,
+            crate::ui::trail::ABOUT,
             &[verbs::OPS],
         )
         .paged(),
@@ -249,12 +249,13 @@ fn window_rows(out: &mut Vec<Row>) {
     out.push(
         Row::new(
             crate::ui::board::WORD,
-            "the balls every server holds, and this workspace's",
+            crate::ui::board::ABOUT,
             &[
                 verbs::BALLS.word,
                 verbs::BOARD.word,
                 verbs::WORKSPACE_BALLS.word,
                 verbs::MARKS.word,
+                verbs::WORK_DIFF.word,
             ],
         )
         .paged(),
@@ -262,7 +263,7 @@ fn window_rows(out: &mut Vec<Row>) {
     out.push(
         Row::new(
             crate::ui::prices::WORD,
-            said(verbs::PRICES.word),
+            crate::ui::prices::ABOUT,
             &[verbs::PRICES.word, verbs::PROVIDERS.word],
         )
         .paged(),

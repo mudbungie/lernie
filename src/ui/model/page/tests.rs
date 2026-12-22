@@ -5,10 +5,10 @@ use super::{Group, Page};
 use crate::test_support::window::seated;
 use crate::ui::{Lookup, Model};
 
-/// **Twelve pages, three groups, every label distinct**, and each group's pages
+/// **Sixteen pages, three groups, every label distinct**, and each group's pages
 /// are exactly the ones that name it.
 #[test]
-fn the_tree_is_twelve_pages_under_three_groups_with_distinct_labels() {
+fn the_tree_is_sixteen_pages_under_three_groups_with_distinct_labels() {
     let labels: std::collections::BTreeSet<_> = Page::ALL.iter().map(|page| page.label()).collect();
     assert_eq!(labels.len(), Page::ALL.len());
     let grouped: Vec<Page> = Group::ALL.into_iter().flat_map(Group::pages).collect();
@@ -47,6 +47,21 @@ fn the_page_is_read_off_the_panes_own_fields() {
     model.begin_offers();
     assert_eq!(model.page(), Some(Page::Offers));
     model.escape();
+    for (word, page) in [
+        (crate::ui::board::WORD, Page::Balls),
+        (crate::ui::fleet::WORD, Page::Agents),
+        (crate::ui::trail::WORD, Page::History),
+        (crate::ui::prices::WORD, Page::Prices),
+    ] {
+        assert!(crate::ui::slash::fire(&mut model, word, ""), "/{word}");
+        assert_eq!(model.page(), Some(page));
+        assert_eq!(page.word(), Some(word));
+        model.escape();
+    }
+    model.begin_trail();
+    model.begin_clearing();
+    assert_eq!(model.page(), Some(Page::History), "at either depth");
+    model.uncover();
     model.lookup = Some(Lookup::Settings(Page::Register));
     assert_eq!(model.page(), Some(Page::Register));
     model.lookup = Some(Lookup::Commands);
@@ -66,7 +81,12 @@ fn a_page_is_offered_exactly_while_its_word_is() {
     for page in Page::ALL {
         let expected = !matches!(
             page,
-            Page::Roles | Page::Providers | Page::Config | Page::Clients | Page::Offers
+            Page::Roles
+                | Page::Providers
+                | Page::Config
+                | Page::Clients
+                | Page::Offers
+                | Page::Agents
         );
         assert_eq!(bare.offers(page), expected, "{page:?} with nothing aimed");
     }
@@ -108,4 +128,24 @@ fn the_mark_reopens_the_last_page_or_look() {
     };
     bare.reopen_settings();
     assert_eq!(bare.page(), Some(Page::default()));
+}
+
+/// **A workspace's gear opens the settings aimed at that workspace**: the
+/// aim moves first, so the page that opens is about it — and what was held
+/// about the workspace left goes with it.
+#[test]
+fn a_workspace_s_settings_open_aimed_at_that_workspace() {
+    let there = seated().aim.expect("seated is aimed");
+    let mut model = Model {
+        aim: None,
+        ..seated()
+    };
+    model.trying.goal = "typed about nothing".to_owned();
+    assert!(model.open_workspace_settings(&there, Page::Agents));
+    assert_eq!(model.trying.goal, "", "the aim moved, and the drafts went");
+    assert_eq!(model.aim.as_ref(), Some(&there));
+    assert_eq!(model.page(), Some(Page::Agents));
+    assert_eq!(model.fleet.as_ref().map(|held| &held.at), Some(&there));
+    assert!(model.open_workspace_settings(&there, Page::Balls));
+    assert_eq!(model.page(), Some(Page::Balls));
 }

@@ -46,13 +46,13 @@ pub const CLOSE: &str = "leave it staged";
 /// What the controls do.
 pub const PICK_HELP: &str = "reads this proposal whole, below";
 pub const CLOSE_HELP: &str = "puts the proposal down; it stays staged on the server";
-pub const VERDICT_HELP: &str = "settles the proposal with this verdict; the id above arms it";
+pub const VERDICT_HELP: &str = "settles the proposal with this verdict; the id above confirms it";
 /// What the arming box asks for.
 pub const ARM: &str = "the proposal's own id";
 /// What it says while the box does not hold that id.
-pub const NOT_ARMED: &str = "not armed — type the id above, exactly";
+pub const NOT_ARMED: &str = "not confirmed — type the id above, exactly";
 /// What it says once it does.
-pub const ARMED: &str = "armed";
+pub const ARMED: &str = "confirmed";
 /// What it says once a verdict has been asked for.
 pub const ASKED: &str = "asked — waiting for the server";
 /// What each verdict does, said before it is offered.

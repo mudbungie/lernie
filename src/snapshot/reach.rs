@@ -60,7 +60,7 @@
 
 use crate::ui::{
     Model, Page, board, clients, commands, config, doctor, find, fleet, keys, login, offers,
-    prices, queue, records, theme, trail, tuning, unmake,
+    prices, records, theme, trail, tuning, unmake,
 };
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
@@ -91,13 +91,10 @@ struct Covered {
     heading: &'static str,
 }
 
-/// **The fifteen panes this walk visits.** Every one is two gestures from the
-/// box: the word, and Escape back out.
-const PANES: [Covered; 15] = [
-    Covered {
-        word: queue::WORD,
-        heading: queue::HEADING,
-    },
+/// **The fourteen panes this walk visits.** Every one is two gestures from
+/// the box: the word, and Escape back out. The attention pane is not among
+/// them: its word left the menu (DESIGN §4.48 item 10).
+const PANES: [Covered; 14] = [
     Covered {
         word: tuning::WORD,
         heading: Page::Roles.label(),
@@ -112,7 +109,7 @@ const PANES: [Covered; 15] = [
     },
     Covered {
         word: fleet::WORD,
-        heading: fleet::HEADING,
+        heading: Page::Agents.label(),
     },
     Covered {
         word: unmake::WORD,
@@ -120,11 +117,11 @@ const PANES: [Covered; 15] = [
     },
     Covered {
         word: trail::WORD,
-        heading: trail::HEADING,
+        heading: Page::History.label(),
     },
     Covered {
         word: board::WORD,
-        heading: board::HEADING,
+        heading: Page::Balls.label(),
     },
     Covered {
         word: commands::WORD,
@@ -140,7 +137,7 @@ const PANES: [Covered; 15] = [
     },
     Covered {
         word: prices::WORD,
-        heading: prices::HEADING,
+        heading: Page::Prices.label(),
     },
     Covered {
         word: records::WORD,

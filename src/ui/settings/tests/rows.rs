@@ -146,6 +146,23 @@ fn the_search_finds_rows_across_every_page() {
     assert_eq!(found[0].label, PINNED);
     assert!(hits("roles").iter().any(|hit| hit.page == Page::Roles));
     assert!(hits("nothing says this").is_empty());
+    // **The four pages that were panes are found, and their fixed rows.**
+    for (needle, page) in [
+        ("balls", Page::Balls),
+        ("attempts per ball", Page::Balls),
+        ("a new ball", Page::Balls),
+        ("checker model", Page::Agents),
+        ("agents at once", Page::Agents),
+        ("failed commands", Page::History),
+        ("command history", Page::History),
+        ("spend ceiling", Page::Prices),
+        ("rates", Page::Prices),
+    ] {
+        assert!(
+            hits(needle).iter().any(|hit| hit.page == page),
+            "{needle:?} finds nothing on {page:?}"
+        );
+    }
 }
 
 /// **Typing in the box stands the hits where the page was, and picking one

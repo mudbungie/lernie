@@ -3123,6 +3123,8 @@ sentence in two places is two sentences).
 
 ### 4.27 The trail: the server's own record, and the classification that crosses (bl-4c48)
 
+*Amended by §4.48 item 10: this is the settings page **history** (`/history`) where it floats, and the glass says* command history *and* failed commands.
+
 `src/reply/ops.rs`, `src/verbs/trail.rs`, `src/ui/trail.rs`,
 `src/ui/model/trail.rs`. **The ninth covering pane, and the fourth whose
 subject is every channel rather than a focus.** It answers a question this seat
@@ -3526,6 +3528,8 @@ both lines left `parity.toml` in the commit that painted them.
 
 ### 4.31 The ball pane: the board, the bindings, and what a workspace holds (bl-d2af)
 
+*Amended by §4.48 item 10: this is the settings page **balls** (`/balls`), and the acts on a finished change (§4.36) are on its rows.*
+
 `src/reply/balls.rs`, `src/reply/board.rs`, `src/reply/spend.rs`,
 `src/verbs/balls.rs`, `src/ui/board.rs`, `src/ui/board/rows.rs`,
 `src/ui/board/workspace.rs`, `src/ui/model/board.rs`. **The twelfth covering
@@ -3701,6 +3705,8 @@ would dissolve the constraint rather than pay it.
 
 ### 4.33 The fleet: running a workspace's balls, watching them, and what they changed (bl-a43a)
 
+*Amended by §4.48 item 10: this is the settings page **agents** (`/agents`); the glass says* agents *and* checker*, and what the agents changed is on the balls page.*
+
 `src/reply/diff.rs`, `src/reply/science.rs`, `src/verbs/fleet.rs`,
 `src/ui/fleet.rs`, `src/ui/fleet/rows.rs`, `src/ui/model/fleet.rs`. **The
 thirteenth covering pane, and the fifth whose subject is the aimed workspace.** It
@@ -3825,6 +3831,8 @@ an act just performed. Being there is also what makes it dismissible: an act is 
 re-post on a beat.
 
 ### 4.35 The trail's two acts: the fan is the reading, and the cut is a place (bl-b8f7)
+
+*Amended by §4.48 item 10: both acts are on the **history** page, and the cut is said as* clear*.*
 
 `src/verbs/trail.rs`, `src/ui/trail.rs`, `src/ui/clear.rs`,
 `src/ui/model/trail.rs`. §4.27 landed the trail's read and left its two acts,
@@ -4033,6 +4041,8 @@ an array of objects and each is a picker this pane does not have;
 amending form stays unbuilt beside them: a tracking branch is not a ball.
 
 ### 4.36 The n-candidate path: spread one obligation, accept one, release the rest (yog's VISION §4.10; bl-8ffa)
+
+*Amended by §4.48 item 10: the three acts are painted on the balls page, on the row of the ball each change belongs to; their words are `Model::trying`.*
 
 `src/verbs/candidates.rs`, `src/ui/model/start/spread.rs`,
 `src/ui/fleet/candidates.rs`, `src/ui/model/fleet.rs`, `src/reply/start.rs`,
@@ -4683,6 +4693,8 @@ and a dial is each endpoint in turn.
 
 
 ### 4.41 The prices pane and the ledger column: what the world is charged (yog REMOTE §9.23; bl-9111)
+
+*Amended by §4.48 item 10: the pane is the settings page **Servers › prices**.*
 
 `src/reply/prices.rs`, `src/reply/spend.rs`, `src/verbs/prices.rs`,
 `src/verbs/doors.rs`, `src/cli/prices.rs`, `src/seat/aimed.rs`, `src/ui/prices.rs`,
@@ -6790,7 +6802,8 @@ bar* is §4.42 item 11's rule, re-homed (item 4). *A Bot* is defined in item
      only), *bar* (linger, ease, the two widths, pin, dock, confirm), the
      mode (item 8);
    - **Workspace** — *roles* (`/roles`), *providers* (`/login`), *config*
-     (`/config`), *clients* (`/clients`);
+     (`/config`), *clients* (`/clients`) — and, since item 10, *balls*,
+     *agents* and *history*;
    - **Servers** — *connections* (every channel this box holds, and
      removing an entry; §4.52, added bl-6f3c), *register* (this box joining
      a server; §4.50, added bl-fb7f), *offers* (`/offers`; §4.51, replacing the enrollment's door,
@@ -7028,6 +7041,81 @@ bar* is §4.42 item 11's rule, re-homed (item 4). *A Bot* is defined in item
    fact of its own: an unanswered rest rides `attention` until it is
    acknowledged, and nothing says a reply arrived since this seat last
    looked. *Ever had sub-agents* is read as *has any listed now*.
+
+10. **Four more panes are pages, and the glass drops the metaphors**
+   (bl-a423, under bl-bbfa; amending item 7, §4.27, §4.31, §4.33,
+   §4.35, §4.36 and §4.41; `src/ui/model/page.rs`, `src/ui/settings.rs`).
+   The ruling: balls, running agents on ready balls and the command history
+   belong under a workspace's own gear, prices and the spend ceiling beside
+   the connections, and no label says *fleet*, *board*, *trail*, *drone*,
+   *watcher*, *standing*, *disband* or *arm*. So the tree is now:
+   - **Workspace** — *roles*, *providers*, *config*, *clients*, then
+     **balls** (`/balls`, §4.31 and §4.35's five acts: every ball, the
+     workspace's own, filing and acting on one), **agents** (`/agents`,
+     §4.33: start and stop agents on a project's ready balls, how many at
+     once, the checker model that reads what they do, reading agent
+     inboxes, and the delivery attempts) and **history** (`/history`,
+     §4.27 and §4.35: every command run, the failed ones, acknowledge,
+     clear);
+   - **Servers** — *connections*, *register*, *offers*, *doctor*, then
+     **prices** (`/prices`, §4.41: price a model, the spend ceiling).
+   Each page's body is the pane's own `render`, with its overlay head and
+   its inner scroll removed: the breadcrumb is the head and the page's one
+   scroll is the overlay's. Which page stands is still derived
+   (`Model::page`): *agents* while `Model::fleet` is held, *history* while
+   `Model::trail` is, *balls* and *prices* on `Lookup::Board` and
+   `Lookup::Pricing` — the fields the standing reads already key on, so no
+   read moved but one (below).
+   - **The words.** `/board`, `/fleet` and `/trail` are gone, not aliased:
+     a menu that narrows as it is typed has no use for a word it does not
+     list, and a hidden alias is a metaphor kept alive. *The fleet* is
+     **agents**, *the watcher* is **the checker**, *the trail* is the
+     **command history**, *alarms* are **failed commands**, *cut* is
+     **clear**, and an act that asked to be *armed* by a typed name or id
+     is **confirmed** by it. Module names, wire ops and the terminal's verb
+     table (`lernie fleet`, `lernie clear-trail`) keep theirs: they are the
+     protocol's, and yog mints those.
+   - **What a finished change earns is on its ball** (amending §4.36).
+     *Deliver this one*, *discard it* and *try it N ways* left the agents
+     page for the balls page: a ball this workspace holds carries its own
+     claim's change under its cost and the spread beside *act on it…*; each
+     candidate is a row beneath its ball with its two acts; a change to a
+     ball the listing does not hold stands after the held ones. The three
+     words those acts carry (attempts per ball, goal, delivery subject) are
+     rows over the balls, laid only while something has changed, and are
+     `Model::trying` — held beside the page, dropped when the aim moves.
+     So `work-diff` stands with `Open::Board` now and `science` alone with
+     `Open::Fleet`.
+   - **The command history is a page where it floats, and the branch
+     rail's where it is docked** (item 8 and §4.53 stand). Floating, it
+     takes the page's width under the breadcrumb; in the advanced mode with
+     room it is the branch rail still, under its own name line, and the
+     overlay answers for it only while it floats (`Model::page`) — the
+     arrangement the config pane had before §4.53. One pane, two homes, one
+     query.
+   - **A workspace's gear opens here.** `Model::open_workspace_settings(aim,
+     page)` moves the aim and turns to the page, so every Workspace page is
+     about the workspace whose gear was pressed; *balls* and *agents* say
+     which at their head (`Model::place`), as the four before them do. The
+     history does not: `ops` names no workspace, its rows are every
+     server's, and a workspace's name over them would misdescribe them.
+   - **The search finds them**: the four pages by label and sentence, and
+     each page's fixed rows (its own `ROWS`) — a project, agents at once,
+     the checker model, attempts per ball, the spend ceiling. Rows the wire
+     sends are still not indexed.
+   - **`/attention` is off the menu, and its pane is a leftover** (amending
+     §4.19). The `!` on a chat's row is what says something waits. The
+     word no longer completes or fires from the box (`slash::matching`),
+     but its row stays in the table, and the pane, its read and
+     `Model::waiting` stay with it, while two doors still fire it: the
+     rule's waiting count and the switcher's (the bar's page row went
+     with item 9). Each goes
+     with the lane that owns its door; the pane and its state go with the
+     last of them.
+   - **What the server still says in the old words** is painted verbatim
+     and is an ask on the server, not a rewrite here: the `board` answer's
+     per-loop `label` (as in *4/4 drones · tick 1m · last 30s ago*), and
+     each server's own verb summaries on `/commands`.
 
 **The order it lands in**, each its own ball under bl-7942 and judged on
 the probe display beside the baseline: the tones (3) first, since every
@@ -7466,7 +7554,7 @@ unrelated panes on it by turns.
 | `src/verbs/prices.rs` | the money ops (§4.41): `prices` as a row, `price` and `ceiling` as typed doors because their figures are numbers that may be absent, and the one reading of a typed rate or bound as a JSON number. | ~120 |
 | `src/reply/prices.rs` | the price table, the bound and the world's spend against it (§4.41) — rates held as JSON numbers so they read back as written. | ~110 |
 | `src/cli/prices.rs` | `price` and `ceiling` as argv spells them: a word that is not a number refused here with the door's usage, and the trailing `--on <channel>` read off. | ~75 |
-| `src/ui/prices.rs` | the prices pane (§4.41): each channel's table, its bound and spend, and the acts addressed down that channel, each disabled with its reason. | ~150 |
+| `src/ui/prices.rs` | the *prices* page (§4.41; §4.48 item 10): each channel's table, its bound and spend, and the acts addressed down that channel, each disabled with its reason. | ~150 |
 | `src/ui/model/pricing.rs` | the prices pane between frames: the per-channel tables, the four draft boxes, the roster check and the four acts. | ~180 |
 | `src/ui/commands.rs` | the commands pane (§4.21): what this window takes first — the menu's rows and the keys read off `keys::BINDINGS` (§4.46 item 3) — then one section per channel of what that server answers to, each row's line, sentence, page and classification. | ~110 |
 | `src/ui/find.rs` | the find pane (§4.21): the needle, the act that is disabled until there is one, the hits, and the standing sentence saying why none of them can be aimed at (yog bl-ef16). | ~150 |
@@ -7516,8 +7604,8 @@ unrelated panes on it by turns.
 | `src/ui/tuning/offers.rs` | what a provider row offers, on the tuning pane (§4.17): the error-accent mark on a row whose model its provider's listing lacks, and the offered ids under the editor, each filling the model field. Split from `tuning.rs` on the read's seam — `roles` there, `models` here. | ~55 |
 | `src/ui/model/tuning/offers.rs` | the offerings between frames (§4.17): which provider rows the pane asks, each stamped answer filed under its row, and the one fact a listing in hand supports — absence is not evidence. | ~70 |
 | `src/ui/queue.rs` | the decision queue (§4.19): the union across channels, a section a server (bl-52d2), every line a row can carry with the flag leading, the acknowledgement — `seen`, the row's one act since no call parks (§4.34; bl-72a4) — and the way out to the conversation. | ~185 |
-| `src/ui/clear.rs` | the place a trail is cut in (§4.35): the servers the cut reaches, named; the way out first; and the act last, with no arming because the wire offers no field to arm on. | ~100 |
-| `src/ui/trail.rs` | the trail (§4.27): the union across channels, what ran and how it ended in the server's words, and the standing that is silence for a clean run and its own word for every other. | ~150 |
+| `src/ui/clear.rs` | the place the command history is cleared in (§4.35), on the *history* page: the servers the clearing reaches, named; the way out first; and the act last, with no confirming word because the wire offers no field to confirm on. | ~100 |
+| `src/ui/trail.rs` | the *history* page (§4.27; §4.48 item 10): the union across channels, what ran and how it ended in the server's words, and the standing that is silence for a clean run and its own word for every other. | ~150 |
 | `src/ui/records.rs` | the pane's `activity` tab (§4.18, §4.53): the halves in order, every empty state its own sentence, every line a pure function beside the paint. The halves are files of their own (§4.29, §4.30). | ~275 |
 | `src/ui/records/spine.rs` | the pane's third half (§4.29): the governing commit, the notches, the cards off them, and the one fork control an operable notch carries. | ~180 |
 | `src/ui/records/workflow.rs` | the workflow mark on the governing half (§4.29, REMOTE §9.24): its three renderings, one `workflow` control per lineage the workspace holds, and the clear where a mark is read. | ~85 |
@@ -7533,20 +7621,20 @@ unrelated panes on it by turns.
 | `src/reply/balls.rs` | the balls themselves — the whole box's binding table and its three absences, one workspace's own balls with the figure that is required there and nowhere else, and the branch a workspace tracks its tasks on (§4.31). | ~110 |
 | `src/verbs/balls.rs` | the balls family as rows: four reads — two naming no workspace and two naming one, a division read off the parameters rather than listed twice — and the three acts that claim, release and deliver a ball; `marks` is here as its READ, the amending form being a write with a confirmation to design (§4.31, §4.35). | ~175 |
 | `src/verbs/balls/edit.rs` | the two authoring acts, which can never be rows: `create`'s body and each of `update`'s three may be ABSENT, and an empty string asks upstream to blank a field nobody touched (§4.35). | ~105 |
-| `src/ui/board.rs` | the ball pane (§4.31): the union across channels, the aimed workspace's section between its two halves, the two emptinesses that are the union's rather than the workspace's, and the claim offered on a row nobody holds (§4.35). | ~200 |
+| `src/ui/board.rs` | the *balls* page (§4.31; §4.48 item 10): the union across channels, the aimed workspace's section between its two halves, the two emptinesses that are the union's rather than the workspace's, and the claim offered on a row nobody holds (§4.35). | ~200 |
 | `src/ui/board/acts.rs` | the authoring block: one block with two subjects, the way out first, and the enablement that arms the one act with no undoing (§4.35). | ~205 |
 | `src/ui/board/rows.rs` | the words a board row wears — every line a pure function of the row, the loop's line being the server's own with the two facts it omits hung off it. | ~135 |
-| `src/ui/board/workspace.rs` | the aimed workspace's half: what it holds, what each cost, the branch it tracks on, four emptinesses because they are four different claims, and the two controls that open the authoring block (§4.35). | ~100 |
+| `src/ui/board/workspace.rs` | the aimed workspace's half of the balls page: what it holds, what each cost, the branch it tracks on, the controls that open the authoring block (§4.35), and what its agents changed on the row of the ball each change belongs to (§4.36; §4.48 item 10). | ~100 |
 | `src/ui/model/board.rs` | the ball pane between frames — the two per-channel unions, the workspace's two answers, and the retirement that takes the workspace half and leaves the pane (§4.31). | ~120 |
 | `src/ui/model/board/acts.rs` | what the model does with the five acts: the `--as` stamp read off the channel, the two openings, and the one door that sends down one channel (§4.35). | ~130 |
 | `src/ui/model/board/block.rs` | the block itself — what it holds, and the four gestures whose absence IS the enablement of the control that spends them (§4.35). | ~155 |
 | `src/reply/diff.rs` | what one attempt changed — the row the work diff answers with and the same row nested in every science attempt, one type because upstream has one encoder; binary read off the shape, and the patch deliberately unread (§4.32). | ~115 |
 | `src/reply/science.rs` | every delivery attempt of one workspace: what it was fired with, what it cost, what was said to it and how it ended — the outcome a token with whatever that token can say (§4.32). | ~155 |
 | `src/verbs/fleet.rs` | the fleet family — six rows and one door, the door because a cap is a number; and the file it is written in names no reply at all, because two families share one (§4.32). | ~150 |
-| `src/ui/fleet.rs` | the fleet pane (§4.33): five acts in the unmaking's order, three boxes and the two controls each holds down, and the two standing listings under them. | ~205 |
-| `src/ui/fleet/candidates.rs` | the n-attempt path on the listing that already names every value it takes (§4.36): which act a row earns, the two words and the count the three spend, and the acceptance addressed down one channel. | ~180 |
-| `src/ui/fleet/rows.rs` | the words a fleet row wears — the receipt that names its op, an attempt's lines and no others, and the churn read off the shape. | ~125 |
-| `src/ui/model/fleet.rs` | the fleet pane between frames (§4.33) — three words for its own acts and two more for the candidates' (§4.36), the receipt filed under the op that earned it, and the retirement that takes the pane and both its answers with the workspace. | ~175 |
+| `src/ui/fleet.rs` | the agents page (§4.33; §4.48 item 10): five acts in the unmaking's order, three boxes and the two controls each holds down, and the delivery attempts under them. | ~205 |
+| `src/ui/fleet/candidates.rs` | what a finished change earns (§4.36), painted by the balls page on the ball's own row: which act a row earns, the two words and the count the three spend, and the acceptance addressed down one channel. | ~180 |
+| `src/ui/fleet/rows.rs` | the words an agents-page row wears — the receipt in plain words by the op it answers, an attempt's lines and no others, and the churn read off the shape. | ~125 |
+| `src/ui/model/fleet.rs` | the agents page between frames (§4.33) — three words for its own acts, the candidates' words held beside it (`Trying`, §4.36), the receipt filed under the op that earned it, and the retirement that takes the page, its answers and the drafts with the workspace. | ~175 |
 | `src/ui/model/trail.rs` | the trail between frames — its own field at two depths (`Trailing`), the per-channel filing on the queue's own terms, with the read standing because a trail is what is happening (§4.27), and two homes (§4.48 item 8). | ~130 |
 | `src/ui/model/records.rs` | the records between frames: **the seven answers as one value** (`Records`), the door that opens the conversation's pane on its activity (§4.53), and the retirement with its subject. | ~160 |
 | `src/ui/model/spine.rs` | the pane's one draft (§4.29) — the two words a fork is composed from, why the goal is spent on firing and the role is not, and the act that spends them. | ~85 |

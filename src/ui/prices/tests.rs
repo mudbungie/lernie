@@ -6,7 +6,7 @@ mod surfaces;
 
 use serde_json::json;
 
-use super::{HEADING, LIFT, NO_ROWS, NOT_ANSWERED, PRICE, SET, UNPRICE, WORD};
+use super::{LIFT, NO_ROWS, NOT_ANSWERED, PRICE, SET, UNPRICE, WORD};
 use crate::paint_probe::frame::Window;
 use crate::test_support::window::{click, own, painted, priced};
 use crate::ui::{Model, Posted};
@@ -17,7 +17,7 @@ fn the_word_opens_the_pane() {
     let mut model = Model::default();
     assert!(crate::ui::slash::fire(&mut model, WORD, ""));
     assert!(model.pricing(), "the control opened nothing");
-    assert!(painted(&mut model).contains(HEADING));
+    assert!(painted(&mut model).contains(WORD));
 }
 
 /// **Every sentence a section says**: the bound and the spend against it, a

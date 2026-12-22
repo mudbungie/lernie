@@ -1,41 +1,42 @@
-//! **The fleet**: running a workspace's ready balls, watching what its agents do,
-//! and reading what they changed (bl-a43a; yog's `docs/REMOTE.md` §9.7).
+//! **The agents page**: running agents on a project's ready balls, the
+//! checker that reads what they do, and what each delivery attempt came to
+//! (bl-a43a; yog's `docs/REMOTE.md` §9.7). *Settings › Workspace › agents*
+//! (DESIGN §4.48 item 10); the module keeps the wire's name for it.
 //!
-//! # The thirteenth covering pane, and the fifth about the aimed workspace
+//! # Every op carries a workspace
 //!
-//! Seven ops, and every one of them carries a workspace — so this is the
-//! tuning pane's shape and not the queue's: it opens on the aimed row, its two
-//! reads stand while it is open, and it is retired when the aim moves. What it
-//! adds to the window is the one thing the seat could see happening and could
-//! not cause: until it landed, a workspace could be watched and never run.
+//! So this is the tuning page's shape: it opens on the aimed workspace, its
+//! read stands while it is open, and it is retired when the aim moves.
 //!
-//! # The naming trap is the first thing to know about this pane
+//! # Two families of op, and the glass names neither by its wire word
 //!
-//! **`fleet` and `disband` are the LOOP; `arm` and `disarm` are the
-//! MONITOR.** Two families, two settings, two carriers — and one shared reply
-//! kind between them, so no reader can tell which family an answer belongs to
-//! by looking at it. Everything here reads the **op** back instead: the poster
-//! stamps a routed receipt with the op it answers
+//! **`fleet` and `disband` start and stop the AGENTS; `arm` and `disarm`
+//! start and stop the CHECKER.** Two settings, two carriers — and one shared
+//! reply kind between them, so no reader can tell which family an answer
+//! belongs to by looking at it. Everything here reads the **op** back
+//! instead: the poster stamps a routed receipt with the op it answers
 //! (`crate::state::Said::Receipt`), the model files it under that name
-//! (`crate::ui::model::fleet`), and this pane prints the op beside the flag.
+//! (`crate::ui::model::fleet`), and this page says which of the two it was
+//! in plain words (`rows::receipt`).
 //!
 //! # Neither stopping act is armed, and that is an argument rather than a gap
 //!
 //! DESIGN §4.20's arming is for the **unmaking** — an act whose product is
-//! that its subject is gone. Neither of these is that. `disband` *"stops
-//! nothing that is running; everything already running is untouched and keeps
-//! its ball"*, and `disarm` leaves *"every verdict already recorded on the
-//! trail"*. Each is undone by doing the other thing — one `fleet` re-arms the
-//! loop, one `arm` re-raises the watch — and an arming on an act that costs a
-//! click to reverse teaches an operator to type through armings. What they get
-//! instead is the order the unmaking gets: the acts that start things first,
-//! the acts that stop them under.
+//! that its subject is gone. Neither of these is that: stopping the agents
+//! lets what is mid-ball finish, stopping the checker keeps every verdict
+//! given, and each is undone by its start.
 //!
 //! # Three boxes, because three acts carry a word nothing here can derive
 //!
 //! A cap, a project and a model. Each control stands down until its own box
 //! has something in it — §4.20's enablement rule, where the parameter is
 //! missing rather than the subject.
+//!
+//! # What a finished change earns is on the ball's own row
+//!
+//! *Deliver this one*, *discard it* and *try it N ways* act on one ball, so
+//! they stand on that ball's row of the balls page (`candidates`, painted by
+//! `crate::ui::board::workspace`), not here.
 
 use crate::ui::{Model, theme};
 
@@ -43,44 +44,46 @@ pub use candidates::{ACCEPT, GOAL_HINT, RELEASE, SPREAD, SUMMARY_HINT};
 
 pub use rows::{attempt, changed, churn, receipt};
 
-/// The three acts one obligation's attempts earn, on the listing that already
-/// names every value they need (§4.36).
-mod candidates;
+/// The three acts one ball's attempts earn, painted on the ball's own row.
+pub mod candidates;
 /// The words a row wears, each a pure function of it.
 mod rows;
 
-/// **The word typed after the slash** that opens it (`crate::ui::slash`).
-pub const WORD: &str = "fleet";
-/// The pane's own heading.
-pub const HEADING: &str = WORD;
-/// The section the loop's rows stand under, and the watcher's.
-pub const LOOP: &str = "the fleet";
-pub const WATCHER: &str = "the watcher";
+/// **The word typed after the slash** that opens it (`crate::ui::slash`),
+/// and the page's name in the settings tree.
+pub const WORD: &str = "agents";
+/// What the page is about: the tree row's help, the menu's sentence, and
+/// what the settings' search reads.
+pub const ABOUT: &str =
+    "run agents on a project's ready balls, how many at once, and the checker that reads them";
+/// The section the agents' rows stand under, and the checker's.
+pub const LOOP: &str = "running agents";
+pub const WATCHER: &str = "the checker";
 /// The project's row.
 pub const PROJECT: &str = "project";
-pub const PROJECT_HELP: &str = "whose ready balls the fleet works on";
+pub const PROJECT_HELP: &str = "whose ready balls the agents work on";
 /// What the project box asks for.
 pub const PROJECT_HINT: &str = "project name";
 /// The cap's row.
 pub const CAP: &str = "agents at once";
 pub const CAP_HELP: &str = "how many agents run at the same time, never fewer than one";
-/// The loop's row, and its two acts.
-pub const RUNNING: &str = "run it";
+/// The agents' row, and its two acts.
+pub const RUNNING: &str = "run agents";
 pub const RUNNING_HELP: &str =
     "starts that many agents on the project's ready balls; stopping lets what is mid-ball finish";
-pub const RUN: &str = "start the fleet";
-pub const DISBAND: &str = "stop the fleet";
+pub const RUN: &str = "start agents";
+pub const DISBAND: &str = "stop agents";
 /// The model's row.
-pub const MODEL: &str = "watcher model";
-pub const MODEL_HELP: &str = "a cheap model that reads what the fleet does";
+pub const MODEL: &str = "checker model";
+pub const MODEL_HELP: &str = "a cheap model that reads what the agents do";
 /// What the model box asks for.
 pub const MODEL_HINT: &str = "model id";
-/// The watcher's row, and its two acts.
-pub const WATCHING: &str = "watch the fleet";
+/// The checker's row, and its two acts.
+pub const WATCHING: &str = "check the agents";
 pub const WATCHING_HELP: &str =
-    "has that model watch the fleet and deliver what passes; verdicts already given stay";
-pub const WATCH: &str = "start watching";
-pub const DISARM: &str = "stop watching";
+    "has that model read what the agents do and deliver what passes; verdicts already given stay";
+pub const WATCH: &str = "start checking";
+pub const DISARM: &str = "stop checking";
 /// The inboxes' row, and its act.
 pub const INBOXES: &str = "agent inboxes";
 pub const SCAN: &str = "read them now";
@@ -91,9 +94,9 @@ pub const FEWER_HELP: &str = "one fewer agent at once, never below one";
 pub const MORE_HELP: &str = "one more agent at once";
 /// What the five acts do.
 pub const RUN_HELP: &str = "runs this many agents at once on the project's ready balls";
-pub const DISBAND_HELP: &str = "stops the fleet; what is mid-ball finishes";
-pub const WATCH_HELP: &str = "has this model watch the fleet and deliver what passes";
-pub const DISARM_HELP: &str = "stops the watcher";
+pub const DISBAND_HELP: &str = "stops starting agents; what is mid-ball finishes";
+pub const WATCH_HELP: &str = "has this model read what the agents do and deliver what passes";
+pub const DISARM_HELP: &str = "stops the checker";
 pub const SCAN_HELP: &str = "reads every agent's inbox now rather than on the next beat";
 /// The word on the control that raises it.
 pub const MORE: &str = "+";
@@ -101,19 +104,24 @@ pub const MORE: &str = "+";
 const BOX: f32 = 220.0;
 /// The heading over the attempts.
 pub const ATTEMPTS: &str = "delivery attempts";
-/// The heading over what changed.
-pub const CHANGES: &str = "changes waiting on you";
 /// What it says about a workspace nobody has been answered about yet.
 pub const NOT_ANSWERED: &str = "waiting for the server's answer";
-/// What it says about a workspace that answered and has none — the controls that
-/// run a fleet stand ABOVE the two sections (bl-0740).
-pub const NOTHING: &str = "nothing delivered yet — start the fleet above";
-/// What the second section says about a workspace whose agents changed nothing:
-/// its own sentence, because the two sections answer two questions.
-pub const UNCHANGED: &str = "no agent has changed a file yet";
+/// What it says about a workspace that answered and has none — the controls
+/// that start agents stand ABOVE the section (bl-0740).
+pub const NOTHING: &str = "nothing delivered yet — start agents above";
+/// **The rows the settings' search finds on this page**: each label and the
+/// sentence under it.
+pub const ROWS: [(&str, &str); 6] = [
+    (PROJECT, PROJECT_HELP),
+    (CAP, CAP_HELP),
+    (RUNNING, RUNNING_HELP),
+    (MODEL, MODEL_HELP),
+    (WATCHING, WATCHING_HELP),
+    (INBOXES, SCAN_HELP),
+];
 
-/// Paint the pane and take the clicks on it. Answers whether there was one to
-/// paint, so the shell knows whether the conversation still stands.
+/// Paint the page and take the clicks on it. Answers whether there was one
+/// to paint.
 pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
     let Some((at, said)) = model
         .fleet
@@ -122,23 +130,17 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
     else {
         return false;
     };
-    crate::ui::overlay::name(ui, HEADING);
     ui.colored_label(theme::INK_WEAK, model.place(&at));
     if let Some(said) = &said {
         ui.colored_label(theme::NOTICE, receipt(said));
     }
-    egui::ScrollArea::vertical()
-        .id_salt(HEADING)
-        .auto_shrink(false)
-        .show(ui, |ui| {
-            // **The boxes are bound to the pane's own words**, not to a copy
-            // compared afterwards: a draft is what the pane holds, so an edit
-            // is a write to it and there is no second value to disagree.
-            if let Some(envelope) = acts(ui, model, &at.address) {
-                model.post_fleet(envelope);
-            }
-            listings(ui, model);
-        });
+    // **The boxes are bound to the page's own words**, not to a copy
+    // compared afterwards: a draft is what the page holds, so an edit is a
+    // write to it and there is no second value to disagree.
+    if let Some(envelope) = acts(ui, model, &at.address) {
+        model.post_fleet(envelope);
+    }
+    listings(ui, model);
     true
 }
 
@@ -151,8 +153,8 @@ fn boxed(ui: &mut egui::Ui, text: &mut String, hint: &str) {
     );
 }
 
-/// The five acts as six rows under two heads — what the loop needs and its
-/// two acts, then the watcher's the same, then the inboxes — each row's
+/// The five acts as six rows under two heads — what the agents need and their
+/// two acts, then the checker's the same, then the inboxes — each row's
 /// control at its right end, laid right to left. Answers the gesture a click
 /// composed, if one did, because the pane's own words are borrowed for the
 /// length of the paint.
@@ -221,21 +223,11 @@ fn acts(ui: &mut egui::Ui, model: &mut Model, workspace: &str) -> Option<serde_j
     fired
 }
 
-/// The two standing reads, each under its own head with its own emptiness —
-/// and the second is where the n-candidate path lives, because its rows name
-/// every value those three acts take (`candidates`).
-fn listings(ui: &mut egui::Ui, model: &mut Model) {
+/// The standing read under its own head, with its own emptiness.
+fn listings(ui: &mut egui::Ui, model: &Model) {
     use theme::paint::{detail, empty, laid, section, title};
-    let attempts = model.attempts.clone();
-    let work = model.work.clone();
-    section(ui, CHANGES);
-    match work.as_deref() {
-        None => drop(empty(ui, NOT_ANSWERED)),
-        Some([]) => drop(empty(ui, UNCHANGED)),
-        Some(rows) => candidates::render(ui, model, rows),
-    }
     section(ui, ATTEMPTS);
-    match attempts.as_deref() {
+    match model.attempts.as_deref() {
         None => drop(empty(ui, NOT_ANSWERED)),
         Some([]) => drop(empty(ui, NOTHING)),
         Some(rows) => {

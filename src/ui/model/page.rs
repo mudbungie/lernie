@@ -1,12 +1,13 @@
 //! **The settings overlay's pages, and which one stands** (DESIGN §4.48
-//! item 7). One overlay, a tree of pages: three sections, twelve pages, and
+//! item 7). One overlay, a tree of pages: three sections, sixteen pages, and
 //! every page that used to be an overlay of its own is a page of this one.
 //!
-//! **The page is derived, not kept.** Four of the pages are the panes that
+//! **The page is derived, not kept.** Most of the pages are the panes that
 //! hold state of their own — the tuning's rows and draft, the login's
-//! following, the config's file and draft, the clients listing — and each of
+//! following, the config's file and draft, the clients listing, the agents'
+//! drafts, the command history, the balls and the prices — and each of
 //! those stands exactly while its field does, which is also what its standing
-//! read is keyed on (`crate::state::traffic::Open`). The other five hold
+//! read is keyed on (`crate::state::traffic::Open`). The rest hold
 //! nothing of their own and ride in [`Lookup::Settings`]. So [`Model::page`]
 //! is a query over state the model already held, and a second field saying
 //! which page is open would be two representations of one fact.
@@ -52,7 +53,7 @@ impl Group {
     }
 }
 
-/// **The twelve pages.**
+/// **The sixteen pages.**
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {
     /// The knob table's four pages (`crate::settings::Page`).
@@ -76,6 +77,16 @@ pub enum Page {
     Offers,
     /// `/doctor` (`crate::ui::doctor`).
     Doctor,
+    /// `/balls` (`crate::ui::board`): every ball, the workspace's own, and
+    /// the acts on one.
+    Balls,
+    /// `/agents` (`crate::ui::fleet`): running agents on a project's ready
+    /// balls, and the checker that reads what they do.
+    Agents,
+    /// `/history` (`crate::ui::trail`): every command run, and its failures.
+    History,
+    /// `/prices` (`crate::ui::prices`): what a model costs, and the ceiling.
+    Prices,
 }
 
 impl Default for Page {
@@ -85,8 +96,8 @@ impl Default for Page {
 }
 
 impl Page {
-    /// The twelve, in the tree's order.
-    pub const ALL: [Self; 12] = [
+    /// The sixteen, in the tree's order.
+    pub const ALL: [Self; 16] = [
         Self::Seat(crate::settings::Page::Look),
         Self::Seat(crate::settings::Page::Input),
         Self::Seat(crate::settings::Page::Bar),
@@ -95,18 +106,30 @@ impl Page {
         Self::Providers,
         Self::Config,
         Self::Clients,
+        Self::Balls,
+        Self::Agents,
+        Self::History,
         Self::Connections,
         Self::Register,
         Self::Offers,
         Self::Doctor,
+        Self::Prices,
     ];
 
     /// Which section it is under.
     pub const fn group(self) -> Group {
         match self {
             Self::Seat(_) => Group::Seat,
-            Self::Roles | Self::Providers | Self::Config | Self::Clients => Group::Workspace,
-            Self::Connections | Self::Register | Self::Offers | Self::Doctor => Group::Servers,
+            Self::Roles
+            | Self::Providers
+            | Self::Config
+            | Self::Clients
+            | Self::Balls
+            | Self::Agents
+            | Self::History => Group::Workspace,
+            Self::Connections | Self::Register | Self::Offers | Self::Doctor | Self::Prices => {
+                Group::Servers
+            }
         }
     }
 
@@ -122,6 +145,10 @@ impl Page {
             Self::Register => "register",
             Self::Offers => "offers",
             Self::Doctor => "doctor",
+            Self::Balls => crate::ui::board::WORD,
+            Self::Agents => crate::ui::fleet::WORD,
+            Self::History => crate::ui::trail::WORD,
+            Self::Prices => crate::ui::prices::WORD,
         }
     }
 
@@ -141,6 +168,10 @@ impl Page {
             }
             Self::Offers => "lets a new device join: mint an offer, then approve it by its word",
             Self::Doctor => "whether this box is wired, one check at a time",
+            Self::Balls => crate::ui::board::ABOUT,
+            Self::Agents => crate::ui::fleet::ABOUT,
+            Self::History => crate::ui::trail::ABOUT,
+            Self::Prices => crate::ui::prices::ABOUT,
         }
     }
 
@@ -155,6 +186,10 @@ impl Page {
             Self::Clients => Some(crate::ui::clients::WORD),
             Self::Offers => Some(crate::ui::offers::WORD),
             Self::Doctor => Some(crate::ui::doctor::WORD),
+            Self::Balls => Some(crate::ui::board::WORD),
+            Self::Agents => Some(crate::ui::fleet::WORD),
+            Self::History => Some(crate::ui::trail::WORD),
+            Self::Prices => Some(crate::ui::prices::WORD),
             Self::Seat(_) | Self::Connections | Self::Register => None,
         }
     }
@@ -184,10 +219,19 @@ impl Model {
             Some(Page::Clients)
         } else if self.showing(Listing::Offers) {
             Some(Page::Offers)
-        } else if let Some(Lookup::Settings(page)) = self.lookup {
-            Some(page)
+        } else if self.fleet.is_some() {
+            Some(Page::Agents)
+        } else if self.trail.is_some() && !self.docked() {
+            // **Docked, the history is the branch rail's** (§4.48 item 8),
+            // not a page of this overlay.
+            Some(Page::History)
         } else {
-            None
+            match self.lookup {
+                Some(Lookup::Settings(page)) => Some(page),
+                Some(Lookup::Board) => Some(Page::Balls),
+                Some(Lookup::Pricing) => Some(Page::Prices),
+                _ => None,
+            }
         }
     }
 
@@ -212,6 +256,16 @@ impl Model {
         self.uncover();
         self.lookup = Some(Lookup::Settings(page));
         true
+    }
+
+    /// **Open the settings on `page`, for the workspace at `aim`** — the
+    /// door of a workspace's own gear. The aim moves first, so every page
+    /// under *Workspace* is about the workspace whose gear was pressed and
+    /// says so at its head (`crate::ui::settings`). Answers whether it
+    /// opened.
+    pub fn open_workspace_settings(&mut self, aim: &super::Aim, page: Page) -> bool {
+        self.aim_at(&aim.channel, &aim.address);
+        self.turn_to(page)
     }
 
     /// **The mark's door** (bl-036a): the overlay where it was last, or

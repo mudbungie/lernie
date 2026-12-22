@@ -2,8 +2,8 @@
 //! are held down until their box has something in it, and the two emptinesses.
 
 use super::{
-    ATTEMPTS, CHANGES, DISARM, DISBAND, FEWER, HEADING, MODEL_HINT, MORE, NOT_ANSWERED, NOTHING,
-    PROJECT_HINT, RUN, SCAN, WATCH, WORD,
+    ATTEMPTS, DISARM, DISBAND, FEWER, MODEL_HINT, MORE, NOT_ANSWERED, NOTHING, PROJECT_HINT, RUN,
+    SCAN, WATCH, WORD,
 };
 use crate::paint_probe::frame::Window;
 use crate::test_support::window::{click, escape, fleeting, painted, seated};
@@ -17,7 +17,7 @@ fn the_workspace_s_control_opens_the_pane() {
     assert!(crate::ui::slash::fire(&mut model, WORD, ""));
     assert!(model.fleet.is_some(), "the word opened nothing");
     let glass = painted(&mut model);
-    assert!(glass.contains(HEADING), "{glass}");
+    assert!(glass.contains(WORD), "{glass}");
 }
 
 /// **The close puts it down.**
@@ -110,35 +110,33 @@ fn each_listing_says_which_emptiness_it_is_in() {
     let glass = painted(&mut waiting);
     assert!(glass.contains(NOT_ANSWERED), "{glass}");
     assert!(glass.contains(ATTEMPTS), "{glass}");
-    assert!(glass.contains(CHANGES), "{glass}");
 
     let mut empty = Model {
         attempts: Some(Vec::new()),
-        work: Some(Vec::new()),
         ..waiting
     };
     let glass = painted(&mut empty);
     assert!(glass.contains(NOTHING), "{glass}");
-    assert!(glass.contains(super::UNCHANGED), "{glass}");
     assert!(!glass.contains(NOT_ANSWERED), "{glass}");
 }
 
-/// **Every sentence the pane can say reaches the glass** — the receipt in its
-/// op's name, an attempt's lines, a diff row and both churn shapes.
+/// **Every sentence the page can say reaches the glass** — the receipt in
+/// plain words, an attempt's lines — and what a change earns is not here: it
+/// is on the ball's row of the balls page.
 #[test]
 fn every_line_the_pane_paints_reaches_the_glass() {
     let mut model = fleeting();
     let glass = painted(&mut model);
     for said in [
-        "the fleet is running",
+        "the agents are running",
+        "workspace home",
         "ship it",
         "judge-one — candidate B reads cleaner",
         "accepted at ccc",
-        "work/bl-3 into main",
-        "no such ref: work/bl-2",
-        "src/a.rs  +3 −1",
-        "assets/x.png  binary",
     ] {
         assert!(glass.contains(said), "{said:?} is on no row: {glass}");
+    }
+    for moved in [super::ACCEPT, super::RELEASE, super::SPREAD] {
+        assert!(!glass.contains(moved), "{moved:?} is still here: {glass}");
     }
 }

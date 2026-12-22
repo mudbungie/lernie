@@ -23,7 +23,7 @@ pub(crate) mod prices;
 pub(crate) mod records;
 pub(crate) mod union;
 
-pub(crate) use board::{boarded, column, figure};
+pub(crate) use board::{boarded, bound, column, figure};
 pub(crate) use fleet::{attempt, diff, fleeting};
 pub(crate) use prices::priced;
 pub(crate) use records::{deposit, drilled, mark, notch, own_row, recorded, step};

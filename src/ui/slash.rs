@@ -116,13 +116,18 @@ pub fn parsed(draft: &str) -> Option<(&str, &str)> {
 
 /// **The rows the typed word narrows to** — every row whose word starts with
 /// it, all of them on a bare `/`.
+///
+/// **`/attention` is retired from the menu** (DESIGN §4.48 item 10): the `!`
+/// on a chat's row is what says something is waiting. Its row stays in the
+/// table only while the doors that still fire it stand — the rule's waiting
+/// count and the switcher's — and goes with them.
 pub fn matching(model: &Model, draft: &str) -> Vec<Row> {
     let Some((word, _)) = parsed(draft) else {
         return Vec::new();
     };
     rows(model)
         .into_iter()
-        .filter(|row| narrows(row.word, word))
+        .filter(|row| row.word != crate::ui::queue::WORD && narrows(row.word, word))
         .collect()
 }
 

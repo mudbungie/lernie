@@ -128,7 +128,7 @@ to the switcher; at its right end stand the version, the waiting count and,
 while the aimed server will not dial, why. With nothing selected the column
 is the seat's mark and one line naming the ways in.
 Nothing else is on the glass until it is asked for: `/` opens a completion
-menu of every verb this seat offers right now — `/records`, `/trail`,
+menu of every verb this seat offers right now — `/records`, `/history`,
 `/attention`, `/stop`, `/flag <reason>` and the rest — and the word is the
 pane or the act; Ctrl+X opens the switcher, the one list of servers, their
 workspaces and their conversations, with a `+` on each server that begins a
@@ -144,12 +144,15 @@ and how wide it stands, the scale, whether the transcript's blocks wear
 fills, whether a working folds itself, whether a delete asks — each a row
 with its sentence beneath and its slider or check at the right, remembered
 in the place file only where set off its default; *Workspace* is `/roles`,
-`/login`, `/config` and `/clients`, and *Servers* is *register* (this box
-joining a server), `/offers` (letting a new device join) and `/doctor`, each word opening the overlay on its page, with a box at the head
-that finds a row on any page (`docs/DESIGN.md` §4.48 item 7). The *Seat › mode*
+`/login`, `/config`, `/clients`, `/balls` (every ball and the workspace's
+own), `/agents` (running agents on ready balls, and the checker that reads
+them) and `/history` (the command history), and *Servers* is *register*
+(this box joining a server), `/offers` (letting a new device join), `/doctor`
+and `/prices`, each word opening the overlay on its page, with a box at the head
+that finds a row on any page (`docs/DESIGN.md` §4.48 items 7 and 10). The *Seat › mode*
 page, the word beside the mark and Ctrl+Shift+\ switch the **interface mode**:
 *simple* is the window as described; *advanced* also docks the branch rail
-(`/trail`) at the right wherever the window has room for two rails (§4.48
+(`/history`) at the right wherever the window has room for two rails (§4.48
 item 8). **The conversation's pane** stands at the right in either mode
 (§4.53): `context` in the column's head, or Ctrl+., shows it and folds it
 away, and it is remembered between runs. Its `files` tab lists what the

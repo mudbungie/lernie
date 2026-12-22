@@ -54,7 +54,7 @@ pub const TITLE_HELP: &str = "one line that says what the ball is";
 pub const BODY_HELP: &str = "what it asks for, in full";
 pub const NOTE_HELP: &str = "appended to the ball's journal; the title and body stay";
 pub const ARM_HELP: &str =
-    "typed in full, it arms the delivery — a delivered ball cannot be reopened";
+    "typed in full, it confirms the delivery — a delivered ball cannot be reopened";
 /// How wide a box on a row stands.
 const BOX: f32 = 320.0;
 /// The control that opens it on a ball this workspace holds.
@@ -88,9 +88,9 @@ pub const DELIVER: &str = "deliver it";
 pub const FILE_IT_HELP: &str = "files the ball on the project above with this title and body";
 pub const AMEND_HELP: &str =
     "rewrites the ball's title or body, or appends the note to its journal";
-pub const RELEASE_HELP: &str = "unbinds the ball from this workspace; it stays on the board";
+pub const RELEASE_HELP: &str = "unbinds the ball from this workspace; the ball stays filed";
 pub const DELIVER_HELP: &str =
-    "closes the ball as delivered; its id above arms it, and it cannot be reopened";
+    "closes the ball as delivered; its id above confirms it, and it cannot be reopened";
 /// What the project box asks for.
 pub const PROJECT_HINT: &str = "project";
 /// What the title box asks for.

@@ -41,23 +41,23 @@
 use crate::ui::{Model, theme};
 
 /// The word that opens it, on the trail pane.
-pub const OPEN: &str = "cut every trail…";
+pub const OPEN: &str = "clear the history…";
 /// The word that closes it, having cut nothing. It says what it keeps rather
 /// than what it abandons, for the unmaking's reason: `cancel` would name the
 /// destruction as the thing in progress, and nothing is in progress.
-pub const CLOSE: &str = "keep them";
+pub const CLOSE: &str = "keep it";
 /// The word that spends it.
-pub const CONFIRM: &str = "cut them now";
+pub const CONFIRM: &str = "clear it now";
 /// What the confirm does.
 pub const CONFIRM_HELP: &str =
-    "cuts the trail on every server this box reaches; nothing brings it back";
+    "clears the command history on every server this box reaches; nothing brings it back";
 /// The pane's own heading.
-pub const HEADING: &str = "cutting every trail";
+pub const HEADING: &str = "clearing the command history";
 /// What it says about what it would do, before it offers to do it.
 pub const WHAT: &str =
-    "every row before the cut is gone; the cut itself is logged as the new trail's first row";
+    "every row before now is gone; the clearing itself is logged as the first row after it";
 /// What it says about how far the cut reaches. The servers are named under it.
-pub const REACH: &str = "this clears the trail on every server this box reaches:";
+pub const REACH: &str = "this clears the command history on every server this box reaches:";
 
 /// Paint the pane and take the clicks on it. Answers whether there was one to
 /// paint, so the shell knows whether the conversation still stands.
@@ -65,7 +65,7 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
     if !model.clearing() {
         return false;
     }
-    crate::ui::overlay::name(ui, HEADING);
+    theme::paint::section(ui, HEADING);
     ui.colored_label(theme::NOTICE, WHAT);
     ui.separator();
     ui.label(REACH);

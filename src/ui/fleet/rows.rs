@@ -1,4 +1,4 @@
-//! **The words a fleet row wears** — every line the pane paints, as a pure
+//! **The words an agents-page row wears** — every line the pane paints, as a pure
 //! function of the row it is about (bl-a43a).
 //!
 //! Split from [`super`] at the design-time budget on the seam that module's
@@ -13,19 +13,16 @@ use crate::ui::model::Armed;
 
 /// **The receipt four ops share, said in the op's own name.**
 ///
-/// The op leads because it is the only thing that distinguishes the fleet loop
-/// from the alignment monitor here: one `armed` reply answers both families,
+/// The op decides the subject because it is the only thing that tells the
+/// agents from the checker here: one `armed` reply answers both families,
 /// and a sentence that dropped the op would be a sentence about neither.
 pub fn receipt(said: &Armed) -> String {
     let what = match said.op.as_str() {
-        op if op == crate::verbs::FLEET || op == crate::verbs::DISBAND.word => "the fleet",
-        op if op == crate::verbs::ARM.word || op == crate::verbs::DISARM.word => "the watcher",
-        other => other,
+        op if op == crate::verbs::FLEET || op == crate::verbs::DISBAND.word => "the agents are",
+        op if op == crate::verbs::ARM.word || op == crate::verbs::DISARM.word => "the checker is",
+        other => return format!("{other}: {}", if said.armed { "on" } else { "off" }),
     };
-    format!(
-        "{what} is {}",
-        if said.armed { "running" } else { "stopped" }
-    )
+    format!("{what} {}", if said.armed { "running" } else { "stopped" })
 }
 
 /// **One attempt, as the lines it earns** — never a fixed number of them,

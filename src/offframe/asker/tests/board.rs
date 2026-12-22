@@ -19,7 +19,7 @@ use serde_json::{Value, json};
 /// four are** — the two that name no workspace off the channel loop, and the
 /// two that name one off the aim.
 #[test]
-fn the_ball_pane_s_four_reads_stand_only_while_it_is_open() {
+fn the_balls_page_s_five_reads_stand_only_while_it_is_open() {
     let scratch = Scratch::new();
     let server = wired(
         &scratch,
@@ -37,6 +37,7 @@ fn the_ball_pane_s_four_reads_stand_only_while_it_is_open() {
             vec![json!({"ok": true, "kind": "providers", "rows": []})],
             vec![json!({"ok": true, "kind": "workspace-balls", "rows": []})],
             vec![json!({"ok": true, "kind": "marks", "branch": "balls/tasks"})],
+            vec![json!({"ok": true, "kind": "work-diff", "rows": []})],
         ],
     );
     let own = Channel {
@@ -78,6 +79,7 @@ fn the_ball_pane_s_four_reads_stand_only_while_it_is_open() {
             "providers",
             "workspace-balls",
             "marks",
+            "work-diff",
         ]
     );
     link.settle(&mut model);
@@ -89,4 +91,5 @@ fn the_ball_pane_s_four_reads_stand_only_while_it_is_open() {
         "the workspace's balls are filed"
     );
     assert_eq!(model.marks.as_deref(), Some("balls/tasks"));
+    assert_eq!(model.work, Some(Vec::new()), "what changed is filed");
 }

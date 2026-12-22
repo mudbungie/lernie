@@ -216,14 +216,14 @@ fn tuning(
     }
 }
 
-/// **The fleet pane's two reads** (bl-a43a), on the roles read's own terms and
-/// for the trail's reason: both are DERIVED when asked, so what they say is
-/// only ever true of the moment they were asked.
+/// **The two reads about what a workspace's agents did** (bl-a43a), on the
+/// roles read's own terms and for the trail's reason: both are DERIVED when
+/// asked, so what they say is only ever true of the moment they were asked.
+/// The attempts stand with the agents page; what the agents changed stands
+/// with the balls page, where the acts on a change are (DESIGN §4.48 item 10).
 ///
 /// Its own function rather than a third `if` in [`ask`], which is at the
-/// hundred-line budget clippy holds it to — and the seam is real: these two
-/// are the only pane-keyed pair here whose standing is about the answer going
-/// stale rather than about the read being cheap.
+/// hundred-line budget clippy holds it to.
 fn fleet(
     link: &Link,
     root: &Path,
@@ -231,21 +231,22 @@ fn fleet(
     channel: &Channel,
     aim: &crate::ui::Aim,
 ) {
-    if !standing.standing(&Open::Fleet) {
-        return;
+    if standing.standing(&Open::Fleet) {
+        aimed(
+            link,
+            root,
+            channel,
+            &crate::verbs::science(aim.address.clone()),
+        );
     }
-    aimed(
-        link,
-        root,
-        channel,
-        &crate::verbs::science(aim.address.clone()),
-    );
-    aimed(
-        link,
-        root,
-        channel,
-        &crate::verbs::work_diff(aim.address.clone()),
-    );
+    if standing.standing(&Open::Board) {
+        aimed(
+            link,
+            root,
+            channel,
+            &crate::verbs::work_diff(aim.address.clone()),
+        );
+    }
 }
 
 /// **The config pane's three reads, and the one whose subject is a CHANNEL**

@@ -57,31 +57,9 @@ pub(crate) fn attempt(ball: &str, outcome: &str) -> crate::reply::science::Attem
     }
 }
 
-/// **The seated model with the fleet pane open and answered** (bl-a43a): a
-/// receipt in the op's own name, an attempt carrying every line the pane can
-/// hang off one, a bare attempt, a changed row with both churn shapes on it,
-/// and a row whose ref is not there yet. Every sentence the pane can say, on
-/// one screen.
-pub(crate) fn fleeting() -> Model {
-    let whole = crate::reply::science::Attempt {
-        base: Some("f00dbeef".to_owned()),
-        conversation: Some("20260830T051200Z-a1b2".to_owned()),
-        goal: Some("ship it".to_owned()),
-        governing: Some("deadbeef".to_owned()),
-        response: Some("done, tests green".to_owned()),
-        pins: vec!["instructions/00-AGENTS.md".to_owned()],
-        verdicts: vec![crate::reply::science::Verdict {
-            sender: "judge-one".to_owned(),
-            body: "candidate B reads cleaner".to_owned(),
-        }],
-        compacted: Some(12),
-        outcome: crate::reply::science::Ending {
-            state: "accepted".to_owned(),
-            commit: Some("ccc".to_owned()),
-            by: Some("at-0badcafe".to_owned()),
-        },
-        ..attempt("bl-1", "accepted")
-    };
+/// **What the agents changed**: a candidate with both churn shapes on it,
+/// and a ball's own claim whose ref is not there yet.
+pub(crate) fn changes() -> Vec<crate::reply::diff::Diff> {
     let moved = crate::reply::diff::Diff {
         source: Some("work/bl-3".to_owned()),
         target: Some("main".to_owned()),
@@ -110,6 +88,34 @@ pub(crate) fn fleeting() -> Model {
         missing: vec!["work/bl-2".to_owned()],
         ..diff("bl-2", "absent")
     };
+    vec![moved, gone]
+}
+
+/// **The seated model with the fleet pane open and answered** (bl-a43a): a
+/// receipt in the op's own name, an attempt carrying every line the pane can
+/// hang off one, a bare attempt, a changed row with both churn shapes on it,
+/// and a row whose ref is not there yet. Every sentence the pane can say, on
+/// one screen.
+pub(crate) fn fleeting() -> Model {
+    let whole = crate::reply::science::Attempt {
+        base: Some("f00dbeef".to_owned()),
+        conversation: Some("20260830T051200Z-a1b2".to_owned()),
+        goal: Some("ship it".to_owned()),
+        governing: Some("deadbeef".to_owned()),
+        response: Some("done, tests green".to_owned()),
+        pins: vec!["instructions/00-AGENTS.md".to_owned()],
+        verdicts: vec![crate::reply::science::Verdict {
+            sender: "judge-one".to_owned(),
+            body: "candidate B reads cleaner".to_owned(),
+        }],
+        compacted: Some(12),
+        outcome: crate::reply::science::Ending {
+            state: "accepted".to_owned(),
+            commit: Some("ccc".to_owned()),
+            by: Some("at-0badcafe".to_owned()),
+        },
+        ..attempt("bl-1", "accepted")
+    };
     Model {
         fleet: Some(crate::ui::Fleet {
             at: crate::ui::Aim {
@@ -119,16 +125,13 @@ pub(crate) fn fleeting() -> Model {
             project: "lernie".to_owned(),
             cap: 4,
             model: "claude-haiku-4-5".to_owned(),
-            spread: 3,
-            goal: String::new(),
-            summary: String::new(),
             said: Some(crate::ui::Armed {
                 op: "fleet".to_owned(),
                 armed: true,
             }),
         }),
         attempts: Some(vec![whole, attempt("bl-9", "pending")]),
-        work: Some(vec![moved, gone]),
+        work: Some(changes()),
         ..seated()
     }
 }

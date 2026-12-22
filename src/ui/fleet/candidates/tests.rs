@@ -3,19 +3,27 @@
 
 use super::{ACCEPT, FEWER, GOAL_HINT, MORE, RELEASE, SPREAD, SUMMARY_HINT, TIMES};
 use crate::paint_probe::frame::Window;
-use crate::test_support::window::{click, fleeting, pane};
-use crate::ui::Model;
+use crate::test_support::window::{boarded as fleeting, click, painted};
 
 /// **Both kinds of row are on the glass with the acts each earns**, and the
 /// two boxes the three acts spend are above them.
 #[test]
 fn a_candidate_and_a_claim_each_wear_the_acts_they_earn() {
     let mut model = fleeting();
-    let painted = pane(|ui| {
-        super::super::render(ui, &mut model);
-    });
-    for word in [ACCEPT, RELEASE, GOAL_HINT, SUMMARY_HINT, "try it 3 ways"] {
-        assert!(painted.contains(word), "{word:?}:\n{painted}");
+    let glass = painted(&mut model);
+    for word in [
+        ACCEPT,
+        RELEASE,
+        GOAL_HINT,
+        SUMMARY_HINT,
+        "try it 2 ways",
+        "bl-2  [bound]  delivered  in lernie as alba",
+        "no such ref: work/bl-2",
+        "work/bl-3 into main",
+        "src/a.rs  +3 −1",
+        "assets/x.png  binary",
+    ] {
+        assert!(glass.contains(word), "{word:?}:\n{glass}");
     }
 }
 
@@ -29,9 +37,9 @@ fn the_count_steps_and_floors_at_two() {
     for _ in 0..4 {
         click(&window, FEWER, |ctx| crate::ui::render(ctx, &mut model));
     }
-    assert_eq!(model.fleet.as_ref().map(|held| held.spread), Some(2));
+    assert_eq!(model.trying.ways(), 2);
     click(&window, MORE, |ctx| crate::ui::render(ctx, &mut model));
-    assert_eq!(model.fleet.as_ref().map(|held| held.spread), Some(3));
+    assert_eq!(model.trying.ways(), 3);
 }
 
 /// **Accepting one composes the delivery off the ROW** — the obligation and
@@ -41,9 +49,7 @@ fn the_count_steps_and_floors_at_two() {
 fn accepting_a_candidate_composes_the_delivery_addressed_to_one_channel() {
     let window = Window::new();
     let mut model = fleeting();
-    if let Some(fleet) = model.fleet.as_mut() {
-        fleet.summary = "take the winner".to_owned();
-    }
+    model.trying.summary = "take the winner".to_owned();
     click(&window, ACCEPT, |ctx| crate::ui::render(ctx, &mut model));
     let posted = model.outbox.first().expect("one act");
     assert_eq!(posted.envelope["op"], "deliver");
@@ -86,9 +92,8 @@ fn releasing_a_worktree_composes_the_retirement() {
 fn spreading_a_claim_stages_the_start_the_fan_will_carry() {
     let window = Window::new();
     let mut model = fleeting();
-    if let Some(fleet) = model.fleet.as_mut() {
-        fleet.goal = "try three ways".to_owned();
-    }
+    model.trying.goal = "try three ways".to_owned();
+    model.trying.more = 1;
     click(&window, &format!("{SPREAD} 3 {TIMES}"), |ctx| {
         crate::ui::render(ctx, &mut model);
     });
@@ -110,23 +115,44 @@ fn spreading_a_claim_stages_the_start_the_fan_will_carry() {
 fn a_spread_with_no_goal_composes_nothing() {
     let window = Window::new();
     let mut model = fleeting();
-    click(&window, &format!("{SPREAD} 3 {TIMES}"), |ctx| {
+    click(&window, &format!("{SPREAD} 2 {TIMES}"), |ctx| {
         crate::ui::render(ctx, &mut model);
     });
     assert!(model.outbox.is_empty());
     assert_eq!(model.start, None);
 }
 
-/// A pane that is not open paints no listing, which is the state the shell
-/// never reaches made unreachable rather than merely unlikely.
+/// **A change to a ball the workspace holds rides that ball's row; one to a
+/// ball it does not hold stands after them** — and with nothing changed, the
+/// three words' rows are not laid at all.
 #[test]
-fn a_shut_pane_paints_no_listing() {
-    let mut model = Model {
-        fleet: None,
-        ..fleeting()
-    };
-    let painted = pane(|ui| {
-        super::render(ui, &mut model, &[]);
-    });
-    assert!(!painted.contains(ACCEPT), "{painted}");
+fn a_change_stands_with_its_ball_or_after_the_held_ones() {
+    let mut model = fleeting();
+    // Both changes on balls the listing holds: the candidate under its ball.
+    model.holding = Some(vec![
+        crate::test_support::window::panes::bound("bl-3"),
+        crate::test_support::window::panes::bound("bl-2"),
+    ]);
+    let glass = painted(&mut model);
+    assert!(glass.contains(ACCEPT) && glass.contains("try it 2 ways"));
+    // Nobody answered what it holds: the changes still stand.
+    model.holding = None;
+    let glass = painted(&mut model);
+    assert!(glass.contains(ACCEPT) && glass.contains("try it 2 ways"));
+    model.work = None;
+    let glass = painted(&mut model);
+    for gone in [ACCEPT, GOAL_HINT, SPREAD] {
+        assert!(!glass.contains(gone), "{gone:?}:\n{glass}");
+    }
+}
+
+/// **The drafts go with the workspace they were typed about.**
+#[test]
+fn moving_the_aim_drops_the_drafts() {
+    let mut model = fleeting();
+    model.trying.goal = "x".to_owned();
+    model.trying.more = 3;
+    model.aim_at("(default server)", "elsewhere");
+    assert_eq!(model.trying, crate::ui::model::Trying::default());
+    assert_eq!(model.work, None);
 }

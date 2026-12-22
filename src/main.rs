@@ -124,6 +124,10 @@ fn window(root: &std::path::Path) -> Verdict {
             ..Default::default()
         },
         settings: place.settings,
+        pane: lernie::ui::Pane {
+            open: place.pane,
+            ..Default::default()
+        },
         ..Model::default()
     };
     let link = Link::new(BEAT);

@@ -27,7 +27,8 @@
 //!
 //! The workspace the window was aimed at, the accordion beside it (DESIGN §4.39):
 //! which server is open, what each server's last opening ranks as, and the
-//! workspace last aimed under each — whether the bar is pinned open (§4.44), and
+//! workspace last aimed under each — whether the bar is pinned open (§4.44),
+//! whether the conversation's pane is open (§4.53), and
 //! the settings set off their defaults (§4.46 item 4), the two widths the
 //! bar's edge was dragged to among them.
 //! **A JSON object rather than lines**, so
@@ -62,6 +63,8 @@ const OPENED: &str = "opened";
 const AIMED: &str = "aimed";
 /// Whether the bar is pinned open (DESIGN §4.44).
 const PINNED: &str = "pinned";
+/// Whether the conversation's pane is open (DESIGN §4.53).
+const PANE: &str = "pane";
 /// **The conversations kept at the bar's top** (DESIGN §4.48 item 5), each
 /// its workspace's two words and its root id — `kept` and not `pinned`,
 /// which is the bar's own pin above.
@@ -93,6 +96,9 @@ pub struct Place {
     /// **Whether the bar is pinned open** (DESIGN §4.44): where the bar
     /// stands is a layout the operator chose, so it outlives the run.
     pub pinned: bool,
+    /// **Whether the conversation's pane is open** (DESIGN §4.53), on the
+    /// pin's own terms: a layout the operator chose.
+    pub pane: bool,
     /// **The conversations kept at the bar's top** (DESIGN §4.48 item 5).
     pub kept: Vec<Tab>,
     /// **The knobs** (DESIGN §4.46 item 4), the bar's two dragged widths
@@ -109,6 +115,7 @@ impl Place {
             aim: model.aim.clone(),
             servers: model.servers.clone(),
             pinned: model.bar.pinned,
+            pane: model.pane.open,
             kept: model.bar.kept.clone(),
             settings: model.settings.clone(),
         }
@@ -135,13 +142,19 @@ pub fn read(root: &Path) -> Place {
             aimed: table(&held, AIMED, |held| held.as_str().map(str::to_owned)),
             ..Servers::default()
         },
-        pinned: held.get(PINNED).and_then(Value::as_bool).unwrap_or(false),
+        pinned: flag(&held, PINNED),
+        pane: flag(&held, PANE),
         kept: kept(&held),
         // A key that is absent, null or some other shape entirely is absence
         // per knob, which is rung 4 read on this box's own file — and there
         // absence is the table's own default rather than a missing number.
         settings: settings::from_json(held.get(SETTINGS).unwrap_or(&Value::Null)),
     }
+}
+
+/// One remembered yes-or-no, where absence and every other shape is no.
+fn flag(held: &Value, key: &str) -> bool {
+    held.get(key).and_then(Value::as_bool).unwrap_or(false)
 }
 
 /// **The kept conversations**, dropping every entry this build cannot read
@@ -217,6 +230,7 @@ pub fn write(root: &Path, place: &Place) -> Result<(), String> {
         OPENED: place.servers.opened,
         AIMED: place.servers.aimed,
         PINNED: place.pinned,
+        PANE: place.pane,
         KEPT: place
             .kept
             .iter()

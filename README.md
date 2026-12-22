@@ -148,11 +148,16 @@ in the place file only where set off its default; *Workspace* is `/roles`,
 joining a server), `/offers` (letting a new device join) and `/doctor`, each word opening the overlay on its page, with a box at the head
 that finds a row on any page (`docs/DESIGN.md` §4.48 item 7). The *Seat › mode*
 page, the word beside the mark and Ctrl+Shift+\ switch the **interface mode**:
-*simple* is the window as described, every pane floating; *advanced* docks two
-rails at the right wherever the window has room for them beside the bar and the
-chat — the branch rail (`/trail`) and the context rail (`/config`, `/records`)
-— the same panes, their standing reads keyed on being shown wherever shown, Esc
-closing a rail once nothing floats (§4.48 item 8). All of it is painted from a snapshot and fires
+*simple* is the window as described; *advanced* also docks the branch rail
+(`/trail`) at the right wherever the window has room for two rails (§4.48
+item 8). **The conversation's pane** stands at the right in either mode
+(§4.53): `context` in the column's head, or Ctrl+., shows it and folds it
+away, and it is remembered between runs. Its `files` tab lists what the
+server answers for the selected conversation — its worktree, the config
+governing it, the workspace's and the server's settings — and a file opens
+in the list's place: a config file with `save` and `revert`, a worktree file
+read-only, because the wire takes no write for one. Its `activity` tab is
+`/records`. All of it is painted from a snapshot and fires
 gestures through the same doors the command line spends. The prompt speaks to
 the conversation that is selected and **begins one** where none is, holding
 the staged body between the start's two acts — so the window can start a

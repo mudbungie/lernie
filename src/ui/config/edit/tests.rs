@@ -6,6 +6,7 @@ use super::{MOVED, NOTHING_TO_WRITE, REVERT, WRITE};
 use crate::paint_probe::frame::Window;
 use crate::test_support::window::{click, configured, pane};
 use crate::ui::Model;
+use crate::ui::model::Draft;
 use crate::verbs::Where;
 
 /// **The box is seeded from the file's own bytes**, which is what makes the
@@ -46,10 +47,10 @@ fn a_box_that_holds_the_file_says_why_the_controls_are_dark() {
 #[test]
 fn a_file_that_moved_under_the_box_says_so() {
     let mut model = configured();
-    model.draft_config("roles:\n  worker:\n    provider: gone\n");
-    if let Some(text) = model.draft_box() {
-        *text = "mine\n".to_owned();
-    }
+    model.redraft(Some(Draft {
+        seed: "roles:\n  worker:\n    provider: gone\n".to_owned(),
+        text: "mine\n".to_owned(),
+    }));
     if let Some(held) = model.config.as_mut() {
         held.text = "somebody else's\n".to_owned();
     }
@@ -71,10 +72,10 @@ fn the_write_control_composes_the_act_and_keeps_the_box() {
         text: "beat: 1\n".to_owned(),
         settings: Vec::new(),
     });
-    model.draft_config("beat: 1\n");
-    if let Some(text) = model.draft_box() {
-        *text = "beat: 2\n".to_owned();
-    }
+    model.redraft(Some(Draft {
+        seed: "beat: 1\n".to_owned(),
+        text: "beat: 2\n".to_owned(),
+    }));
     click(&window, WRITE, |ctx| crate::ui::render(ctx, &mut model));
     let posted = model.outbox.first().expect("one act");
     assert_eq!(posted.envelope["op"], "config");
@@ -91,10 +92,10 @@ fn the_write_control_composes_the_act_and_keeps_the_box() {
 fn the_revert_control_takes_the_server_s_bytes_and_composes_nothing() {
     let window = Window::new();
     let mut model = configured();
-    model.draft_config("roles:\n  worker:\n    provider: gone\n");
-    if let Some(text) = model.draft_box() {
-        *text = "mine\n".to_owned();
-    }
+    model.redraft(Some(Draft {
+        seed: "roles:\n  worker:\n    provider: gone\n".to_owned(),
+        text: "mine\n".to_owned(),
+    }));
     click(&window, REVERT, |ctx| crate::ui::render(ctx, &mut model));
     assert_eq!(
         model.drafted().map(|draft| draft.text),
@@ -119,17 +120,18 @@ fn a_file_that_has_not_answered_offers_no_box() {
     assert_eq!(model.drafted(), None);
 }
 
-/// **No pane, no box**: the editor holds nothing of its own, so asked to
-/// paint over a model with no pane open it paints nothing and composes
-/// nothing.
+/// **The editor holds nothing of its own**: handed an empty slot it seeds
+/// the box from the answer, and handed none of a box to paint it paints none.
 #[test]
-fn with_no_pane_open_the_editor_paints_nothing() {
-    let mut model = Model::default();
-    let at = Where::LitanyModels;
-    let painted = pane(|ui| super::render(ui, &mut model, &at, "beat: 1\n"));
-    assert!(!painted.contains(WRITE), "{painted}");
-    assert_eq!(model.drafted(), None);
-    assert!(model.outbox.is_empty());
+fn the_editor_seeds_the_slot_it_is_handed_and_paints_no_box_without_one() {
+    let mut slot = None;
+    let painted = pane(|ui| {
+        assert_eq!(super::controls(ui, &mut slot, "beat: 1\n"), None);
+    });
+    assert!(painted.contains(WRITE), "{painted}");
+    assert_eq!(slot, Some(Draft::of("beat: 1\n")));
+    let boxless = pane(|ui| super::boxed(ui, &mut None, "a box nobody seeded"));
+    assert!(!boxless.contains("beat"), "{boxless}");
 }
 
 /// A file that does not exist yet reads as no bytes and is edited all the

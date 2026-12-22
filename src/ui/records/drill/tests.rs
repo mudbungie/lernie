@@ -2,7 +2,7 @@
 //! record classes that have no bytes to show.
 
 use super::{
-    CLOSE, ERRORED, NO_BYTES, NO_EVENTS, NO_TOOLS, OPEN, bytes, control, framing, headline, records,
+    CLOSE, ERRORED, NO_BYTES, NO_EVENTS, NO_TOOLS, OPEN, bytes, control, framing, headline,
 };
 use crate::paint_probe::frame::Window;
 use crate::reply::step::{Doc, Step, ToolCall};
@@ -39,7 +39,7 @@ fn the_answered_drill_in_paints_the_records_the_stream_and_the_tool_call() {
     };
     let text = pane(|ui| {
         control(ui, &mut model, "001");
-        records(ui, &model, "001");
+        super::drilled(ui, &drilled("001"));
     });
     for word in [
         CLOSE,
@@ -82,14 +82,7 @@ fn a_step_that_did_nothing_says_so_in_two_sentences() {
         stderr: None,
         ..drilled("001")
     };
-    let model = Model {
-        records: crate::ui::Records {
-            drilled: Some(quiet),
-            ..recorded().records
-        },
-        ..recorded()
-    };
-    let text = pane(|ui| records(ui, &model, "001"));
+    let text = pane(|ui| super::drilled(ui, &quiet));
     assert!(text.contains(NO_EVENTS), "{text}");
     assert!(text.contains(NO_TOOLS), "{text}");
 }
@@ -128,7 +121,6 @@ fn an_unasked_row_paints_only_its_control() {
     let mut model = seated();
     let text = pane(|ui| {
         control(ui, &mut model, "001");
-        records(ui, &model, "001");
     });
     assert!(text.contains(OPEN), "{text}");
     assert!(!text.contains(NO_BYTES), "{text}");

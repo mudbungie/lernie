@@ -9,7 +9,7 @@ use crate::ui::Model;
 #[test]
 fn the_conversation_s_card_carries_its_facts() {
     let mut model = recorded();
-    model.context = None;
+    model.pane.open = false;
     let text = painted(&mut model);
     for word in [
         "port the paint probe",

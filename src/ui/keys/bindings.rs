@@ -57,6 +57,8 @@ pub enum Act {
     ScaleReset,
     /// The other interface mode (§4.48 item 8).
     Mode,
+    /// The conversation's pane, opened or collapsed (§4.53).
+    Pane,
 }
 
 /// A row's key: fired here, or told and read where it is read.
@@ -134,6 +136,11 @@ pub const BINDINGS: &[Binding] = &[
         Chord::ctrl(Key::B),
         Act::Pin,
         "pins the bar open, or unpins it",
+    ),
+    Binding::fired(
+        Chord::ctrl(Key::Period),
+        Act::Pane,
+        "opens the conversation's files and activity beside it, or folds them away",
     ),
     Binding::fired(
         Chord::ctrl(Key::N),

@@ -46,6 +46,7 @@ impl Chord {
     pub fn spell(self) -> String {
         let key = match self.key {
             egui::Key::Comma => ",",
+            egui::Key::Period => ".",
             egui::Key::Equals => "=",
             egui::Key::Minus => "-",
             egui::Key::Escape => "Esc",

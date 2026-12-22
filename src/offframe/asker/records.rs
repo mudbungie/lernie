@@ -6,10 +6,10 @@
 
 use std::path::Path;
 
-use super::aimed;
 use super::workspace::about;
+use super::{aimed, asked, read};
 use crate::state::Link;
-use crate::ui::Channel;
+use crate::ui::{Channel, FileAt};
 
 /// **The records pane's six standing reads**, asked only while it is open.
 ///
@@ -53,4 +53,41 @@ pub(super) fn records(
         channel,
         &crate::verbs::lineages(workspace.to_owned()),
     );
+}
+
+/// **The one file the conversation's pane is pointed at** (bl-4124), asked
+/// through the read that serves it and stamped with what was asked
+/// (`crate::state::Said::File`): neither reply names the path it answers.
+///
+/// A worktree file is `files` carrying `path`, routed by its workspace as
+/// every read of the conversation is. A config file is `config`, routed by
+/// the workspace its destination names — or, for the three destinations that
+/// name the SERVER, asked down the channel the window is aimed at, as the
+/// config pane's own read is (DESIGN §4.30).
+pub(super) fn file(
+    link: &Link,
+    root: &Path,
+    channel: &Channel,
+    workspace: &str,
+    conversation: &str,
+    file: &FileAt,
+) {
+    let answered = match file {
+        FileAt::Worktree(path) => asked(
+            root,
+            &crate::verbs::preview(workspace.to_owned(), conversation.to_owned(), path.clone()),
+        ),
+        FileAt::Config(at) if at.addresses_a_workspace() => asked(root, &crate::verbs::config(at)),
+        FileAt::Config(at) => crate::seat::dial(root, &channel.name)
+            .map_err(crate::channel::Reach::Unsent)
+            .and_then(|open| open.ask(&crate::verbs::config(at))),
+    };
+    match answered {
+        Ok(stream) => {
+            for frame in stream {
+                link.filed(channel, conversation, file, crate::reply::read(&frame));
+            }
+        }
+        Err(reach) => read(link, Err(reach), channel),
+    }
 }

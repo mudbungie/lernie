@@ -150,7 +150,7 @@ pub use offer::{APPROVE, DECLINE, GRADES, OFFER, OFFERS, approve, decline, offer
 pub use prices::{CEILING, PRICE, PRICES, ceiling, price};
 pub use proposals::{PROPOSAL, PROPOSALS, proposal, proposals};
 pub use queue::{ATTENTION, FLAG, SEEN, attention, flag, seen};
-pub use records::{AGENT, FILES, INBOX, STEP, STEPS, agent, files, inbox, step, steps};
+pub use records::{AGENT, FILES, INBOX, STEP, STEPS, agent, files, inbox, preview, step, steps};
 pub use rows::{
     CONVERSATIONS, FOLLOW, MESSAGE, NUDGE, TRANSCRIPT, WORKSPACES, conversations, follow, message,
     nudge, transcript, workspaces,

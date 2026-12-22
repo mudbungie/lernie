@@ -130,6 +130,9 @@ pub struct Standing {
     /// pass for the whole of a healthy start. `Model::asked` is the reading
     /// that leaves it out (`crate::ui::model::claim`).
     pub conversation: Option<String>,
+    /// **The file the conversation's pane is pointed at**, while it is open
+    /// on its files (`Model::reading`) — the one read asked at that depth.
+    pub file: Option<crate::ui::FileAt>,
 }
 
 impl Standing {
@@ -144,6 +147,7 @@ impl Standing {
             aim: model.aim.clone(),
             open: Open::of(model),
             conversation: model.asked(),
+            file: model.reading(),
         }
     }
 

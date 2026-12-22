@@ -34,11 +34,20 @@
 //! undone by doing the other thing, with the other thing on the glass beside
 //! it.
 
-use crate::ui::{Model, keys, theme};
-use crate::verbs::Where;
+//!
+//! # One editor, two homes (bl-4124)
+//!
+//! The config page lays it under the typed settings, and the conversation's
+//! pane lays it for a config file picked off its files tab
+//! (`crate::ui::pane`). So it is a painter over a box and the server's
+//! answer, and holds nothing of either home: the box is handed in, the text
+//! to save is handed back, and each home posts the write its own way.
+
+use crate::ui::model::Draft;
+use crate::ui::theme;
 
 /// The control that writes the box to the file.
-pub const WRITE: &str = "write";
+pub const WRITE: &str = "save";
 /// The control that puts the server's answer back in the box.
 pub const REVERT: &str = "revert";
 /// What the two do.
@@ -51,40 +60,50 @@ pub const NOTHING_TO_WRITE: &str = "the box holds what the file holds";
 pub const MOVED: &str = "this file has changed on the server since the box last \
                          agreed with it — reverting takes the server's bytes";
 
-/// Paint the box and take the clicks on it.
-pub(super) fn render(ui: &mut egui::Ui, model: &mut Model, at: &Where, answered: &str) {
-    model.draft_config(answered);
-    if let Some(text) = model.draft_box() {
-        ui.add(
-            egui::TextEdit::multiline(text)
-                .id(egui::Id::new(keys::CONFIG_ID))
-                .desired_width(f32::INFINITY)
-                .code_editor(),
-        );
-    }
-    let Some(draft) = model.drafted() else {
-        return;
-    };
+/// **Paint the two controls over `slot`'s box**, and answer the text to save
+/// on the frame `save` is clicked. The box is seeded from `answered` the
+/// first time and settled against it every frame after
+/// (`crate::ui::model::Draft::settle`).
+///
+/// **The controls are their own call, laid before the box**: the box is as
+/// long as the file, and a `save` under four hundred lines is a control
+/// nobody reaches — so a home that scrolls the box lays these outside the
+/// scroll (`crate::ui::pane`).
+pub fn controls(ui: &mut egui::Ui, slot: &mut Option<Draft>, answered: &str) -> Option<String> {
+    let draft = slot.get_or_insert_with(|| Draft::of(answered));
+    draft.settle(answered);
     if draft.moved(answered) {
         ui.colored_label(theme::NOTICE, MOVED);
     }
     let unwritten = draft.unwritten(answered);
+    let mut saved = None;
     ui.horizontal_wrapped(|ui| {
         let write = theme::paint::button(ui, WRITE, unwritten, WRITE_HELP);
         crate::ui::act::tag(&write, &[crate::verbs::CONFIG]);
         if write.clicked() {
-            model.write_config(at, draft.text.clone());
+            saved = Some(draft.text.clone());
         }
         if theme::paint::button(ui, REVERT, unwritten, REVERT_HELP).clicked() {
-            model.revert_config(answered);
+            *draft = Draft::of(answered);
         }
         if !unwritten {
-            ui.colored_label(
-                theme::tone_ink(&crate::reply::convs::Tone::Weak),
-                NOTHING_TO_WRITE,
-            );
+            ui.colored_label(theme::INK_WEAK, NOTHING_TO_WRITE);
         }
     });
+    saved
+}
+
+/// **Paint the box itself**, once [`controls`] has seeded it. It wears `id`,
+/// which is what the keyboard's gate compares against (`crate::ui::keys`).
+pub fn boxed(ui: &mut egui::Ui, slot: &mut Option<Draft>, id: &'static str) {
+    if let Some(draft) = slot {
+        ui.add(
+            egui::TextEdit::multiline(&mut draft.text)
+                .id(egui::Id::new(id))
+                .desired_width(f32::INFINITY)
+                .code_editor(),
+        );
+    }
 }
 
 #[cfg(test)]

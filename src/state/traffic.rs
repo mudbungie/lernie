@@ -64,6 +64,16 @@ pub enum Said {
         op: String,
         read: Read,
     },
+    /// **The answer to one file read, stamped with the conversation and the
+    /// file asked** (bl-4124) — [`About`](Self::About)'s shape with a second
+    /// stamp, because neither `files` nor `config` says in its reply which
+    /// path it answers, and a pane pointed at another file since would seed
+    /// an editor from the wrong one (`crate::ui::model::pane`).
+    File {
+        conversation: String,
+        file: crate::ui::FileAt,
+        read: Read,
+    },
     /// **A sign-in lane's fold so far, stamped with the row it is about**
     /// (REMOTE §8.3, bl-e3c5) — [`About`](Self::About)'s shape one noun over,
     /// and stamped for the identical reason: the server was asked about one

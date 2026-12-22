@@ -2,6 +2,7 @@
 //! holds, and what it retires with.
 
 use crate::test_support::window::{configured, seated};
+use crate::ui::model::Draft;
 use crate::ui::{Configuring, Model};
 use crate::verbs::Where;
 
@@ -63,37 +64,19 @@ fn escape_puts_it_down_and_a_new_aim_retires_it() {
     assert_eq!(moved.lineages, None);
 }
 
-/// **The box is seeded from the file the first time it answers**, and picking
-/// another destination drops it with the bytes it was about.
+/// **The box goes with the destination**: the painter puts it back each
+/// frame, and picking another file drops it with the bytes it was about.
 #[test]
-fn the_box_is_seeded_from_the_file_and_goes_with_the_destination() {
+fn the_box_is_put_back_by_its_painter_and_goes_with_the_destination() {
     let mut model = configured();
     assert_eq!(model.drafted(), None, "nothing is edited before an answer");
-    model.draft_config("beat: 1\n");
+    model.redraft(Some(Draft::of("beat: 1\n")));
     assert_eq!(
         model.drafted().map(|draft| draft.text),
         Some("beat: 1\n".to_owned())
     );
     model.read_config(&Where::Cadence);
     assert_eq!(model.drafted(), None, "a new file is a new box");
-}
-
-/// **Reverting puts the server's answer back in the box**, which is the way
-/// out of an edit and the way to take another writer's bytes — one act.
-#[test]
-fn reverting_puts_the_server_s_answer_back_in_the_box() {
-    let mut model = configured();
-    model.draft_config("beat: 1\n");
-    if let Some(text) = model.draft_box() {
-        *text = "beat: 2\n".to_owned();
-    }
-    assert!(model.drafted().is_some_and(|d| d.unwritten("beat: 1\n")));
-    model.revert_config("beat: 9\n");
-    assert_eq!(
-        model.drafted().map(|draft| draft.text),
-        Some("beat: 9\n".to_owned())
-    );
-    assert!(!model.drafted().is_some_and(|d| d.moved("beat: 9\n")));
 }
 
 /// **A destination naming a workspace is ROUTED by it** — the envelope carries
@@ -156,14 +139,11 @@ fn the_workflow_name_is_trimmed_and_empty_names_nothing() {
     assert_eq!(model.workflow_named(), "nightly");
 }
 
-/// A box with no pane open is a box that is not on the glass, so nothing seeds
-/// it and nothing reverts it.
+/// A box with no pane open is a box that is not on the glass, so nothing
+/// puts one back.
 #[test]
 fn the_box_needs_a_pane_to_live_on() {
     let mut model = seated();
-    model.draft_config("beat: 1\n");
+    model.redraft(Some(Draft::of("beat: 1\n")));
     assert_eq!(model.drafted(), None);
-    model.revert_config("beat: 1\n");
-    assert_eq!(model.drafted(), None);
-    assert_eq!(model.draft_box(), None);
 }

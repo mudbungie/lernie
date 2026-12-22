@@ -17,6 +17,7 @@
 pub(crate) mod board;
 pub(crate) mod fleet;
 /// The prices pane, channel-wide and in a file of its own.
+pub(crate) mod pane;
 pub(crate) mod prices;
 /// The records pane, whose four reads make it the fixture that grows.
 pub(crate) mod records;
@@ -186,7 +187,7 @@ pub(crate) fn lineage(name: &str) -> crate::reply::lineages::Lineage {
 /// are on the glass.
 pub(crate) fn configured() -> Model {
     Model {
-        context: Some(crate::ui::Context::Config(crate::ui::Configuring {
+        configuring: Some(crate::ui::Configuring {
             at: Some(crate::verbs::Where::Brazen {
                 workspace: "home".to_owned(),
             }),
@@ -195,7 +196,7 @@ pub(crate) fn configured() -> Model {
                 ..crate::ui::Proposing::default()
             }),
             ..crate::ui::Configuring::default()
-        })),
+        }),
         lineages: Some(vec![lineage("default")]),
         proposals: Some(crate::reply::proposals::Proposals {
             rows: vec![proposed(PROPOSED, true)],

@@ -62,6 +62,8 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) {
         if theme::paint::tab(ui, mode.word(), theme::INK_WEAK, &mode_help(mode)).clicked() {
             model.settings.mode = mode.other();
         }
+        // **The conversation's pane's handle** (§4.53), beside the mode's.
+        crate::ui::pane::handle(ui, model);
         ui.add_space(theme::space::XS);
         ui.vertical(|ui| strip(ui, model));
     });

@@ -179,7 +179,11 @@ pub(crate) fn recorded() -> Model {
         ..step("002")
     };
     Model {
-        context: Some(crate::ui::Context::Records),
+        pane: crate::ui::Pane {
+            open: true,
+            tab: crate::ui::PaneTab::Activity,
+            ..Default::default()
+        },
         records: crate::ui::Records {
             steps: Some(crate::reply::steps::Steps {
                 rows: vec![step("001"), wounded],

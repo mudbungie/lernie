@@ -29,7 +29,7 @@ fn the_three_empty_states_say_three_different_things() {
         (Some(vec![lineage("default")]), "default"),
     ] {
         let mut model = Model {
-            context: Some(crate::ui::Context::Config(Configuring::default())),
+            configuring: Some(Configuring::default()),
             lineages,
             ..seated()
         };

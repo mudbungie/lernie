@@ -58,29 +58,27 @@ pub const GOAL_HINT: &str = "what the fork is for";
 /// point's own config, and the lineages have no pane in this seat.
 pub const ROLE_SAID: &str = "type a role this workspace's settings name — /roles lists them";
 
-/// **What each of the fork's two boxes is worth**, in points, on
-/// `super::cascade::ARM_WIDTH`'s own reasoning: a `TextEdit` that asks for no
-/// width takes the whole of the line it starts on, so the role box, the goal
-/// box and the sentence that explains the first cost three lines where they
-/// fit in two — and this pane pays for every line it lays out
-/// (`crate::snapshot::clipped`).
-const BOX_WIDTH: f32 = 160.0;
+/// **What each of the fork's two boxes is worth**, in points: a `TextEdit`
+/// that asks for no width takes the whole of the line it starts on, and the
+/// two are one item's controls.
+const BOX_WIDTH: f32 = 120.0;
+/// What the draft's item is called.
+pub const FORK: &str = "fork";
+/// What the governing commit's item says its tree holds, before the paths.
+pub const HOLDS: &str = "its tree holds";
 
 /// Paint the spine half: the governing commit, the draft, the notches and the
 /// cards hanging off them.
 pub fn render(ui: &mut egui::Ui, model: &mut Model) {
     governing_half(ui, model, model.records.governing.clone().as_ref());
-    // **The section word is what divides the two halves** (`docs/STYLE.md`
-    // §5): the hairline and the word are one thing on the glass, so nothing
-    // else is painted between them and the draft opens with its own.
+    theme::paint::section(ui, SPINE_HEAD);
     let Some(spine) = model.records.rail.clone() else {
-        theme::paint::section(ui, SPINE_HEAD);
-        ui.label(NOT_ANSWERED_SPINE);
+        theme::paint::empty(ui, NOT_ANSWERED_SPINE);
         return;
     };
     draft(ui, model);
     if spine.notches.is_empty() {
-        ui.label(NO_NOTCHES);
+        theme::paint::empty(ui, NO_NOTCHES);
     }
     for row in &spine.notches {
         notch(ui, model, row);
@@ -88,90 +86,82 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) {
     cards(ui, &spine);
 }
 
-/// The governing commit: the server's own sentence, the paths its tree
-/// holds, then the workflow mark beside it and the acts on it (bl-ed20).
+/// The governing commit: the server's own sentence and the paths its tree
+/// holds as one item, then the workflow mark and the acts on it (bl-ed20).
 fn governing_half(ui: &mut egui::Ui, model: &mut Model, answer: Option<&Governing>) {
     theme::paint::section(ui, GOVERNING_HEAD);
     let Some(config) = answer else {
-        ui.label(NOT_ANSWERED_GOVERNING);
+        theme::paint::empty(ui, NOT_ANSWERED_GOVERNING);
         return;
     };
-    // **One wrapped row, not two** (bl-3686): the server's own sentence and
-    // the paths its tree holds are two facts about one commit, and the pane
-    // has to fit the narrowest shape this layout promises
-    // (`crate::snapshot::clipped`, §4.32). What was dropped to make room for
-    // the header's cascade is the line break, never a path.
-    ui.horizontal_wrapped(|ui| {
-        ui.label(format!("{} — {}", config.label(), config.oid));
-        if config.files.is_empty() {
-            ui.label(NO_FILES);
-        }
-        for path in &config.files {
-            ui.label(path.clone());
-        }
-        super::workflow::row(ui, model, config.workflow_mark.as_ref());
-    });
+    let holds = if config.files.is_empty() {
+        NO_FILES.to_owned()
+    } else {
+        format!("{HOLDS} {}", config.files.join(", "))
+    };
+    let named = format!("{} — {}", config.label(), config.oid);
+    theme::paint::item(ui, &named, &holds, &mut |_| {});
+    super::workflow::row(ui, model, config.workflow_mark.as_ref());
 }
 
-/// The two boxes a fork is composed from, and the sentence under the first.
+/// **The draft a fork is composed from, as one item**: why the role is
+/// typed, and the two boxes at its right end — the role first in reading
+/// order, so laid last.
 fn draft(ui: &mut egui::Ui, model: &mut Model) {
-    theme::paint::section(ui, SPINE_HEAD);
-    ui.horizontal_wrapped(|ui| {
-        ui.add(
-            egui::TextEdit::singleline(&mut model.forking.role)
-                .desired_width(BOX_WIDTH)
-                .hint_text(ROLE_HINT),
-        );
+    theme::paint::item(ui, FORK, ROLE_SAID, &mut |ui| {
         ui.add(
             egui::TextEdit::singleline(&mut model.forking.goal)
                 .desired_width(BOX_WIDTH)
                 .hint_text(GOAL_HINT),
         );
-        ui.colored_label(theme::INK_WEAK, ROLE_SAID);
+        ui.add(
+            egui::TextEdit::singleline(&mut model.forking.role)
+                .desired_width(BOX_WIDTH)
+                .hint_text(ROLE_HINT),
+        );
     });
 }
 
-/// One notch: its line, where the chat seats it, and the fork it can carry.
+/// One notch, as an item: its line, where the chat seats it, and the fork it
+/// can carry.
 fn notch(ui: &mut egui::Ui, model: &mut Model, row: &Notch) {
-    ui.horizontal_wrapped(|ui| {
-        ui.label(headline(row));
-        if let Some(said) = seated(row) {
-            ui.colored_label(theme::INK_WEAK, said);
-        }
-        let Some(commit) = row.commit.clone() else {
-            return;
-        };
-        // **Disabled and not absent**, for the reason the composer's `flag`
-        // is: the parameters are missing, not the subject, so the control
-        // stays on the glass saying what would fill it.
-        let fire = theme::paint::button(ui, &forking(row), model.forking.ready(), FORK_HELP);
-        crate::ui::act::tag(&fire, &[crate::verbs::spine::FORK]);
-        if fire.clicked() {
-            model.post_fork(commit);
-        }
-    });
+    theme::paint::item(
+        ui,
+        &headline(row),
+        &seated(row).unwrap_or_default(),
+        &mut |ui| {
+            let Some(commit) = row.commit.clone() else {
+                return;
+            };
+            // **Disabled and not absent**, for the reason the composer's
+            // `flag` is: the parameters are missing, not the subject, so the
+            // control stays on the glass saying what would fill it.
+            let fire = theme::paint::button(ui, &forking(row), model.forking.ready(), FORK_HELP);
+            crate::ui::act::tag(&fire, &[crate::verbs::spine::FORK]);
+            if fire.clicked() {
+                model.post_fork(commit);
+            }
+        },
+    );
 }
 
 /// The cards hanging off the spine, or the sentence for a conversation nobody
 /// forked from.
 fn cards(ui: &mut egui::Ui, spine: &Rail) {
     if spine.cards.is_empty() {
-        ui.label(NO_CARDS);
+        theme::paint::empty(ui, NO_CARDS);
         return;
     }
     for row in &spine.cards {
         // A procedure run reads as the chat's own marker line (§4.47), so the
         // two panes cannot say two things about one child.
         if row.procedure.is_some() {
-            ui.colored_label(theme::INK_WEAK, crate::ui::chat::procedures::line(row));
+            let line = crate::ui::chat::procedures::line(row);
+            theme::paint::detail(ui, &line, theme::INK_WEAK);
             continue;
         }
-        ui.horizontal_wrapped(|ui| {
-            ui.label(card(row));
-            if let Some(said) = &row.tail {
-                ui.colored_label(theme::INK_WEAK, said.clone());
-            }
-        });
+        let tail = row.tail.clone().unwrap_or_default();
+        theme::paint::item(ui, &card(row), &tail, &mut |_| {});
     }
 }
 

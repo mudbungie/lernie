@@ -127,7 +127,7 @@ pub fn float_at(
 /// rather than taking a line of its own, because every pane is built to fit
 /// the narrowest shape the layout promises and a line is what that costs.
 pub fn name(ui: &mut egui::Ui, word: &str) {
-    about(ui, word, None);
+    about(ui, word);
 }
 
 /// **The way out, as a door** (bl-a4bd): [`HINT`] in weak ink at the small
@@ -162,14 +162,9 @@ pub fn way_out(ui: &mut egui::Ui) {
     }
 }
 
-/// **The name line with what the pane is open ON beside it**, one step
-/// weaker — the subject on the name's line rather than under it, for the
-/// same reason the hint is.
-///
-/// **The hint takes the right end first, and the subject is cut to what is
-/// left** (§4.48 item 8): on a rail a conversation's id is wider than the
-/// line, and a subject laid before the hint ran under it.
-pub fn about(ui: &mut egui::Ui, word: &str, subject: Option<&str>) {
+/// **The name line**: the hint takes the right end first, and the name
+/// what is left.
+fn about(ui: &mut egui::Ui, word: &str) {
     ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| {
         way_out(ui);
         // One row tall, laid left to right by name: a child in a
@@ -179,10 +174,6 @@ pub fn about(ui: &mut egui::Ui, word: &str, subject: Option<&str>) {
             egui::Layout::left_to_right(egui::Align::Center),
             |ui| {
                 ui.label(egui::RichText::new(word).heading().color(theme::INK));
-                if let Some(subject) = subject {
-                    let subject = egui::RichText::new(subject).color(theme::INK_WEAK);
-                    ui.add(egui::Label::new(subject).truncate());
-                }
             },
         );
     });
@@ -210,21 +201,19 @@ pub fn stand(ui: &mut egui::Ui, model: &mut Model) {
     ui.ctx().data_mut(|d| d.insert_temp(first, wants));
     float(ui, "the overlay", ceiling(ui), |ui| {
         use crate::ui::{
-            board, clear, commands, find, fleet, prices, queue, records, settings, switcher, trail,
-            unmake,
+            board, clear, commands, find, fleet, prices, queue, settings, switcher, trail, unmake,
         };
         // **The settings overlay answers for seven of the panes** (§4.48
         // item 7): the tuning, the login, the config, the clients, the
         // doctor and the knob table are pages of it, and it paints whichever
         // stands under its tree.
-        // **The three re-homed panes float only while they are not docked**
-        // (§4.48 item 8; `crate::ui::rail` paints them otherwise) — the
-        // config pane through the settings overlay, which answers for it
-        // only then (`Model::page`).
+        // **The two railed panes float only while they have no rail**
+        // (§4.48 item 8, §4.53; `crate::ui::rail` paints them otherwise).
+        // The conversation's pane is tried last: it is the one cover that
+        // stays open under another, so every other pane paints over it.
         let floating = !model.docked();
         let _ = switcher::render(ui, model)
             || settings::render(ui, model)
-            || (floating && records::render(ui, model))
             || queue::render(ui, model)
             || (floating && (trail::render(ui, model) || clear::render(ui, model)))
             || board::render(ui, model)
@@ -232,7 +221,8 @@ pub fn stand(ui: &mut egui::Ui, model: &mut Model) {
             || commands::render(ui, model)
             || find::render(ui, model)
             || prices::render(ui, model)
-            || unmake::render(ui, model);
+            || unmake::render(ui, model)
+            || (model.pane_floats() && crate::ui::pane::render(ui, model));
     });
     // A pane with no control leaves the flag standing; nothing after the
     // overlay may take it.

@@ -13,7 +13,7 @@
 mod asked;
 
 use super::{
-    Aim, Asking, Authoring, Bindings, Chunk, Columns, Context, Diagnosis, Dropup, Fill, Fleet,
+    Aim, Asking, Authoring, Bindings, Chunk, Columns, Configuring, Diagnosis, Dropup, Fill, Fleet,
     Forking, Hits, Listing, Login, Lookup, Notice, Pages, Posted, Pricing, Records, Servers, Start,
     Trail, Trailing, Tuning, Unmaking,
 };
@@ -55,10 +55,10 @@ pub struct Model {
     /// queue or the clients pane (`listing`). One field rather than a flag
     /// each: they hold nothing of their own and no two ever stand together.
     pub listing: Option<Listing>,
-    /// **What stands on the context rail, or floats as the simple mode lays
-    /// it** (`rail`; DESIGN §4.48 item 8): the config pane with the file it
-    /// is pointed at (`config`; §4.30), or the records pane (`records`).
-    pub context: Option<Context>,
+    /// **The config pane**, with the file it is pointed at (`config`; §4.30).
+    pub configuring: Option<Configuring>,
+    /// **The conversation's pane** (`pane`; §4.53): open or not, its tab, its file.
+    pub pane: super::Pane,
     /// **The machines registered in the aimed workspace**, or `None`
     /// while nobody has been answered about it — the one-option reading
     /// [`Self::roles`] gets, one noun over (`clients`).

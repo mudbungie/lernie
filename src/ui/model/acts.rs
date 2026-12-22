@@ -202,13 +202,14 @@ impl Model {
             self.close_login();
         } else if self.unmaking.is_some() {
             self.close_unmaking();
-        // **The three re-homed panes last among the panes** (DESIGN §4.48
-        // item 8): floating they are exclusive with the rest, so the order
-        // is never spent; docked they stand beside whatever floats, and Esc
-        // reaches them once nothing does — the context rail first, being
-        // about what is selected, then the branch.
-        } else if self.context.is_some() {
-            self.context = None;
+        // **The config pane, then the two railed panes, last among the
+        // panes** (DESIGN §4.48 item 8, §4.53). The conversation's pane is
+        // put down by Esc only while it FLOATS: beside the column it covers
+        // nothing, and its handle is what collapses it.
+        } else if self.configuring.is_some() {
+            self.close_configuring();
+        } else if self.pane_floats() {
+            self.close_records();
         } else if self.clearing() {
             // Back to the trail it was opened from, which is what the pane's
             // own way out did (`crate::ui::clear`).

@@ -91,17 +91,20 @@ pub fn control(ui: &mut egui::Ui, model: &mut crate::ui::Model, row: &Agent) {
     if !row.offers.contains(&Offer::Children) {
         return;
     }
-    ui.add(
-        egui::TextEdit::singleline(&mut model.cascade)
-            .desired_width(ARM_WIDTH)
-            .hint_text(ARM),
-    );
+    // **Laid right to left** (`theme::paint::item`): the fire takes the
+    // edge and the box that arms it stands to its left, which is the order
+    // they are read in.
     let ready = armed(row, &model.cascade);
     let fire = theme::paint::button(ui, super::header::word(Offer::Children), ready, FIRE_HELP);
     crate::ui::act::tag(&fire, &[crate::verbs::STOP.word]);
     if fire.clicked() {
         model.post_cascade();
     }
+    ui.add(
+        egui::TextEdit::singleline(&mut model.cascade)
+            .desired_width(ARM_WIDTH)
+            .hint_text(ARM),
+    );
 }
 
 #[cfg(test)]

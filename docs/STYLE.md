@@ -416,7 +416,21 @@ unreadable answer, `Annotation` for a note — with no fill and no box, in the
 rule's state slot, or whole and wrapped just above the rule where the slot
 cannot hold it beside every fact (§2); Esc dismisses it.
 
-**A covering pane** (records, queue, trail, offers and the rest): the
+**The conversation's pane** (DESIGN §4.53): at the window's right where
+there is room for it, floating where there is not. Its head is one line —
+the tabs `files` and `activity` as weak words, the standing one in `INK`
+over the brand's underline, and a `−` at the trailing end that folds it —
+over a `HAIRLINE`. Its handle is the word `context` under `+` or `−` in the
+column's head, in weak ink like the mode's word beside it. Everything under
+the head is sections of items: a directory is an item whose title is its
+path and whose lines are its files, each a door in `INK` with its size in
+`INK_FAINT`, set in one `S` under the title. A file's text replaces the
+list: `back to the list` in weak ink, the file's name in `INK`, then either
+`save` and `revert` (bordered, live only while the text differs) or one
+weak sentence saying why there is neither; the text below is monospace on
+the pane's ground, wrapped, the only part that scrolls.
+
+**A covering pane** (queue, trail, offers and the rest): the
 pane's heading, its subject line one step weaker, its close as a control at
 the right of that line, and sections separated by `L` of space and a
 `HAIRLINE` — never by a framed group.

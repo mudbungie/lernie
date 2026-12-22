@@ -124,6 +124,9 @@ pub(super) fn selected(
     );
     if standing.standing(&Open::Records) {
         super::records::records(link, root, channel, workspace, conversation);
+        if let Some(file) = &standing.file {
+            super::records::file(link, root, channel, workspace, conversation, file);
+        }
     }
 }
 

@@ -68,13 +68,15 @@ pub mod model;
 pub mod offers;
 /// The overlay: the one frame every pane floats in (§4.42).
 pub mod overlay;
+/// The conversation's pane: its files and its activity, beside the column.
+pub mod pane;
 /// The prices pane: each server's price table, its ceiling, and the two acts.
 pub mod prices;
 /// The decision queue: everything waiting on the operator, anywhere.
 pub mod queue;
-/// The rails: the branch and the context, docked beside the column (§4.48 item 8).
+/// The rails: the branch and the conversation's pane, beside the column (§4.48 item 8).
 pub mod rail;
-/// The records pane: what a conversation's loop did, and what it touched.
+/// The activity tab: what a conversation is, did and waits on.
 pub mod records;
 /// The settings page that registers this box with a server.
 pub mod register;
@@ -103,11 +105,11 @@ pub mod tuning;
 pub mod unmake;
 
 pub use model::{
-    Aim, Armed, Asking, Authoring, Bindings, Channel, Choice, Chunk, Claim, Columns, Configuring,
-    Context, Diagnosis, Dropup, Edit, Fill, Fleet, Forking, Grade, Group, Held, Hits, Listing,
-    Login, Lookup, Model, Notice, Page, Pages, Pick, Posted, PriceTable, Pricing, Proposing, Rail,
-    Records, Registering, Reload, Seeking, Selector, Sent, Servers, Stand, Tab, Trail, Trailing,
-    Tuning, Unmaking, WORKER,
+    Aim, Armed, Asking, Authoring, Bindings, Body, Channel, Choice, Chunk, Claim, Columns,
+    Configuring, Diagnosis, Dropup, Edit, FileAt, Fill, Fleet, Forking, Grade, Group, Held, Hits,
+    Listing, Login, Lookup, Model, Notice, Page, Pages, Pane, PaneTab, Pick, Posted, PriceTable,
+    Pricing, Proposing, Rail, Records, Registering, Reload, Seeking, Selector, Sent, Servers,
+    Stand, Tab, Trail, Trailing, Tuning, Unmaking, WORKER,
 };
 pub(crate) use model::{lane, machine};
 pub use shell::render;

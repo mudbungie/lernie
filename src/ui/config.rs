@@ -38,7 +38,7 @@
 //! is what keeps it an enablement.
 
 /// The box the new bytes are typed into, and the two controls it enables.
-mod edit;
+pub mod edit;
 /// What a reviewer has staged for this workspace's config, and the two verdicts.
 pub mod proposals;
 /// The typed view of what the server reads in those bytes.
@@ -206,7 +206,12 @@ fn file(ui: &mut egui::Ui, model: &mut Model) {
     if held.text.is_empty() {
         ui.label(NO_BYTES);
     }
-    edit::render(ui, model, &at, &held.text);
+    let mut draft = model.drafted();
+    if let Some(text) = edit::controls(ui, &mut draft, &held.text) {
+        model.write_config(&at, text);
+    }
+    edit::boxed(ui, &mut draft, keys::CONFIG_ID);
+    model.redraft(draft);
 }
 
 #[cfg(test)]

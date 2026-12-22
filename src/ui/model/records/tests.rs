@@ -22,13 +22,14 @@ fn the_pane_opens_only_on_a_selected_conversation() {
 }
 
 /// **The records go with the conversation they answer.** Selecting another
-/// closes the pane and retires both answers; the close alone keeps them, for
-/// the same reason the roles stay — the standing read replaces them anyway.
+/// retires both answers and leaves the pane open on the new one; the close
+/// alone keeps them, for the same reason the roles stay — the standing read
+/// replaces them anyway.
 #[test]
-fn selecting_another_conversation_retires_the_pane_and_its_answers() {
+fn selecting_another_conversation_retires_the_answers_and_keeps_the_pane() {
     let mut model = recorded();
     model.select("20260830T051200Z-zzzz");
-    assert!(!model.recording());
+    assert!(model.recording(), "the pane is the operator's layout");
     assert_eq!(model.records.steps, None);
     assert_eq!(model.records.files, None);
     let mut model = recorded();
@@ -42,7 +43,11 @@ fn selecting_another_conversation_retires_the_pane_and_its_answers() {
 fn aiming_elsewhere_retires_the_records_too() {
     let mut model = recorded();
     model.aim_at("(default server)", "elsewhere");
-    assert!(!model.recording());
+    assert!(
+        !model.recording(),
+        "nothing is selected on the new workspace"
+    );
+    assert!(model.pane.open, "and the pane waits for the next selection");
     assert_eq!(model.records.steps, None);
     assert_eq!(model.records.files, None);
 }

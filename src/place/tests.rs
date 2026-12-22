@@ -20,6 +20,7 @@ fn pointed() -> Place {
         aim: Some(aimed()),
         servers: Servers::default(),
         pinned: false,
+        pane: false,
         kept: Vec::new(),
         settings: Settings::default(),
     }
@@ -56,6 +57,7 @@ fn the_accordion_comes_back_with_the_aim() {
             ..Servers::default()
         },
         pinned: true,
+        pane: true,
         kept: vec![Tab {
             aim: aimed(),
             root_id: "20260830T051200Z-a1b2".to_owned(),

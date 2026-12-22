@@ -5,16 +5,17 @@
 //! the pane rather than sitting in the scroll beside them: it is the subject
 //! every other half is about.
 //!
-//! # It is DENSE, and the density is a constraint rather than a taste
+//! # Two items: what it is, and what may be done to it
 //!
-//! This pane covers the window and its content must fit it: a control laid out
-//! past the frame is unreachable, and `crate::snapshot::clipped` fails the
-//! whole matrix over one. The header answers twenty-one facts, so it says
-//! several of them per line — the identity with the rest, the descent with the
-//! marks and the seats, the spend with the fullness, what is in flight with
-//! what may be done — joined by one separator and never by a sentence composed
-//! between them. Nothing is dropped to make room; what is dropped is the line
-//! breaks.
+//! The header answers twenty-one facts. It said several per wrapped line
+//! while the pane covered the window and had to fit it; as a tab that
+//! scrolls (bl-4124) it is two items. The first is the conversation — its
+//! name, state and tip in ink, then what is wrong with it in the inks that
+//! say so, where it hangs and what it wears, and what it has spent. The
+//! second is what the server offers on it, with the one act this window can
+//! fire from here as its control: the stop that takes the subtree. The
+//! facts on one line are still joined by one separator and never by a
+//! sentence composed between them.
 //!
 //! # Every line is a pure function of the row, and three of them are the
 //! server's own words
@@ -53,47 +54,40 @@ pub const NOTHING_OFFERED: &str = "the server offers nothing on it";
 /// Paint the header, or the sentence for a conversation nobody has answered
 /// about yet.
 pub fn render(ui: &mut egui::Ui, model: &mut Model) {
-    // **Taken by value before anything is painted**, exactly as the pane's own
-    // two halves take their listings: the offers line's control acts on the
-    // model, and the row it reads is a snapshot of the same frame.
-    // **The section word is the divider** (`docs/STYLE.md` §5): `L` of air, a
-    // hairline and the word in weak ink, with the header's own line under it.
     theme::paint::section(ui, HEAD);
+    // **Taken by value before anything is painted**: the second item's
+    // control acts on the model, and the row it reads is a snapshot of the
+    // same frame.
     let Some(row) = model.agent().cloned() else {
-        ui.label(NOT_ANSWERED);
+        theme::paint::empty(ui, NOT_ANSWERED);
         return;
     };
     let row = &row;
-    ui.label(named(row));
-    // **What is wrong with it shares one wrapped row, and the figures share
-    // the next** (bl-3686's rule, one turn further): the pane has to FIT the
-    // narrowest shape this layout promises, and what is dropped for the room
-    // is a line break, never a fact. The inks still tell them apart — a
-    // refusal is the error accent, a note the annotation one.
-    ui.horizontal_wrapped(|ui| {
-        if row.display_only {
-            ui.colored_label(theme::accent(theme::State::Annotation), DISPLAY_ONLY);
-        }
-        if let Some(said) = row.failure.clone() {
-            ui.colored_label(theme::accent(theme::State::Error), said);
-        }
-    });
-    ui.horizontal_wrapped(|ui| {
-        if let Some(said) = about(row) {
-            ui.colored_label(theme::INK_WEAK, said);
-        }
-        ui.label(costing(row));
-    });
-    // **The offers line and the one control that answers it share a row**
-    // (bl-3686): the sentence says what the server is offering, and the
-    // cascade is the half of that sentence no other surface in this window
-    // can fire. The pane is dense and a control laid out past the frame is
-    // unreachable (`crate::snapshot::clipped`), so it wraps rather than
-    // taking a line of its own.
-    ui.horizontal_wrapped(|ui| {
-        ui.colored_label(theme::INK_WEAK, doing(row));
-        super::cascade::control(ui, model, row);
-    });
+    theme::paint::laid(
+        ui,
+        &mut |ui| {
+            theme::paint::title(ui, &named(row));
+            // **The inks tell what is wrong apart**: a refusal is the error
+            // accent, a note the annotation one.
+            if row.display_only {
+                let note = theme::accent(theme::State::Annotation);
+                theme::paint::detail(ui, DISPLAY_ONLY, note);
+            }
+            let failed = row.failure.clone().unwrap_or_default();
+            theme::paint::detail(ui, &failed, theme::accent(theme::State::Error));
+            theme::paint::detail(ui, &about(row).unwrap_or_default(), theme::INK_WEAK);
+            theme::paint::detail(ui, &costing(row), theme::INK_WEAK);
+        },
+        &mut |_| {},
+    );
+    // **What the server offers, and the one control that answers it**
+    // (bl-3686): the cascade is the half of that sentence no other surface
+    // in this window can fire.
+    theme::paint::laid(
+        ui,
+        &mut |ui| theme::paint::detail(ui, &doing(row), theme::INK),
+        &mut |ui| super::cascade::control(ui, model, row),
+    );
 }
 
 /// What joins two facts on one line. A separator rather than a sentence: the

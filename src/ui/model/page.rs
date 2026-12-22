@@ -178,9 +178,7 @@ impl Model {
             Some(Page::Roles)
         } else if self.login.is_some() {
             Some(Page::Providers)
-        } else if self.configuring().is_some() && !self.docked() {
-            // **Docked, the config pane is the context rail's** (§4.48 item
-            // 8), not a page of this overlay.
+        } else if self.configuring.is_some() {
             Some(Page::Config)
         } else if self.showing(Listing::Clients) {
             Some(Page::Clients)

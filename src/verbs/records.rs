@@ -43,10 +43,11 @@ pub const FILES: Verb = Verb {
              the walk was cut short, and — where the conversation's work \
              lands somewhere this listing does not reach — the working \
              directory that does hold it. A torn-down worktree answers as \
-             its absence, never as an empty listing. This is the bare form; \
-             the wire also takes `at` (pin a commit) and `path` (preview one \
-             file), which this seat does not compose — \
-             `lernie ask` carries them.",
+             its absence, never as an empty listing. Carrying `path` it \
+             also answers a bounded preview of that one file, which is how \
+             the conversation's pane reads a file's text; the wire also \
+             takes `at` (pin a commit), which this seat does not compose — \
+             `lernie ask` carries it.",
 };
 
 /// The steps ledger, typed — a door whose arity is its signature, on the same
@@ -55,10 +56,21 @@ pub fn steps(workspace: String, agent: String) -> Value {
     STEPS.built(vec![workspace, agent], &[])
 }
 
-/// The worktree listing, typed. The bare read only: a commit pin or a file
-/// preview is a control the records pane does not have yet (see [`FILES`]).
+/// The worktree listing, typed and bare.
 pub fn files(workspace: String, agent: String) -> Value {
     FILES.built(vec![workspace, agent], &[])
+}
+
+/// **The same read carrying `path`**: the listing, and a bounded preview of
+/// that one file beside it (REMOTE §9.7 — one ask answers both). A door
+/// beside the row rather than a parameter of it, because `path` is optional
+/// on the wire and a row's parameters are all required.
+pub fn preview(workspace: String, agent: String, path: String) -> Value {
+    let mut ask = files(workspace, agent);
+    if let Some(map) = ask.as_object_mut() {
+        map.insert("path".to_owned(), Value::String(path));
+    }
+    ask
 }
 
 /// **The conversation's own row.** The deepest read of the same subject, and a

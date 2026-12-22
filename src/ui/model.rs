@@ -65,6 +65,8 @@ mod notice;
 mod offers;
 /// The settings overlay's pages, and which one stands (§4.48 item 7).
 mod page;
+/// The conversation's pane between frames: open, its tab, its one file.
+mod pane;
 /// What a frame composed, and what a lost reply would mean for it.
 mod posted;
 /// The prices pane between frames: each channel's table and the acts' draft.
@@ -107,7 +109,7 @@ pub use aim::{Aim, Stand};
 pub use board::block::Authoring;
 pub use board::{Bindings, Columns};
 pub use channel::{Channel, Chunk, Held, UNHELD};
-pub use config::{Configuring, Proposing};
+pub use config::{Configuring, Draft, Proposing};
 pub use doctor::Diagnosis;
 pub(crate) use dropup::choices::lane;
 pub(crate) use dropup::machine;
@@ -122,10 +124,11 @@ pub use login::Login;
 pub use notice::{CONFIG_DOOR, Notice};
 pub use offers::{Grade, Minted, Offering};
 pub use page::{Group, Page, Seeking};
+pub use pane::{Body, FileAt, Pane, PaneTab};
 pub use posted::Posted;
 pub use pricing::{Pricing, Table as PriceTable};
 pub use queue::{Asking, Section};
-pub use rail::{Context, Rail};
+pub use rail::Rail;
 pub use records::Records;
 pub use register::{Phase as Claim, Registering};
 pub use sent::Sent;

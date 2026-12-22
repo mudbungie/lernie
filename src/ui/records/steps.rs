@@ -17,64 +17,46 @@ use super::{NO_STEPS, NOT_ANSWERED_STEPS, STEPS_HEAD, drill};
 use crate::reply::steps::{StepRow, Steps};
 use crate::ui::{Model, theme};
 
-/// The steps half: the section it opens, the orphan banner, then one row per
-/// step with the control that drills into it (bl-3257).
+/// The steps half: the section it opens, the orphan banner, then one item
+/// per step with the control that drills into it (bl-3257).
 pub(super) fn half(ui: &mut egui::Ui, model: &mut Model, steps: Option<&Steps>) {
-    // **The section word takes the line and its first fact takes the next**
-    // (§4.32; bl-d1ae). `theme::paint::section` IS the divider — `L` of air, a
-    // hairline and the word in weak ink — so nothing else stands between two
-    // halves, and the fact under it rides with no further air. The pane's
-    // content still has to FIT the window at the narrowest shape this layout
-    // promises, and `crate::snapshot::clipped` fails the whole matrix over one
-    // control laid out past the frame.
     theme::paint::section(ui, STEPS_HEAD);
-    ui.horizontal_wrapped(|ui| match steps {
-        None => {
-            ui.label(NOT_ANSWERED_STEPS);
-        }
-        Some(listing) => {
-            if let Some(said) = orphaned(listing) {
-                ui.colored_label(theme::accent(theme::State::Annotation), said);
-            }
-            if listing.rows.is_empty() {
-                ui.label(NO_STEPS);
-            }
-        }
-    });
     let Some(listing) = steps else {
+        theme::paint::empty(ui, NOT_ANSWERED_STEPS);
         return;
     };
+    if let Some(said) = orphaned(listing) {
+        theme::paint::detail(ui, &said, theme::accent(theme::State::Annotation));
+    }
+    if listing.rows.is_empty() {
+        theme::paint::empty(ui, NO_STEPS);
+    }
     for row in &listing.rows {
         step(ui, model, row);
     }
 }
 
-/// One step: the headline, the provenance under it, what went wrong, and the
-/// drill-in its `seq` addresses.
+/// **One step, as an item**: the headline names it, the provenance and what
+/// went wrong stand under it, the drill-in its `seq` addresses is its
+/// control — and the records it opened ride inside the same item, above the
+/// hairline that ends it.
 fn step(ui: &mut egui::Ui, model: &mut Model, row: &StepRow) {
-    // **The headline, the provenance and the drill-in control share one
-    // wrapped row.** This pane covers the window and its content has to fit
-    // it: a control laid out past the frame is unreachable, and there are
-    // seven halves under this one scroll (`crate::snapshot::clipped`).
-    ui.horizontal_wrapped(|ui| {
-        ui.label(headline(row));
-        if let Some(weak) = provenance(row) {
-            ui.colored_label(theme::INK_WEAK, weak);
-        }
-        drill::control(ui, model, &row.seq);
-    });
-    // **A step with no wound paints no row for one**, not even an empty one:
-    // an empty `horizontal_wrapped` still allocates, and this pane pays for
-    // every point it allocates (`crate::snapshot::clipped`).
-    let said: Vec<String> = [wounded(row), auth(row)].into_iter().flatten().collect();
-    if !said.is_empty() {
-        ui.horizontal_wrapped(|ui| {
-            for line in said {
-                ui.colored_label(theme::accent(theme::State::Annotation), line);
+    let drilled = model.drilled_into(&row.seq);
+    let wound = theme::accent(theme::State::Annotation);
+    theme::paint::laid(
+        ui,
+        &mut |ui| {
+            theme::paint::title(ui, &headline(row));
+            theme::paint::detail(ui, &provenance(row).unwrap_or_default(), theme::INK_WEAK);
+            for said in [wounded(row), auth(row)].into_iter().flatten() {
+                theme::paint::detail(ui, &said, wound);
             }
-        });
-    }
-    drill::records(ui, model, &row.seq);
+            if let Some(answer) = &drilled {
+                drill::drilled(ui, answer);
+            }
+        },
+        &mut |ui| drill::control(ui, model, &row.seq),
+    );
 }
 
 /// The orphan banner, or none: [`crate::reply::steps::NONE`] is the server's

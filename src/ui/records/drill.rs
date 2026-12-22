@@ -58,17 +58,10 @@ pub fn control(ui: &mut egui::Ui, model: &mut Model, seq: &str) {
     }
 }
 
-/// The records themselves, under the row that asked for them — and nothing at
-/// all under every other row, which is what the `seq` on the answer decides.
-pub fn records(ui: &mut egui::Ui, model: &Model, seq: &str) {
-    if let Some(answer) = model.drilled_into(seq) {
-        drilled(ui, &answer);
-    }
-}
-
 /// The records themselves: the four files, the stream, the tool calls and the
-/// captured logs.
-fn drilled(ui: &mut egui::Ui, records: &Step) {
+/// captured logs — painted inside the item of the step that asked for them
+/// (`super::steps`), which is what the `seq` on the answer decides.
+pub(super) fn drilled(ui: &mut egui::Ui, records: &Step) {
     for (head, doc) in [
         ("meta", &records.meta),
         ("request", &records.request),

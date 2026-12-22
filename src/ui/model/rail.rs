@@ -1,42 +1,40 @@
-//! **One pane, two homes** (DESIGN §4.48 item 8): the three panes the
-//! advanced mode docks beside the column, the two rails they dock on, and
-//! the one query that decides where each is laid.
+//! **One pane, two homes** (DESIGN §4.48 item 8, §4.53): the two panes that
+//! stand beside the column where the window has room, the two rails they
+//! stand on, and the queries that decide where each is laid.
 //!
 //! # The home is a query, and the pane's state does not know it
 //!
-//! The trail ([`super::trail`]), the config pane ([`super::config`]) and the
-//! records pane ([`super::records`]) each stand or not as they always did;
-//! what changed is where a standing one is painted. [`Model::docked`] is the
-//! whole of that decision — the mode knob, and whether the window has room
-//! for two rails beside the column — and `crate::ui::overlay` and
-//! `crate::ui::rail` each ask it before painting. Nothing here is a second
-//! field saying *this pane is on a rail*: a pane docked is a standing pane
-//! read through one query, and the mode flipping moves it with no act.
+//! The trail ([`super::trail`]) and the conversation's pane
+//! ([`super::pane`]) each stand or not as they always did; what the window
+//! decides is where a standing one is painted. The trail docks while the
+//! mode is advanced and the window has room for two rails
+//! ([`Model::docked`]); the conversation's pane stands beside the column in
+//! either mode wherever the window has room for one ([`super::Pane::beside`])
+//! — it is the conversation's own, not a mode's. `crate::ui::overlay` and
+//! `crate::ui::rail` each ask before painting. Nothing here is a second
+//! field saying *this pane is on a rail*.
 //!
-//! # Why these three left the shared fields
+//! # The config pane left the rail (bl-4124)
 //!
-//! [`super::Lookup`] and [`super::Listing`] each hold one pane because no
-//! two of theirs ever stand together. A rail's pane stands BESIDE an overlay
-//! — the trail docked while the settings float — so it cannot share a field
-//! with one: opening `/help` would have put the rail down. So the trail is
-//! its own field, and the context rail's two occupants are one field
-//! ([`Context`]), because they are exclusive on the rail and were exclusive
-//! as overlays: a rail shows one pane, and a field per occupant would make
-//! *both on one rail* a state the paint order resolves.
+//! It shared the context rail with the records while both were whole panes.
+//! The rail is the conversation's now, and the config pane's subject is the
+//! WORKSPACE — its lineages, its staged proposals and their verdicts — so it
+//! is a page of the settings overlay in both modes (`super::page`), and the
+//! field it stands on holds it alone.
 //!
 //! # The room is a reading of the window
 //!
 //! A rail that squeezed the column under its floor would be a column nobody
-//! can read a transcript in, so the home is decided once per frame from
-//! the window's width ([`Model::housed`]; `crate::ui::rail::room`): with
-//! room for two rails at their floor beside the bar and the column's own
-//! floor, the mode is honoured; without it the panes float as the simple
-//! mode lays them, and nothing is lost — the pane an operator asked for is
-//! on the glass either way. The reading is written down the way the bar's
-//! last pointer time is (`crate::ui::bar::Bar::left_at`): an input fact the
-//! model's questions need, taken at the top of the frame.
+//! can read a transcript in, so the homes are decided once per frame from
+//! the window's width ([`Model::housed`]; `crate::ui::rail::rails`): how
+//! many rails at their floor fit beside the bar and the column's own floor.
+//! Without room a pane floats as the simple mode lays it, and nothing is
+//! lost — the pane an operator asked for is on the glass either way. The
+//! reading is written down the way the bar's last pointer time is
+//! (`crate::ui::bar::Bar::left_at`): an input fact the model's questions
+//! need, taken at the top of the frame.
 
-use super::{Configuring, Model};
+use super::Model;
 
 /// **The two rails** (DESIGN §4.48 item 8), docked at the window's right
 /// while the mode is advanced: the branch rail nearer the column, the
@@ -46,8 +44,8 @@ pub enum Rail {
     /// The trail: the conversation's branch, and every act that crossed a
     /// server's boundary (§4.29, §4.35; `/trail`).
     Branch,
-    /// The workspace's files as the wire lists them: the config pane's
-    /// (§4.30; `/config`) and the records' (§4.32; `/records`).
+    /// The conversation's pane: its files and its activity (§4.53;
+    /// `/records`).
     Context,
 }
 
@@ -65,18 +63,9 @@ impl Rail {
     }
 }
 
-/// **What stands on the context rail** — or floats, in the simple mode.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Context {
-    /// The config pane, with the file it is pointed at (`super::config`).
-    Config(Configuring),
-    /// The records pane, which holds nothing of its own (`super::records`).
-    Records,
-}
-
 impl Model {
-    /// **Whether the rails are the three panes' home** — the one query
-    /// (§4.48 item 8): the mode is advanced, and the window has room.
+    /// **Whether the branch rail is the trail's home** (§4.48 item 8): the
+    /// mode is advanced, and the window has room for two rails.
     pub fn docked(&self) -> bool {
         self.settings.mode == crate::settings::Mode::Advanced && self.room
     }
@@ -85,22 +74,26 @@ impl Model {
     pub fn standing_on(&self, rail: Rail) -> bool {
         match rail {
             Rail::Branch => self.trail.is_some(),
-            Rail::Context => self.context.is_some(),
+            Rail::Context => self.recording(),
         }
     }
 
-    /// **Whether `rail` is laid**: its pane stands, and the panes are docked.
+    /// **Whether `rail` is laid**: its pane stands, and has its home there.
     pub fn railed(&self, rail: Rail) -> bool {
-        self.docked() && self.standing_on(rail)
+        self.standing_on(rail)
+            && match rail {
+                Rail::Branch => self.docked(),
+                Rail::Context => self.pane.beside,
+            }
     }
 
     /// **Whether a pane floats over the conversation** — the
     /// switcher, the tuning pane, a listing, the window's own, the login
-    /// pane, the fleet pane, an unmaking, or one of the three re-homed panes
-    /// while they are not docked. The question the shell and every
+    /// pane, the fleet pane, an unmaking, the config pane, or one of the two
+    /// railed panes while it has no rail. The question the shell and every
     /// pane-opening control share, asked once so no two float on one glass:
     /// a control that opened a second would replace what is standing without
-    /// saying so. A docked pane is not a cover: the column stands beside it.
+    /// saying so. A railed pane is not a cover: the column stands beside it.
     pub fn covered(&self) -> bool {
         self.switching
             || self.tuning.is_some()
@@ -109,16 +102,21 @@ impl Model {
             || self.login.is_some()
             || self.fleet.is_some()
             || self.unmaking.is_some()
-            || (!self.docked() && Rail::ALL.into_iter().any(|rail| self.standing_on(rail)))
+            || self.configuring.is_some()
+            || Rail::ALL
+                .into_iter()
+                .any(|rail| self.standing_on(rail) && !self.railed(rail))
     }
 
-    /// **Write down whether the window has room for the rails**, taken at
-    /// the top of the frame — and keep the one-overlay rule where the home
-    /// just changed: two panes that stood docked may not both float, so the
-    /// branch rail's yields, the context being about what is selected.
-    pub fn housed(&mut self, room: bool) {
-        self.room = room;
-        if !self.docked() && self.trail.is_some() && self.context.is_some() {
+    /// **Write down how many rails the window has room for**, taken at the
+    /// top of the frame — and keep the one-overlay rule where a home just
+    /// went: two panes that stood railed may not both float, so the branch
+    /// rail's yields, the conversation's pane being about what is selected.
+    pub fn housed(&mut self, rails: usize) {
+        self.room = rails >= 2;
+        self.pane.beside = rails >= 1;
+        let other = self.pane_floats() || self.configuring.is_some();
+        if self.trail.is_some() && !self.docked() && other {
             self.trail = None;
         }
     }

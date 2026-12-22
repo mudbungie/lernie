@@ -35,29 +35,21 @@ pub const UNSTATED: &str = "?";
 /// Said above a deposit whose body is empty.
 pub const SAID_NOTHING: &str = "it says nothing";
 
-/// Paint the mail half.
+/// Paint the mail half: one item per deposit, its header naming it and what
+/// it says under that.
 pub fn render(ui: &mut egui::Ui, model: &Model) {
     theme::paint::section(ui, HEAD);
     let Some(rows) = model.records.mail.as_ref() else {
-        ui.label(NOT_ANSWERED);
+        theme::paint::empty(ui, NOT_ANSWERED);
         return;
     };
     if rows.is_empty() {
-        ui.label(NO_MAIL);
-        return;
+        theme::paint::empty(ui, NO_MAIL);
     }
-    // **A deposit's header and what it says share a wrapped row**, for the
-    // reason the pane's other halves do: the room this pane's sections cost
-    // comes out of line breaks, never out of facts (bl-3686).
     for row in rows {
-        ui.horizontal_wrapped(|ui| {
-            ui.label(headline(row));
-            if row.deposit.body.trim().is_empty() {
-                ui.colored_label(theme::INK_WEAK, SAID_NOTHING);
-            } else {
-                ui.label(row.deposit.body.clone());
-            }
-        });
+        let body = row.deposit.body.trim();
+        let said = if body.is_empty() { SAID_NOTHING } else { body };
+        theme::paint::item(ui, &headline(row), said, &mut |_| {});
     }
 }
 

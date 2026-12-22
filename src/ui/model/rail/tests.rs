@@ -4,14 +4,12 @@
 use crate::settings::Mode;
 use crate::state::{Open, Standing};
 use crate::test_support::window::{configured, recorded, seated, trailing};
-use crate::ui::{Context, Model, Rail};
+use crate::ui::{Model, Rail};
 
-/// The seated model in the advanced mode with room.
+/// The seated model in the advanced mode with room for both rails.
 pub(crate) fn docked() -> Model {
-    let mut model = Model {
-        room: true,
-        ..seated()
-    };
+    let mut model = seated();
+    model.housed(2);
     model.settings.mode = Mode::Advanced;
     model
 }
@@ -22,18 +20,20 @@ pub(crate) fn docked() -> Model {
 fn docked_is_the_mode_with_room() {
     let mut model = seated();
     assert!(!model.docked());
-    model.room = true;
+    model.housed(2);
     assert!(!model.docked(), "simple floats whatever the room");
     model.settings.mode = Mode::Advanced;
     assert!(model.docked());
-    model.room = false;
-    assert!(!model.docked(), "no room, no rail");
+    model.housed(1);
+    assert!(!model.docked(), "room for one is no room for the trail");
+    assert!(model.pane.beside, "and is room for the conversation's pane");
 }
 
-/// **A docked pane stands and is no cover; a floating one is** — and each
-/// rail answers for its own pane.
+/// **A railed pane stands and is no cover; a floating one is** — and each
+/// rail answers for its own pane: the trail's by the mode, the
+/// conversation's by the room alone.
 #[test]
-fn a_rail_stands_for_its_pane_and_covers_nothing_docked() {
+fn a_rail_stands_for_its_pane_and_covers_nothing_railed() {
     let mut model = docked();
     assert!(!model.standing_on(Rail::Branch) && !model.standing_on(Rail::Context));
     model.begin_trail();
@@ -43,52 +43,58 @@ fn a_rail_stands_for_its_pane_and_covers_nothing_docked() {
     model.settings.mode = Mode::Simple;
     assert!(!model.railed(Rail::Branch), "the same pane, floating");
     assert!(model.standing_on(Rail::Branch));
+    assert!(model.railed(Rail::Context), "the mode does not move it");
     assert!(model.covered());
 }
 
-/// **The context rail holds one of two**, and a close names its own: a
-/// stale records close cannot take the config pane down.
+/// **The config pane is a page of the settings overlay in either mode**: it
+/// covers, Esc puts it down, and the conversation's pane stands through it.
 #[test]
-fn the_context_rail_holds_one_pane_and_a_close_names_its_own() {
-    let mut model = seated();
+fn the_config_pane_floats_in_either_mode_beside_the_conversations_pane() {
+    let mut model = docked();
     model.begin_records();
-    assert!(model.recording());
     model.begin_configuring();
-    assert!(!model.recording() && model.configuring().is_some());
-    model.close_records();
-    assert!(model.configuring().is_some(), "the wrong word does nothing");
-    model.close_configuring();
-    assert_eq!(model.context, None);
-    model.begin_records();
-    model.close_configuring();
-    assert!(model.recording());
+    assert!(model.recording() && model.configuring().is_some());
+    assert_eq!(model.page(), Some(crate::ui::Page::Config));
+    assert!(model.covered());
+    model.escape();
+    assert_eq!(model.configuring(), None);
+    assert!(model.recording() && !model.covered());
+    model.escape();
+    assert!(
+        model.recording(),
+        "Esc does not collapse a pane beside the column"
+    );
 }
 
-/// **Two docked panes may not both float**: when the home goes — the mode
-/// set back, the window narrowed — the branch rail's yields and the
-/// context stays, so one overlay stands as the rule says.
+/// **Two panes may not both float**: when a home goes — the mode set back,
+/// the window narrowed — the branch rail's yields and the other stays, so
+/// one overlay stands as the rule says.
 #[test]
 fn losing_the_home_under_two_panes_keeps_one() {
     let mut model = docked();
     model.begin_trail();
     model.begin_records();
-    model.housed(true);
+    model.housed(2);
     assert!(
         model.trailing() && model.recording(),
         "room kept, both stand"
     );
-    model.housed(false);
+    model.housed(1);
+    assert!(model.trailing() && model.recording());
+    assert!(model.covered(), "the trail floats beside the railed pane");
+    model.housed(0);
     assert!(!model.trailing() && model.recording());
     assert!(model.covered());
     let mut again = docked();
     again.begin_trail();
-    again.begin_configuring();
+    again.configuring = Some(crate::ui::Configuring::default());
     again.settings.mode = Mode::Simple;
-    again.housed(true);
+    again.housed(2);
     assert!(!again.trailing() && again.configuring().is_some());
     let mut alone = docked();
     alone.begin_trail();
-    alone.housed(false);
+    alone.housed(0);
     assert!(alone.trailing(), "one pane floats as it is");
 }
 
@@ -115,30 +121,12 @@ fn the_standing_set_holds_every_shown_pane() {
     assert_eq!(config.at(), configured().configured());
 }
 
-/// **Docked, the config pane is no page of the settings overlay**: the
-/// overlay opens on its own page beside it, and Esc takes the overlay first.
-#[test]
-fn docked_the_config_pane_is_the_rails_and_not_a_settings_page() {
-    let mut model = docked();
-    model.begin_configuring();
-    assert_eq!(model.page(), None);
-    assert!(model.turn_to(crate::ui::Page::default()));
-    assert_eq!(model.page(), Some(crate::ui::Page::default()));
-    assert!(model.configuring().is_some(), "the rail stood through it");
-    model.escape();
-    assert_eq!(model.page(), None);
-    assert!(model.configuring().is_some());
-    model.escape();
-    assert_eq!(model.context, None);
-    let floating = configured();
-    assert_eq!(floating.page(), Some(crate::ui::Page::Config));
-}
-
 /// The fixtures stand on the fields the rails read.
 #[test]
 fn the_fixtures_stand_on_the_rails_fields() {
     assert!(trailing().trailing());
-    assert_eq!(recorded().context, Some(Context::Records));
+    assert!(recorded().recording());
+    assert!(configured().configuring().is_some());
     assert_eq!(Rail::Branch.name(), "the branch rail");
     assert_eq!(Rail::Context.name(), "the context rail");
 }

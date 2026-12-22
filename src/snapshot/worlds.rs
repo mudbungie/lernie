@@ -23,6 +23,8 @@ mod column;
 mod connections;
 /// The covered states — one world per pane that stands over the conversation.
 mod covered;
+/// The conversation's pane on its files: the list, a file read, a file edited.
+mod pane;
 /// A turn's shapes: settled under its answer, and running.
 mod turns;
 
@@ -252,6 +254,9 @@ fn simple() -> Vec<World> {
         tuning(),
         assigning(),
         records(),
+        pane::files(),
+        pane::file(),
+        pane::editor(),
         queue(),
         trail(),
         clearing_trail(),

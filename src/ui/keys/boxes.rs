@@ -22,6 +22,9 @@ pub const BOX_ID: &str = "the composer's box";
 /// **The id the config editor's box wears** (`crate::ui::config::edit`).
 pub const CONFIG_ID: &str = "the config editor's box";
 
+/// **The id the conversation's pane's editor wears** (`crate::ui::pane`).
+pub const FILE_ID: &str = "the pane's file box";
+
 /// **The id the workflow name box wears** (`crate::ui::config`).
 pub const WORKFLOW_ID: &str = "the workflow name box";
 
@@ -63,9 +66,10 @@ pub const FILTER_ID: &str = "the bar's filter";
 /// `wants_keyboard_input` — which answers *is anything focused*, buttons
 /// included — and this is the whole list of what it compares against. A fourth
 /// box belongs here in the commit that paints it.
-pub const BOXES: [&str; 12] = [
+pub const BOXES: [&str; 13] = [
     BOX_ID,
     CONFIG_ID,
+    FILE_ID,
     WORKFLOW_ID,
     FAN_GOAL_ID,
     SUMMARY_ID,

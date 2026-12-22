@@ -30,7 +30,8 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::Duration;
 
-use crate::ui::{Channel, Model, Posted};
+use crate::reply::Read;
+use crate::ui::{Channel, FileAt, Model, Posted};
 
 /// What crosses the lock, and what the frame publishes for the workers to ask.
 mod traffic;
@@ -96,6 +97,16 @@ impl Link {
                         model.about(&heard.channel, &op, read);
                     }
                 }
+                // The same guard, and the file's own beside it (`Model::filed`).
+                Said::File {
+                    conversation,
+                    file,
+                    read,
+                } => {
+                    if model.conversation.as_deref() == Some(conversation.as_str()) {
+                        model.filed(&heard.channel, &file, read);
+                    }
+                }
                 // The sign-in lane's guard, and it is the tail's verbatim: a
                 // run the operator has stopped following is dropped here,
                 // where what the pane is following is known for certain.
@@ -151,6 +162,17 @@ impl Link {
         let said = Said::About {
             conversation: conversation.to_owned(),
             op: op.to_owned(),
+            read,
+        };
+        self.heard(channel, said);
+    }
+
+    /// One file read's answer, stamped with both of its subjects
+    /// ([`Said::File`]).
+    pub fn filed(&self, channel: &Channel, conversation: &str, file: &FileAt, read: Read) {
+        let said = Said::File {
+            conversation: conversation.to_owned(),
+            file: file.clone(),
             read,
         };
         self.heard(channel, said);

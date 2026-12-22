@@ -25,6 +25,7 @@ pub fn fire(act: Act, ctx: &egui::Context, model: &mut Model) {
             slash::fire(model, crate::ui::commands::WORD, "");
         }
         Act::Pin => model.bar.pinned = !model.bar.pinned,
+        Act::Pane => model.toggle_pane(),
         Act::New => new(model),
         Act::CloseTab => {
             if let Some(selected) = model.conversation.clone() {

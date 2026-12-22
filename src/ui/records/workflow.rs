@@ -40,16 +40,27 @@ pub const CLEAR_HELP: &str = "takes the workflow mark off this conversation";
 /// What a marking does.
 pub const MARK_HELP: &str = "marks this conversation as running that lineage's workflow";
 
-/// Paint the mark, if one governs, and the acts on it — into the governing
-/// half's own wrapped row, so the half costs no line it did not before.
+/// What the marking item is called, and what it says.
+pub const MARKING: &str = "workflow";
+pub const MARKING_SAID: &str = "run this conversation on one lineage's workflow";
+
+/// Paint the mark, if one governs, as an item whose control clears it — and
+/// the lineages it may be marked to as a second, where any are known.
 pub fn row(ui: &mut egui::Ui, model: &mut Model, mark: Option<&Mark>) {
     if let Some(mark) = mark {
-        ui.label(mark.line());
-        let clear = theme::paint::button(ui, CLEAR, true, CLEAR_HELP);
-        crate::ui::act::tag(&clear, &[crate::verbs::CLEAR_WORKFLOW.word]);
-        if clear.clicked() {
-            post(model, &crate::verbs::clear_workflow);
-        }
+        theme::paint::laid(
+            ui,
+            &mut |ui| {
+                theme::paint::title(ui, &mark.line());
+            },
+            &mut |ui| {
+                let clear = theme::paint::button(ui, CLEAR, true, CLEAR_HELP);
+                crate::ui::act::tag(&clear, &[crate::verbs::CLEAR_WORKFLOW.word]);
+                if clear.clicked() {
+                    post(model, &crate::verbs::clear_workflow);
+                }
+            },
+        );
     }
     let names: Vec<String> = model
         .lineages
@@ -57,15 +68,20 @@ pub fn row(ui: &mut egui::Ui, model: &mut Model, mark: Option<&Mark>) {
         .flatten()
         .map(|lineage| lineage.name.clone())
         .collect();
-    for name in names {
-        let mark = theme::paint::button(ui, &marking(&name), true, MARK_HELP);
-        crate::ui::act::tag(&mark, &[crate::verbs::WORKFLOW.word]);
-        if mark.clicked() {
-            post(model, &|workspace, agent| {
-                crate::verbs::workflow(workspace, agent, name.clone())
-            });
-        }
+    if names.is_empty() {
+        return;
     }
+    theme::paint::item(ui, MARKING, MARKING_SAID, &mut |ui| {
+        for name in &names {
+            let mark = theme::paint::button(ui, &marking(name), true, MARK_HELP);
+            crate::ui::act::tag(&mark, &[crate::verbs::WORKFLOW.word]);
+            if mark.clicked() {
+                post(model, &|workspace, agent| {
+                    crate::verbs::workflow(workspace, agent, name.clone())
+                });
+            }
+        }
+    });
 }
 
 /// The word on the control that marks to `lineage`. It names the lineage it

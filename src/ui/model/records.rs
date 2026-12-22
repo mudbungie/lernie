@@ -1,28 +1,26 @@
 //! **The records pane between frames** (bl-2cf7): open or not, and the acts
 //! that open and close it.
 //!
-//! # One state, so it is a word of the context rail's field
+//! # It holds no state of its own
 //!
-//! The tuning pane is a two-state enum because an assignment can be mid-edit;
-//! this pane's own state is one draft and no mode — every row on it is the
-//! server's answer, filed on [`Model`] beside the roles whether or not the
-//! pane is open, and the fork's two words are a bare field (`super::spine`).
-//! So the pane is [`Context::Records`], the bare word of the field it shares
-//! with the config pane (`super::rail`), and a struct here would be a state
-//! machine with one state.
+//! Every row on it is the server's answer, filed on [`Model`] whether or not
+//! the pane is open, and the fork's two words are a bare field
+//! (`super::spine`). Since bl-4124 it is the activity tab of the
+//! conversation's pane (`super::pane`), so *open* is that pane's word and
+//! this file keeps the question the standing set asks: is the pane open ON a
+//! conversation.
 //!
-//! # It follows the tuning pane's whole shape, one noun over
+//! # The reads stand on the pane, and are retired with their subject
 //!
-//! The subject is the SELECTED CONVERSATION where tuning's is the aimed workspace,
-//! and every consequence carries across: the pane opens only where there is a
-//! subject; the two reads stand while it is open and only then
+//! The subject is the SELECTED CONVERSATION where tuning's is the aimed
+//! workspace: the reads stand while the pane is open on one and only then
 //! (`crate::state::Standing::records`), so what it paints is always the
-//! server's fact and never this end's prediction; and it closes when the
-//! subject moves ([`Model::select`], [`Model::aim_at`]), because a pane about
-//! *the selected conversation* left open over a new selection would paint one
-//! conversation's records under another's name for a beat.
+//! server's fact and never this end's prediction. When the subject moves
+//! ([`Model::select`], [`Model::aim_at`]) the ANSWERS go and the pane stays
+//! open, because a pane left painting the last conversation's records under
+//! a new selection's name is the one thing it may not do.
 
-use super::{Context, Model};
+use super::{Model, PaneTab};
 
 /// **What the records pane has been answered** — its seven reads, held
 /// together.
@@ -73,37 +71,35 @@ impl Model {
             .filter(|row| self.conversation.as_deref() == Some(row.agent.as_str()))
     }
 
-    /// **Open the records pane on the selected conversation**, or do nothing
-    /// where none is selected. The selection is the gate exactly as the aim is
-    /// tuning's: the two reads it stands up are addressed, and a selected
-    /// conversation is what an address is.
+    /// **Open the conversation's pane on its activity**, or do nothing
+    /// where no conversation is selected: `/records` and a row's menu name a
+    /// subject, and a pane opened on none would answer neither.
     pub fn begin_records(&mut self) {
         if self.conversation.is_some() {
-            self.context = Some(Context::Records);
+            self.show_pane(PaneTab::Activity);
         }
     }
 
-    /// **Whether the records pane is standing** — on the context rail or
-    /// floating (`super::rail`).
+    /// **Whether the pane is open on a conversation** — beside the column
+    /// or floating (`super::rail`). The standing reads' whole gate.
     pub fn recording(&self) -> bool {
-        self.context == Some(Context::Records)
+        self.pane.open && self.conversation.is_some()
     }
 
-    /// **Close it, and only it**: a stale close cannot take down the config
-    /// pane that replaced it on the rail. The answers stay, for the same
-    /// reason the roles do: the next open on the same conversation is about
-    /// the same records, and the standing read replaces them anyway.
+    /// **Collapse it.** The answers stay, for the reason the roles do: the
+    /// next open on the same conversation is about the same records, and the
+    /// standing read replaces them anyway.
     pub fn close_records(&mut self) {
-        if self.recording() {
-            self.context = None;
-        }
+        self.pane.open = false;
     }
 
     /// **The records go with the conversation they answer** — called by the
-    /// two acts that move the subject, so the pane and its rows never outlive
-    /// what they are about.
+    /// two acts that move the subject, so no row outlives what it is about.
+    /// The pane itself stays as the operator left it (`super::pane`).
     pub(super) fn retire_records(&mut self) {
-        self.close_records();
+        // **The file goes with them**: a path is a path in ONE conversation's
+        // worktree, and a box left over a new selection would save there.
+        self.close_file();
         // **One assignment, because the answers are one value** ([`Records`]):
         // a pane whose reads are retired field by field is a pane with a read
         // somebody will forget.

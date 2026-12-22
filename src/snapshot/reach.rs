@@ -144,7 +144,7 @@ const PANES: [Covered; 15] = [
     },
     Covered {
         word: records::WORD,
-        heading: records::HEADING,
+        heading: records::header::HEAD,
     },
     Covered {
         word: clients::WORD,

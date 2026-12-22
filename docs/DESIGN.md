@@ -2207,7 +2207,9 @@ and a seat with no records surface open asks nothing on any beat. It goes down
 when its subject moves: selecting another conversation or aiming at another
 workspace retires the pane and every answer under it, because a pane about *the
 selected conversation* left standing over a new selection would paint one
-conversation's records under another's name for a beat.
+conversation's records under another's name for a beat. **Amended by §4.53**:
+the pane is the conversation's pane's `activity` tab; a new selection still
+retires every answer, and the pane itself stays open on the new subject.
 
 **It held no state at all when it was two reads, and it holds one draft now
 that it has an act** (§4.29). That sentence used to read *"not even a draft,
@@ -6204,6 +6206,7 @@ surface.
    |---|---|
    | Ctrl+, | opens the settings pane (item 4) |
    | Ctrl+B | pins the bar open, or unpins it |
+   | Ctrl+. | shows the conversation's pane, or folds it away (§4.53) |
    | Ctrl+N | begins a conversation on the aimed workspace (`+ new`) |
    | Ctrl+W | closes the selected tab |
    | Ctrl+PageDown, Ctrl+PageUp | the next tab, the previous |
@@ -6917,19 +6920,17 @@ bar* is §4.42 item 11's rule, re-homed (item 4). *A Bot* is defined in item
      is one pane and the rail paints panes, never halves of them; the
      sentence above that put the spine on the branch rail is amended by
      this one.
-   - **The config pane has two names for one home**: floating, it is the
-     settings overlay's *Workspace › config* page (item 7); docked, it is
-     the context rail's pane under its own name line, and the overlay
-     answers for it only while it floats (`Model::page`). The tree's row
-     keeps firing `/config`, which docked opens the rail and leaves the
-     overlay — one word, wherever the pane stands.
+   - **The config pane had two names for one home, and has one now**
+     (§4.53 item 10): it is the settings overlay's *Workspace › config*
+     page in both modes, and the context rail holds the conversation's
+     pane alone — in either mode, wherever there is room for one rail,
+     collapsed by its handle rather than by Esc (§4.53 items 1–3).
    - **The three panes left the shared fields.** `Lookup` held the trail
      and `Listing` the records because no two of theirs ever stood
      together; a docked pane stands beside whatever floats, so the trail
      is `Model::trail` (`Trailing::Reading | Clearing`) and the context
-     rail's two occupants are one field, `Model::context`
-     (`Context::Config(Configuring) | Records`), exclusive on the rail as
-     they were as overlays. `Model::covered` is the floating set; the
+     rail's occupant is `Model::pane` (§4.53; it was `Model::context`, two
+     occupants by turns). `Model::covered` is the floating set; the
      standing question set is a set now (`state::Standing::open`), every
      shown pane's read in it wherever it is shown.
    - **A rail's width is the toolkit's memory for the run, not a knob**:
@@ -7285,6 +7286,85 @@ named.
 7. **No verb.** Nothing crosses the wire, so there is no op and no `act:`
    tag; `lernie entries` remains the command line's read of the same facts.
 
+### 4.53 The conversation's pane: its files and its activity, beside it (bl-4124)
+
+`src/ui/pane.rs`, `src/ui/model/pane.rs`. **The defect.** What a
+conversation read and wrote was reachable only as `/records`, a covering
+pane that listed the worktree's paths and showed one file's head inline
+between the steps and the mail; the files that govern it were another
+verb's pane (`/config`), and neither stood beside the words they explain
+outside the advanced mode. §4.48 item 8 named a *context rail* and put two
+unrelated panes on it by turns.
+
+1. **One pane, belonging to the selected conversation, at the window's
+   right in either mode.** It is `Rail::Context`, laid wherever the window
+   has room for one rail at its floor beside the bar and the column's floor
+   (`rail::rails`, `Model::housed`), dragged between the floor and the
+   allowance as the rails always were, the transcript reflowing beside it.
+   Without that room it floats as a covering pane does (§4.42 item 6). The
+   branch rail is still the advanced mode's and still needs room for two.
+2. **A handle in the column's head opens and collapses it**: the word
+   `context` under `+` or `−`, beside the mode's word, standing only while a
+   conversation is selected; **Ctrl+.** is the same act (`keys::Act::Pane`),
+   and the pane's own head ends in a `−` that collapses it. **Open is
+   remembered** as the bar's pin is — `pane` in the place file, beside
+   `pinned` (§4.44). It is the operator's layout and not the subject's
+   state: selecting another conversation keeps the pane and retires its
+   answers and its file, and with nothing selected it is not laid.
+3. **Esc does not collapse it beside the column.** §4.48 item 8 as built
+   had Esc close a rail's pane; a pane that is remembered and has a handle
+   is furniture, and Esc taking it would undo a setting with the key that
+   dismisses a notice. Floating, it is a cover like any other and Esc takes
+   it last, after whatever else covers.
+4. **Two tabs, `files` first.** `activity` is §4.18's and §4.32's records
+   whole — the conversation's own row and its stop, the steps and their
+   drill-ins, the undelivered mail, the spine and its fork, the governing
+   commit and the workflow mark — every act where it was, each fact re-laid
+   as an item (STYLE §5) with its controls on the item it acts on.
+   `/records`, a row's `records…` and the box's door open the pane on this
+   tab. The worktree listing left it for the other tab.
+5. **`files` is every file the reads already answer for this
+   conversation**, under three sections: `worktree` (the `files` listing,
+   one item per directory, each file a door beside its size, the cut-short
+   sentence and where the work lands when the listing does not reach it),
+   `governing config` (the `governing` answer's sentence and its paths, then
+   every other lineage the workspace holds, off `lineages`), and `workspace
+   and server settings` (`brazen`; `litany models`, `cadence`). The seven
+   records reads were already standing on the pane; `lineages` joins them.
+6. **A file's text takes the list's place, under a row that leads back**
+   (`back to the list`). List-over-text was the other candidate and loses at
+   the pane's floor: half of 270 px by half the window's height is a file
+   read through a slot. The file's head — the way back, its name, its
+   controls or its one sentence — stays put and the text scrolls under it,
+   in the monospace face, wrapped.
+7. **The text is read by the op that serves it, standing while it is
+   shown** (`Standing::file`, `asker::records::file`): a worktree path is
+   `files` carrying `path`, a config file is `config` with no `text`, asked
+   down the channel its destination names. The answer is stamped with the
+   conversation and the file it was asked about and dropped unless the pane
+   is still on both (`Said::File`, `Model::filed`) — the transcript's own
+   rule (§4.45), for the same reason.
+8. **The editor is the config pane's, with two homes** (`config::edit`):
+   the box, `save` and `revert`, both live only while the box differs from
+   what the server last sent, the file-moved-under-you sentence unchanged.
+   `save` composes the same `config` write §4.30 does. The word was `write`;
+   it is `save` on both homes, because it is one control.
+9. **What the wire does not carry is said on the glass and built nowhere.**
+   A worktree file is read-only under one weak sentence: `files` sends a
+   bounded head of a listed file and REMOTE has no op that takes worktree
+   bytes. A governing commit held by diverged lineages lists its paths with
+   no doors: `config` reads a file by lineage, and that commit is no
+   lineage's tip. The directory the work lands in is named and not listed.
+   Litany's workflows are not listed because no op names them; `/config`
+   still reads one by a typed name.
+10. **`/config` is not on this pane, and no longer docks.** Its lineages,
+    their proposals, the typed settings and the fleet's cadence are a
+    workspace's policy and not a conversation's context; folded into a tab
+    they would be a second pane inside the first. It is the settings
+    overlay's *Workspace › config* page in both modes, and §4.48 item 8's
+    *two names for one home* is retired: `Model::context` is gone, the page
+    is `Model::configuring`, and the rail holds one pane.
+
 ## 5. Module map
 
 | Path | What it is | Cap band |
@@ -7402,7 +7482,11 @@ named.
 | `src/ui.rs` | the window's module list and what a frame may not do. | small |
 | `src/ui/model.rs` | the model's module list and re-export surface. Four pieces split out at the cap onto seams this row used to name: the door a reply comes in through (`model/absorb.rs`), the aim (`model/aim.rs`), the accordion (`model/servers.rs`), the records pane's seven answers held as one value (`model/records.rs`'s `Records`), and the struct itself (`model/held.rs`). | ~95 |
 | `src/ui/model/held.rs` | **what the window holds between frames** — the snapshot a frame reads, and every field documented where it is declared. | ~300 |
-| `src/ui/model/rail.rs` | **one pane, two homes** (§4.48 item 8): the two rails, the context rail's one field, the `docked` query, the floating set (`covered`), and the room written at the top of the frame. | ~130 |
+| `src/ui/model/rail.rs` | **one pane, two homes** (§4.48 item 8, §4.53): the two rails, which of them is laid (`railed`), the `docked` query, the floating set (`covered`), and the room for one rail and for two written at the top of the frame. | ~130 |
+| `src/ui/model/pane.rs` | **the conversation's pane between frames** (§4.53): open, its tab, the one file it is on and by which read (`FileAt`), that file's answer and its draft; the handle's act, and the filing that drops an answer for a file the pane has left. | ~200 |
+| `src/ui/pane.rs` | the conversation's pane on the glass (§4.53): the handle in the column's head, the two tabs, the fold, and which body is painted. | ~150 |
+| `src/ui/pane/files.rs` | the files tab's list: the worktree by directory, the governing commit's paths and the other lineages', the workspace's and the server's own — each a door where a read serves it, a word and a sentence where none does. | ~290 |
+| `src/ui/pane/text.rs` | one file in the list's place: the way back, read-only text for a worktree file, the config editor for a config file, and the sentence for what is not there. | ~150 |
 | `src/ui/model/held/asked.rs` | the two questions asked of the model that no pane owns: how many rows the composer's field stands at (§4.39), and whether a keyboard walk owes its selection a place on the glass — which since the fold asks no pane, there being one list. Split from the file above at the cap when the drag added the second — a field is what a pane learned to hold, a question is what two panes need one answer to. | ~35 |
 | `src/ui/model/aim.rs` | which workspace the window is aimed at — the address every composed gesture is built from — and the two readings taken of its channel: the one a gesture goes down, and whether this box holds one by that name at all. | ~50 |
 | `src/ui/model/fold.rs` | **one server, every name it is held under** (§4.6, bl-13b9): the roster folded by the address each channel dials — the server the seat card, the switcher and the seat-wide waiting count read, its lead, its workspaces once each, and which channel a gesture at a workspace goes down. A query over the roster, never a second one. | ~140 |
@@ -7434,11 +7518,11 @@ named.
 | `src/ui/queue.rs` | the decision queue (§4.19): the union across channels, a section a server (bl-52d2), every line a row can carry with the flag leading, the acknowledgement — `seen`, the row's one act since no call parks (§4.34; bl-72a4) — and the way out to the conversation. | ~185 |
 | `src/ui/clear.rs` | the place a trail is cut in (§4.35): the servers the cut reaches, named; the way out first; and the act last, with no arming because the wire offers no field to arm on. | ~100 |
 | `src/ui/trail.rs` | the trail (§4.27): the union across channels, what ran and how it ended in the server's words, and the standing that is silence for a clean run and its own word for every other. | ~150 |
-| `src/ui/records.rs` | the records pane (§4.18): the frame, the steps half and the files half, every empty state its own sentence, every line a pure function beside the paint. Its five other halves are files of their own (§4.29, §4.30). | ~275 |
+| `src/ui/records.rs` | the pane's `activity` tab (§4.18, §4.53): the halves in order, every empty state its own sentence, every line a pure function beside the paint. The halves are files of their own (§4.29, §4.30). | ~275 |
 | `src/ui/records/spine.rs` | the pane's third half (§4.29): the governing commit, the notches, the cards off them, and the one fork control an operable notch carries. | ~180 |
 | `src/ui/records/workflow.rs` | the workflow mark on the governing half (§4.29, REMOTE §9.24): its three renderings, one `workflow` control per lineage the workspace holds, and the clear where a mark is read. | ~85 |
 | `src/ui/records/steps.rs` | the steps half: the orphan banner, one row per step with its drill-in, and the step's strings. Split from `records.rs` at the cap. | ~150 |
-| `src/ui/records/files.rs` | the files half: the worktree's listing, its preview in each of its four classes, and the sentence for a listing cut short. | ~75 |
+| `src/ui/records/files.rs` | a worktree row's line and a preview in each of its four classes, as values the files tab paints (§4.53). | ~75 |
 | `src/ui/records/header.rs` | the pane's header (§4.32): the conversation's own row, said several facts to a line because the pane has to fit the window. | ~215 |
 | `src/ui/records/cascade.rs` | the pane's one act on the conversation itself (§4.20, §4.32): the stop that takes the subtree, its arming, and the one site the boundary's `children` field has in this window. | ~95 |
 | `src/ui/records/drill.rs` | one step's records under the row that addresses them (§4.32): the control on the row, and the bytes rather than a tree. | ~155 |
@@ -7464,7 +7548,7 @@ named.
 | `src/ui/fleet/rows.rs` | the words a fleet row wears — the receipt that names its op, an attempt's lines and no others, and the churn read off the shape. | ~125 |
 | `src/ui/model/fleet.rs` | the fleet pane between frames (§4.33) — three words for its own acts and two more for the candidates' (§4.36), the receipt filed under the op that earned it, and the retirement that takes the pane and both its answers with the workspace. | ~175 |
 | `src/ui/model/trail.rs` | the trail between frames — its own field at two depths (`Trailing`), the per-channel filing on the queue's own terms, with the read standing because a trail is what is happening (§4.27), and two homes (§4.48 item 8). | ~130 |
-| `src/ui/model/records.rs` | the records pane between frames: **the seven answers as one value** (`Records`), its open/close acts as the context rail's word, and the retirement with its subject. | ~160 |
+| `src/ui/model/records.rs` | the records between frames: **the seven answers as one value** (`Records`), the door that opens the conversation's pane on its activity (§4.53), and the retirement with its subject. | ~160 |
 | `src/ui/model/spine.rs` | the pane's one draft (§4.29) — the two words a fork is composed from, why the goal is spent on firing and the role is not, and the act that spends them. | ~85 |
 | `src/ui/model/deep.rs` | the one read this pane posts rather than stands, and why the answer's own `seq` is the whole of what says which row it belongs to (§4.32). | ~55 |
 | `src/reply/config.rs` | one config file as the typed thing it is: the bytes, the settings the schema found in them, and the bounds that ride a control (§4.30). | ~130 |
@@ -7479,7 +7563,7 @@ named.
 | `src/verbs/login.rs` | the sign-in family as rows: the table, the offering, the act that starts a run in the workspace, and the lane that streams it — four ops, one subject (§4.24). | ~115 |
 | `src/ui/config.rs` | the config pane: what can be read — the four destinations that are picked and the fifth that is typed (§4.30). | ~215 |
 | `src/ui/config/settings.rs` | the typed view: every setting the server's schema found in those bytes, its bounds, and the server's own judgement of the value (§4.30). | ~50 |
-| `src/ui/config/edit.rs` | the editor: the box the new bytes are typed into, the enablement that is its arming, and the sentence for a file that moved under it (§4.30). | ~90 |
+| `src/ui/config/edit.rs` | the editor, for either home (§4.30, §4.53 item 8): the box the new bytes are typed into, `save` and `revert` and the enablement that is their arming, and the sentence for a file that moved under it. | ~90 |
 | `src/ui/config/proposals.rs` | what a reviewer has staged for the workspace's config (§4.30, bl-a1d6): the listing in the server's own standing, the named proposal whole and verbatim, and the two verdicts armed by its id under §4.20. | ~180 |
 | `src/ui/clients.rs` | the clients pane: the three empty states, the two lifetimes on a row, and the consent said on every tool (§4.28). | ~130 |
 | `src/ui/login.rs` | the login pane: the workspace's two sentences, the provider table, and the two controls on a row. The followed run's half split out at the design-time budget (`login/run.rs`). | ~200 |

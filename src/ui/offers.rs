@@ -45,7 +45,7 @@ pub const NONE_PENDING: &str = "no invite is pending in this workspace";
 /// A row's two acts.
 pub const APPROVE: &str = "approve";
 pub const APPROVE_HELP: &str =
-    "seats this device in the workspace — only when the word on its screen is this row's word";
+    "lets this device into the workspace — only when the word on its screen is this row's word";
 pub const APPROVE_DARK: &str =
     "cannot be approved yet: the device has not dialled the server with its new certificate";
 pub const DECLINE: &str = "decline";

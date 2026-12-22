@@ -57,6 +57,11 @@ const FLAG: &str = crate::verbs::FLAG.word;
 const RETARGET: &str = crate::verbs::RETARGET.word;
 use crate::ui::{Aim, Fill, Model, theme};
 
+/// The word on the item that answers what a chat is asking, and what it
+/// does: the mark leaves its row without the chat being opened.
+pub const SEEN: &str = "mark seen";
+pub const SEEN_HELP: &str = "marks it seen, which takes the ! off its row without opening it";
+
 /// What `records…` does.
 pub const RECORDS_HELP: &str = "opens this conversation's own records: its steps, files and mail";
 
@@ -65,7 +70,7 @@ fn help_of(op: &str) -> &'static str {
     match op {
         o if o == crate::verbs::STOP.word => "stops this conversation where it stands",
         o if o == crate::verbs::RETARGET.word => "points this conversation at another directory",
-        _ => crate::ui::queue::SEEN_HELP,
+        _ => SEEN_HELP,
     }
 }
 
@@ -73,7 +78,7 @@ fn help_of(op: &str) -> &'static str {
 fn fill_help(fill: Fill) -> &'static str {
     match fill {
         Fill::Reason => "puts the box in flag mode: the words typed are the reason",
-        _ => "puts the box in delete mode: the conversation's own name arms it",
+        _ => "puts the box in delete mode: typing the conversation's own name confirms it",
     }
 }
 
@@ -111,11 +116,7 @@ fn straight(row: &ConvRow) -> Vec<(&'static str, &'static str, Door)> {
         ),
     ];
     if row.attention > 0 {
-        out.push((
-            crate::ui::queue::SEEN,
-            crate::verbs::SEEN.word,
-            crate::verbs::seen,
-        ));
+        out.push((SEEN, crate::verbs::SEEN.word, crate::verbs::seen));
     }
     out
 }

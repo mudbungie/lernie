@@ -107,43 +107,27 @@ fn it_closes_on_esc_elsewhere_and_under_what_floats() {
     assert!(model.dropup.is_none(), "the ladder's first rung");
 }
 
-/// **The waiting count stands at the status bar's right end and the
-/// switcher's head** (DESIGN §4.48 item 4), the queue's door in both.
+/// **How many chats want a person stands at the status bar's right end**
+/// (bl-23b2), and a click on it goes to the first of them; a server that
+/// will not dial puts no count there.
 #[test]
-fn the_waiting_count_is_the_queue_s_door() {
-    let asking = || {
-        let mut model = crate::test_support::window::seated();
-        model.conversation = None;
-        model.roster[0].workspaces[0].attention = 2;
-        model
-    };
-    let mut model = asking();
-    crate::test_support::window::click(&Window::new(), "2 waiting", |ctx| {
+fn the_count_of_asking_chats_leads_to_the_first() {
+    let mut model = crate::test_support::window::asked();
+    model.roster[0].workspaces[0].attention = 2;
+    model.conversation = None;
+    let said = super::super::seat::said(2);
+    assert_eq!(said, "2 !");
+    crate::test_support::window::click(&Window::new(), &said, |ctx| {
         crate::ui::render(ctx, &mut model);
     });
-    assert!(
-        model.showing(crate::ui::Listing::Queue),
-        "from the status bar"
-    );
-    let mut model = Model {
-        conversation: crate::test_support::window::seated().conversation,
-        ..asking()
-    };
-    model.switching = true;
-    crate::test_support::window::click(&Window::new(), "2 waiting", |ctx| {
-        crate::ui::render(ctx, &mut model);
-    });
-    assert!(
-        model.showing(crate::ui::Listing::Queue) && !model.switching,
-        "from the switcher"
-    );
-    let mut down = asking();
-    down.roster[0].held = crate::ui::Held::Unheld("no".to_owned());
     assert_eq!(
-        super::super::waiting::waiting(&down),
-        0,
-        "a dead server counts nothing"
+        model.conversation,
+        crate::test_support::window::seated().conversation,
+        "the marked chat is shown"
     );
+    model.roster[0].held = crate::ui::Held::Unheld("no".to_owned());
+    let text = crate::test_support::window::painted(&mut model);
+    assert!(!text.contains(&said), "{text}");
 }
 
 /// **The list is as wide as its longest row** (bl-8d6d): a long model id

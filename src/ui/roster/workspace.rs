@@ -24,7 +24,7 @@ use crate::ui::{Aim, Model, convs, theme};
 /// enumerates every workspace that client is registered in, and the extras have
 /// no entry of their own — so no envelope this seat can write reaches them.
 pub const NO_NAME_HERE: &str =
-    "this box has no connection set up for it, so nothing here can reach it";
+    "this machine has no connection set up for it, so nothing here can reach it";
 
 /// **The word on the control that floats this workspace to the front of the strip**,
 /// offered on an aimed row that is not pinned.
@@ -45,7 +45,7 @@ pub const AIM_HELP: &str =
 pub const NEW_HELP: &str =
     "begins a conversation on this workspace; the box takes its first message";
 pub const NO_NAME_HELP: &str =
-    "a workspace this box has no name for, so nothing here can aim at it";
+    "a workspace this machine has no name for, so nothing here can aim at it";
 
 /// One workspace: selectable when this seat can address it, a plain line when it
 /// cannot.

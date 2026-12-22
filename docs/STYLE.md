@@ -91,7 +91,7 @@ conversation asks (bl-81d0). A window with nothing waiting has nothing green on 
 §4.42 item 11 and §4.48 item 4, as bl-0baf amends them). One line across
 the window, left to right: `workspace ⏶` `┃` `machine ⏶ | provider ⏶ | model ⏶
 | effort ⏶ | options ⏶` … `state · elapsed | tokens in · out | cost |
-context N% | name` `N waiting` `version`.
+context N% | name` `N !` `version`.
 
 - **The workspace** is the one place a workspace is chosen. Its dropup lists
   every workspace, `+ new workspace` (the founding flow) and `manage
@@ -122,8 +122,10 @@ context N% | name` `N waiting` `version`.
 - **The facts** stand at the right end in weak ink, the state first in its
   state's ink — where the notice stands while there is one, and Esc puts it
   down — then the chat's name, the switcher's door; then the seat's: the
-  dial sentence in red while the aimed server will not dial, `N waiting` in
-  green while anything asks (the queue's door), and the version. A notice or
+  dial sentence in red while the aimed server will not dial, `N !` in
+  green while any chat on any server asks (a click goes to the first of
+  them: the next marked chat of this workspace, else the next workspace
+  holding one; bl-23b2), and the version. A notice or
   a dial sentence longer than the line stands whole, wrapped, just above it.
 
 A selector's mark is `⏶` in faint ink inside its door; while its list is
@@ -333,7 +335,7 @@ lines and never taller.
 `RADIUS` corners over the transcript, `S` under the top of the pane and `L`
 in from each side, padded `S`. **Its head** (bl-751f): its name on the first
 line in `INK` at `HEADING` — **the name is the word that opens it**, so
-`/attention` and the pane's title are one word —
+`/find` and the pane's title are one word —
 with what it is open on beside it in `INK_WEAK` and the way out at the
 line's other end — *ESC* in `INK_WEAK` at `SMALL` inside a `HAIRLINE` seat,
 and a click on it is the key (bl-a4bd); under the name, the menu's own
@@ -354,7 +356,7 @@ line per fact, in `INK_WEAK` under that; whatever acts on it at the right
 end, laid right to left; a hairline beneath. Under `STACK` (400) the controls
 stand under the words, same order, same edge. It is the settings page's row,
 and every listing and every form in a covering pane or a settings page is
-made of it: balls, agents, history, prices, the attention pane, roles,
+made of it: balls, agents, history, prices, roles,
 machines, connections, invites and doctor. A **section** is `L` of air, its
 word in `INK_WEAK`, and the hairline its first item stands on. Three
 consequences: a box has a label beside it and never only a placeholder; a
@@ -369,8 +371,8 @@ shit. Models can just ask me questions."* Nothing stands between the
 transcript and the prompt line; no call parks for an approval (bl-72a4; PROTOCOL
 20), so a model that needs a decision asks in prose. The field's attention
 tint and its hint *it is asking — …* went after it (bl-81d0): what says a
-conversation waits is the status bar's `N waiting` and the transcript's own
-rows.
+conversation waits is the `!` on its row, the status bar's `N !` and the
+transcript's own rows.
 
 **A working** (`chat::working`): stems `├─` `└─` `│` in `INK_FAINT`; its
 one line `+ 2 tool calls · 1 thought · 1 intermediate response` in

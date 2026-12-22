@@ -59,7 +59,7 @@ pub const NOT_ANSWERED: &str = "waiting for the server's answer";
 /// What it says once they have and nothing has. A fact about the servers, and
 /// the one empty state here that is not a wait.
 pub const NOTHING: &str =
-    "no command has run yet — every one, from any window or box, is listed here";
+    "no command has run yet — every one, from any window or machine, is listed here";
 
 /// **Whether every channel that answered answered nothing** — the one reading
 /// of these rows this pane makes, and it is about the trail rather than about

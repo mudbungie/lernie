@@ -20,7 +20,7 @@ use crate::ui::{Model, slash, theme};
 /// The filter's hint.
 pub const FILTER: &str = "filter";
 /// What the filter does, and what it is not.
-pub const FILTER_HELP: &str = "narrows this list by an agent's name or a title, here on this seat — /find searches the servers";
+pub const FILTER_HELP: &str = "narrows this list by an agent's name or a title, here in this window — /find searches the servers";
 /// The `+ new` row's word, after [`super::PLUS`].
 pub const NEW: &str = "new";
 /// **`+ new`, the first row under the head** while a workspace is aimed and

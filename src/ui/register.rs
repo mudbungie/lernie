@@ -17,14 +17,14 @@
 use crate::ui::{Claim, Model, theme};
 
 /// What the page says above the field.
-pub const ABOUT: &str = "Joins this box to a server. An operator on a seat that is already \
-     connected mints an offer for it; paste the registration URL that offer shows. This box \
-     makes its own key, and the key never leaves it.";
+pub const ABOUT: &str = "Joins this machine to a server. Someone on a machine that is \
+     already connected creates an invite for it; paste the registration URL that invite shows. \
+     This machine makes its own key, and the key never leaves it.";
 /// What the empty field shows.
 pub const HINT: &str = "https://<host>/yog/register/<code>";
 /// The button, and what it does.
-pub const REGISTER: &str = "register this box";
-pub const REGISTER_HELP: &str = "claims the offer at that URL with a key made on this box, \
+pub const REGISTER: &str = "register this machine";
+pub const REGISTER_HELP: &str = "claims the offer at that URL with a key made on this machine, \
      files the entry, and shows the confirmation word to approve it by — a URL works once";
 /// What stands under the button while a claim is out.
 pub const CLAIMING: &str = "claiming the offer…";

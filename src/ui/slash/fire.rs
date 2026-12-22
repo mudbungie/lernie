@@ -30,7 +30,6 @@ pub fn fire(model: &mut Model, word: &str, rest: &str) -> bool {
         w if w == crate::ui::config::WORD => model.begin_configuring(),
         w if w == crate::ui::fleet::WORD => model.begin_fleet(),
         w if w == crate::ui::unmake::WORD => model.begin_unmaking(),
-        w if w == crate::ui::queue::WORD => model.begin_queue(),
         w if w == crate::ui::commands::WORD => model.begin_commands(),
         w if w == crate::ui::doctor::WORD => model.begin_doctor(),
         w if w == crate::ui::settings::WORD => {
@@ -81,6 +80,7 @@ fn conversation(model: &mut Model, word: &str, rest: &str) -> Option<bool> {
         w if w == verbs::RESTORE.word => verbs::restore(address, agent),
         w if w == verbs::RETARGET.word => verbs::retarget(address, agent),
         w if w == verbs::FLAG.word => verbs::flag(address, agent, rest.to_owned()),
+        w if w == verbs::SEEN.word => verbs::seen(address, agent),
         // **The one door the bar's trashcan goes through too** (bl-e837):
         // the word was held to the name by [`wanting`], so the seat types it.
         DELETE => {

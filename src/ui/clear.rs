@@ -50,14 +50,14 @@ pub const CLOSE: &str = "keep it";
 pub const CONFIRM: &str = "clear it now";
 /// What the confirm does.
 pub const CONFIRM_HELP: &str =
-    "clears the command history on every server this box reaches; nothing brings it back";
+    "clears the command history on every server this machine reaches; nothing brings it back";
 /// The pane's own heading.
 pub const HEADING: &str = "clearing the command history";
 /// What it says about what it would do, before it offers to do it.
 pub const WHAT: &str =
     "every row before now is gone; the clearing itself is logged as the first row after it";
 /// What it says about how far the cut reaches. The servers are named under it.
-pub const REACH: &str = "this clears the command history on every server this box reaches:";
+pub const REACH: &str = "this clears the command history on every server this machine reaches:";
 
 /// Paint the pane and take the clicks on it. Answers whether there was one to
 /// paint, so the shell knows whether the conversation still stands.

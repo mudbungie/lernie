@@ -72,8 +72,6 @@ pub mod overlay;
 pub mod pane;
 /// The prices pane: each server's price table, its ceiling, and the two acts.
 pub mod prices;
-/// The decision queue: everything waiting on the operator, anywhere.
-pub mod queue;
 /// The rails: the branch and the conversation's pane, beside the column (§4.48 item 8).
 pub mod rail;
 /// The activity tab: what a conversation is, did and waits on.
@@ -106,10 +104,10 @@ pub mod unmake;
 
 pub(crate) use model::machine;
 pub use model::{
-    Aim, Armed, Asking, Authoring, Bindings, Body, Channel, Choice, Chunk, Claim, Columns,
-    Configuring, Diagnosis, Dropup, Edit, FileAt, Fill, Fleet, Forking, Grade, Group, Held, Hits,
-    Listing, Login, Lookup, Model, Notice, Page, Pages, Pane, PaneTab, Pick, Posted, PriceTable,
-    Pricing, Proposing, Rail, Records, Registering, Reload, Seeking, Selector, Sent, Servers,
-    Stand, Tab, Trail, Trailing, Tuning, Unmaking, WORKER,
+    Aim, Armed, Authoring, Bindings, Body, Channel, Choice, Chunk, Claim, Columns, Configuring,
+    Diagnosis, Dropup, Edit, FileAt, Fill, Fleet, Forking, Grade, Group, Held, Hits, Listing,
+    Login, Lookup, Model, Notice, Page, Pages, Pane, PaneTab, Pick, Posted, PriceTable, Pricing,
+    Proposing, Rail, Records, Registering, Reload, Seeking, Selector, Sent, Servers, Stand, Tab,
+    Trail, Trailing, Tuning, Unmaking, WORKER,
 };
 pub use shell::render;

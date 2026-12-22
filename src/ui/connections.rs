@@ -20,25 +20,25 @@ use crate::channel::entries::{ENTRIES, WIRE};
 use crate::ui::{Chunk, Held, Model, theme};
 
 /// What the page says above the list.
-pub const ABOUT: &str = "Every server this seat can reach. Each connection is four files kept \
+pub const ABOUT: &str = "Every server this machine can reach. Each connection is four files kept \
      on this machine: a key, a certificate, the server's anchors and its address.";
 /// The first click, before the entry's name.
 pub const REMOVE: &str = "remove";
 pub const REMOVE_HELP: &str =
     "asks before removing this connection; nothing is deleted until confirmed";
 /// What the armed entry says before the second click.
-pub const WARNING: &str = "Deletes this box's key and certificate for this server. The server \
-     still lists this box until an operator there removes it, and joining again takes a new \
+pub const WARNING: &str = "Deletes this machine's key and certificate for this server. The server \
+     still lists this machine until an operator there removes it, and joining again takes a new \
      offer.";
 /// The way out, and the second click.
 pub const KEEP: &str = "keep it";
 pub const KEEP_HELP: &str = "leaves this connection as it is";
 pub const CONFIRM: &str = "remove it";
-pub const CONFIRM_HELP: &str = "deletes this connection's files from this box";
+pub const CONFIRM_HELP: &str = "deletes this connection's files from this machine";
 /// What stands where the control would, on the default server.
-pub const OWN: &str = "The server this seat was first set up with. It is not removed here.";
+pub const OWN: &str = "The server this machine was first set up with. It is not removed here.";
 /// What a connection with no readable address says.
-pub const NO_ADDRESS: &str = "no address: this seat holds none for it";
+pub const NO_ADDRESS: &str = "no address: this machine holds none for it";
 
 /// The first click's word for one entry — the name is in it, so two rows'
 /// controls are two things.
@@ -72,10 +72,10 @@ pub fn facts(chunk: &Chunk, roster: &[Chunk]) -> Vec<String> {
     }
     said.push(match &channel.named_there {
         Some(_) => format!(
-            "files: {WIRE}/{ENTRIES}/{} under this box's data root",
+            "files: {WIRE}/{ENTRIES}/{} under this machine's data root",
             channel.name
         ),
-        None => format!("files: {WIRE} under this box's data root"),
+        None => format!("files: {WIRE} under this machine's data root"),
     });
     said.push(match &chunk.held {
         Held::Unheard => crate::ui::roster::NOT_ANSWERED.to_owned(),

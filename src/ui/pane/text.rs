@@ -25,7 +25,7 @@ pub const BACK: &str = "back to the list";
 /// What it does.
 pub const BACK_HELP: &str = "puts the list of files back in place of this file's text";
 /// What it says before the file has answered.
-pub const NOT_READ: &str = "waiting to hear what this file holds";
+pub const NOT_READ: &str = "loading what this file holds";
 /// The one sentence a file the wire takes no write for owes.
 pub const READ_ONLY: &str = "read only: the server sends the start of a worktree file and takes \
                              no save for one";

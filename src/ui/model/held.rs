@@ -13,9 +13,9 @@
 mod asked;
 
 use super::{
-    Aim, Asking, Authoring, Bindings, Chunk, Columns, Configuring, Diagnosis, Dropup, Fill, Fleet,
-    Forking, Hits, Listing, Login, Lookup, Notice, Pages, Posted, Pricing, Records, Servers, Start,
-    Trail, Trailing, Tuning, Unmaking,
+    Aim, Authoring, Bindings, Chunk, Columns, Configuring, Diagnosis, Dropup, Fill, Fleet, Forking,
+    Hits, Listing, Login, Lookup, Notice, Pages, Posted, Pricing, Records, Servers, Start, Trail,
+    Trailing, Tuning, Unmaking,
 };
 use crate::reply::{convs::ConvRow, stream::Stream, transcript::Transcript};
 
@@ -53,8 +53,8 @@ pub struct Model {
     /// row, because the reply names none (bl-b7d9). A row with no entry has
     /// said nothing, and nothing is concluded from it.
     pub offers: std::collections::BTreeMap<String, Vec<String>>,
-    /// **Which of the two LISTING panes is standing**, if any — the decision
-    /// queue or the clients pane (`listing`). One field rather than a flag
+    /// **Which of the two LISTING panes is standing**, if any — the clients
+    /// pane or the offers page (`listing`). One field rather than a flag
     /// each: they hold nothing of their own and no two ever stand together.
     pub listing: Option<Listing>,
     /// **The config pane**, with the file it is pointed at (`config`; §4.30).
@@ -110,12 +110,6 @@ pub struct Model {
     /// (`unmake`; DESIGN §4.20). It carries the workspace it was opened on rather
     /// than following the aim, because the roster stays live under it.
     pub unmaking: Option<Unmaking>,
-    /// **What each channel last said is asking for the operator**, one section
-    /// per channel and the union across them. A `Vec` rather than an option
-    /// because the emptiness that matters is per channel: nothing here at all
-    /// is nobody answered yet, and a section holding no row is a server that
-    /// answered and holds nothing waiting (`queue`).
-    pub waiting: Vec<Asking>,
     /// **What each channel last said has crossed its boundary** — the same
     /// per-channel reading, one noun over (`trail`; bl-4c48).
     pub trails: Vec<Trail>,

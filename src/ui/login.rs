@@ -66,7 +66,7 @@ pub mod run;
 /// **The word typed after the slash** that opens it (`crate::ui::slash`).
 pub const WORD: &str = "login";
 /// What it says for a workspace nobody has been answered about yet.
-pub const NOT_ANSWERED: &str = "waiting to hear what this workspace can sign in to";
+pub const NOT_ANSWERED: &str = "loading what this workspace can sign in to";
 /// What it says for a workspace that answered and can sign in to nothing. A
 /// fact about the workspace, and the one empty state here that is not a wait:
 /// the catalog is every row carrying a sign-in flow, so an empty one means no
@@ -83,11 +83,11 @@ pub const OFFERS: &str = "what it offers…";
 /// What `what it offers…` does.
 pub const OFFERS_HELP: &str = "asks this provider which models it offers, listed below";
 /// What it says under a row that was asked and has not answered.
-pub const NOT_OFFERED: &str = "waiting to hear what this provider offers";
+pub const NOT_OFFERED: &str = "loading what this provider offers";
 /// What it says for a row that answered and offers nothing.
 pub const OFFERS_NOTHING: &str = "this provider offers no model";
 /// The sentence that says where the sign-in is actually happening.
-pub const ELSEWHERE: &str = "this workspace lives on another box, and the sign-in \
+pub const ELSEWHERE: &str = "this workspace lives on another machine, and the sign-in \
                              runs there — the credential is kept there, not \
                              on this one";
 

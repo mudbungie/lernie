@@ -2,7 +2,7 @@
 //! dock and the rule under the prompt — and what stands down under what.
 
 use crate::paint_probe::frame::Window;
-use crate::test_support::window::{painted, queued, seated};
+use crate::test_support::window::{painted, seated};
 use crate::ui::theme;
 
 /// The rule's one run no other pane paints: the provider selector's door.
@@ -38,11 +38,11 @@ fn it_is_one_column_at_the_phone_s_width_too() {
 /// overlay's own name line says where you are.
 #[test]
 fn the_prompt_and_the_rule_stand_down_under_an_overlay() {
-    let mut model = queued();
+    let mut model = crate::test_support::window::finding();
     let text = painted(&mut model);
     assert!(!text.contains(crate::ui::composer::HINT), "{text}");
     assert!(!text.contains(RULE), "{text}");
-    assert!(text.contains(crate::ui::queue::HEADING), "{text}");
+    assert!(text.contains(crate::ui::find::HEADING), "{text}");
 }
 
 /// **The rule is the lowest painted line and the box stands directly under

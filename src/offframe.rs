@@ -1,13 +1,12 @@
-//! **The off-frame threads** — the asker, the poster, the queue lane and the
-//! two held lanes.
+//! **The off-frame threads** — the asker, the poster and the two held lanes.
 //!
 //! A frame that never blocks means no read and no act happens on one. These are
-//! where they happen: five loops on five sockets, each talking to the window
+//! where they happen: four loops on four sockets, each talking to the window
 //! only through [`Link`](crate::state::Link) — frames that landed one way,
 //! gestures to send the other, and the standing question set published by the
 //! frame that last settled.
 //!
-//! # Five, because they wait for different things
+//! # Four, because they wait for different things
 //!
 //! The **asker** goes round the standing set at human cadence: every channel's
 //! roster, the aimed workspace's conversations, the selected conversation's
@@ -16,8 +15,6 @@
 //! is mid-pass. The **follow lane** holds one connection open on the focused
 //! conversation and is answered as the tail moves, which is a read that
 //! deliberately never finishes and must therefore never be in the serial pass.
-//! The **queue lane** asks `attention`, which a server can take half a
-//! minute to answer, so nothing else waits behind it (bl-5439).
 //!
 //! # Every pass is a function a test calls directly
 //!
@@ -50,8 +47,6 @@ pub mod asker;
 pub mod follow;
 /// One pass of the outbox.
 pub mod poster;
-/// One pass of the queue lane.
-pub mod queue;
 /// One pass of the sign-in lane.
 pub mod signin;
 
@@ -60,7 +55,7 @@ pub mod signin;
 /// opened by the name this box knows it by.
 ///
 /// It lives here rather than in one worker because **both** spend it: the
-/// asker fans the standing roster and queue reads over every channel, and the
+/// asker fans the standing roster read over every channel, and the
 /// poster fans a gesture a frame composed that names no workspace (bl-40ec).
 /// Two spellings of *ask this channel and file what it said* would be two
 /// places a stamp could drift.
@@ -102,17 +97,11 @@ pub(crate) fn file(link: &Link, channel: &Channel, op: &str, stream: Vec<Value>)
     }
 }
 
-/// **Start the five threads.** The handles come back so the suite can prove a
+/// **Start the four threads.** The handles come back so the suite can prove a
 /// pass in flight finishes; the seat drops them, because a held lane ends
 /// when the server lets go and never because it was asked (bl-9cef).
 pub fn run(link: &Link, root: &Path) -> Vec<JoinHandle<()>> {
-    let passes: [fn(&Link, &Path); 5] = [
-        asker::tick,
-        poster::tick,
-        follow::tick,
-        signin::tick,
-        queue::tick,
-    ];
+    let passes: [fn(&Link, &Path); 4] = [asker::tick, poster::tick, follow::tick, signin::tick];
     passes
         .into_iter()
         .map(|pass| {

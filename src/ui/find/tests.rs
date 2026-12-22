@@ -45,15 +45,14 @@ fn the_answered_pane_paints_the_subject_the_field_the_excerpt_and_why_it_is_read
 
 /// **There is no control that spends a hit**, and that is the ball's scope
 /// rather than an omission: a row's workspace is the server's own path, so a
-/// gesture built from it would be refused. The queue's own *go to it* word must
-/// not appear here.
+/// gesture built from it would be refused.
 #[test]
 fn no_control_on_this_pane_spends_a_hit() {
     let mut model = finding();
     let painted = pane(|ui| {
         render(ui, &mut model);
     });
-    assert!(!painted.contains(crate::ui::queue::GO), "{painted}");
+    assert!(!painted.contains("open it"), "{painted}");
     // And an idle frame of the whole window over an answered pane composes
     // nothing at all: the only gesture here is the one an operator fires.
     let _ = crate::test_support::window::painted(&mut model);

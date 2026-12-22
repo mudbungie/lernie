@@ -36,7 +36,7 @@ use crate::ui::{Model, Page, overlay, theme};
 pub const WORD: &str = "settings";
 /// What the menu says beside the word.
 pub const SUMMARY: &str =
-    "this seat's settings: its own knobs, the workspace's, the servers' — Ctrl+,";
+    "this app's settings: its own knobs, the workspace's, the servers' — Ctrl+,";
 /// The breadcrumb's root.
 pub const HEADING: &str = "Settings";
 /// **The overlay's inner width at which the tree stands as a column**: the

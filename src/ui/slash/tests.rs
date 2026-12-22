@@ -3,6 +3,8 @@
 
 /// The menu over the box: what it shows, and what the keys and a click do.
 mod menu;
+/// `/seen`: offered while the conversation asks.
+mod seen;
 /// One overlay at a time: a word fired from under one puts it down.
 mod uncover;
 
@@ -49,7 +51,7 @@ fn a_row_says_what_lernie_help_says() {
 #[test]
 fn what_is_offered_follows_the_aim_and_the_selection() {
     let bare = words(&Model::default());
-    assert!(bare.contains(&REFRESH) && bare.contains(&crate::ui::queue::WORD));
+    assert!(bare.contains(&REFRESH) && bare.contains(&crate::ui::commands::WORD));
     assert!(!bare.contains(&PLAN) && !bare.contains(&crate::ui::records::WORD));
     assert!(!bare.contains(&crate::verbs::PIN.word));
 
@@ -96,11 +98,7 @@ fn the_turn_s_verbs_follow_the_server_s_offers() {
 #[test]
 fn the_word_narrows_the_menu() {
     let model = seated();
-    assert_eq!(
-        matching(&model, "/").len(),
-        rows(&model).len() - 1,
-        "every row but the retired attention"
-    );
+    assert_eq!(matching(&model, "/").len(), rows(&model).len(), "every row");
     assert!(matching(&model, "/attention").is_empty());
     let re: Vec<&str> = matching(&model, "/re")
         .into_iter()
@@ -221,10 +219,9 @@ fn every_opener_opens_what_its_word_names() {
     let mut model = seated();
     for (word, open) in [
         (
-            crate::ui::queue::WORD,
-            (|m: &Model| m.showing(crate::ui::Listing::Queue)) as fn(&Model) -> bool,
+            crate::ui::records::WORD,
+            (|m: &Model| m.recording()) as fn(&Model) -> bool,
         ),
-        (crate::ui::records::WORD, |m: &Model| m.recording()),
         (crate::ui::tuning::WORD, |m: &Model| m.tuning.is_some()),
         (crate::ui::tuning::MODEL, |m: &Model| m.dropup.is_some()),
         (crate::ui::login::WORD, |m: &Model| m.login.is_some()),

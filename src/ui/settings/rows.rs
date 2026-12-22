@@ -25,7 +25,7 @@ pub const SLIDER: f32 = 200.0;
 /// The link at the foot that puts every knob back, and what it does.
 pub const DEFAULTS: &str = "defaults";
 pub const DEFAULTS_HELP: &str =
-    "puts every knob on the seat's three pages back to its default; the pin stays";
+    "puts every knob on the app's three pages back to its default; the pin stays";
 
 /// **One row** — the window's item (`theme::paint::item`), which this page's
 /// row became when every pane took the shape (bl-fba7).

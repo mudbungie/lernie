@@ -35,8 +35,7 @@ pub const SPINE_HEAD: &str = "spine";
 /// The governing half's.
 pub const GOVERNING_HEAD: &str = "governing config";
 /// What the spine says before the first answer.
-pub const NOT_ANSWERED_SPINE: &str =
-    "waiting to hear what this conversation's history is anchored to";
+pub const NOT_ANSWERED_SPINE: &str = "loading what this conversation's history is anchored to";
 /// What it says for a conversation that answered and offers no commit. A fact
 /// about the conversation: nothing here can be forked from yet.
 pub const NO_NOTCHES: &str = "no step of its history is anchored to a commit yet";
@@ -44,7 +43,7 @@ pub const NO_NOTCHES: &str = "no step of its history is anchored to a commit yet
 /// upstream names, and not an error.
 pub const NO_CARDS: &str = "nothing has been dispatched from this conversation";
 /// What the governing half says before the first answer.
-pub const NOT_ANSWERED_GOVERNING: &str = "waiting to hear which config governs it";
+pub const NOT_ANSWERED_GOVERNING: &str = "loading which config governs it";
 /// What the governing half says of a commit whose tree it listed as empty.
 pub const NO_FILES: &str = "its tree holds no file";
 /// What the role box asks for.

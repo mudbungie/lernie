@@ -51,7 +51,7 @@ pub const PIN_HELP: &str = "keeps the bar open whatever the pointer does";
 pub const UNPIN_HELP: &str = "lets the bar shut again once the pointer leaves it";
 /// What the gear does.
 pub const GEAR_HELP: &str =
-    "opens the preferences: this seat's own, its servers' and the workspace's";
+    "opens the preferences: this app's own, its servers' and the workspace's";
 /// What `+ new` does.
 pub const NEW_HELP: &str =
     "begins a conversation on this workspace; the box takes its first message";

@@ -2236,6 +2236,19 @@ surface says a count in; §4.41).
 
 ### 4.19 The decision queue: the pane about no focus (bl-f0ef)
 
+> **Retired (bl-23b2).** The pane, `/attention`, its standing read and lane,
+> `Model::waiting` and both doors to it are gone: the `!` on a chat's row is
+> what says a conversation asks (§4.48 item 9). What is left of this section
+> on the window is three things. `seen` rides a marked row's context menu
+> (`convs::menu`) and its receipt is said on the status bar, named by the
+> aimed workspace's row. The status bar's right end says `N !` — the
+> roster's own per-workspace rollup summed over servers that dial — and a
+> click goes to the first: the next marked chat of the aimed workspace,
+> else the next workspace holding one (`model/alert.rs`). And `lernie
+> attention` is still the command line's. The `attention` op therefore has
+> no control on this seat and is recorded in `parity.toml`. The text below
+> is the record of what stood.
+
 `src/ui/queue.rs`. **The fourth covering pane, and the first whose subject is
 neither the aimed workspace nor the selected conversation.** REMOTE §6 is the
 server's *what needs you* — a flattened roster across every enumerated
@@ -6939,7 +6952,7 @@ bar* is §4.42 item 11's rule, re-homed (item 4). *A Bot* is defined in item
      (§4.53 item 10): it is the settings overlay's *Workspace › config*
      page in both modes, and the context rail holds the conversation's
      pane alone — in either mode, wherever there is room for one rail,
-     collapsed by its handle rather than by Esc (§4.53 items 1–3).
+     collapsed by its handle, or by Esc last of all (§4.53 items 1–3).
    - **The three panes left the shared fields.** `Lookup` held the trail
      and `Listing` the records because no two of theirs ever stood
      together; a docked pane stands beside whatever floats, so the trail
@@ -7105,15 +7118,24 @@ bar* is §4.42 item 11's rule, re-homed (item 4). *A Bot* is defined in item
      each page's fixed rows (its own `ROWS`) — a project, agents at once,
      the checker model, attempts per ball, the spend ceiling. Rows the wire
      sends are still not indexed.
-   - **`/attention` is off the menu, and its pane is a leftover** (amending
-     §4.19). The `!` on a chat's row is what says something waits. The
-     word no longer completes or fires from the box (`slash::matching`),
-     but its row stays in the table, and the pane, its read and
-     `Model::waiting` stay with it, while two doors still fire it: the
-     rule's waiting count and the switcher's (the bar's page row went
-     with item 9). Each goes
-     with the lane that owns its door; the pane and its state go with the
-     last of them.
+   - **`/attention` is retired whole** (bl-23b2, amending §4.19). The `!`
+     on a chat's row is what says something waits. The word, the pane, its
+     read and lane, and `Model::waiting` are gone with both doors — the
+     rule's waiting count and the switcher's head. The status bar's right
+     end keeps a count, `N !`, whose click goes to the first marked chat
+     (§4.19's note).
+   - **Esc puts the conversation's pane down docked as well as floating**
+     (bl-23b2, amending item 8 and §4.53 item 3): docked, it is the
+     ladder's last rung, after every overlay, list, menu and the notice,
+     so an open dropup, the completion menu, a settings page or a notice
+     takes the key first.
+   - **The interface mode moves one thing** (bl-23b2): whether the command
+     history, once opened, stands as a settings page or docked at the
+     right where the window has room for two rails. The conversation's
+     pane docks by room in either mode. The mode's two sentences say that.
+   - **The switcher is the conversation switcher** (bl-23b2, item 7):
+     Ctrl+X or `/conversations` lists every chat under its workspace and
+     server; the workspace is chosen at the status bar's left end.
    - **What the server still says in the old words** is painted verbatim
      and is an ask on the server, not a rewrite here: the `board` answer's
      per-loop `label` (as in *4/4 drones · tick 1m · last 30s ago*), and
@@ -7401,11 +7423,13 @@ unrelated panes on it by turns.
    `pinned` (§4.44). It is the operator's layout and not the subject's
    state: selecting another conversation keeps the pane and retires its
    answers and its file, and with nothing selected it is not laid.
-3. **Esc does not collapse it beside the column.** §4.48 item 8 as built
-   had Esc close a rail's pane; a pane that is remembered and has a handle
-   is furniture, and Esc taking it would undo a setting with the key that
-   dismisses a notice. Floating, it is a cover like any other and Esc takes
-   it last, after whatever else covers.
+3. **Esc collapses it beside the column last of all** (amended by
+   bl-23b2; this item first refused it). A pane that is remembered and has
+   a handle is furniture, so Esc reaches it only when nothing else has the
+   key: every list, menu, overlay and draft first, then a notice — Esc
+   never takes the pane as the price of dismissing one — and then the pane.
+   Floating, it is a cover like any other and Esc takes it after whatever
+   else covers.
 4. **Two tabs, `files` first.** `activity` is §4.18's and §4.32's records
    whole — the conversation's own row and its stop, the steps and their
    drill-ins, the undelivered mail, the spine and its fork, the governing
@@ -7698,7 +7722,6 @@ item 1's foot and item 3, and §4.48 item 4's pills.
 | `src/ui/model/tuning.rs` | the tuning pane between frames — a two-state enum rather than a flag beside an option — and the four acts its controls spend. | ~190 |
 | `src/ui/tuning/offers.rs` | what a provider row offers, on the tuning pane (§4.17): the error-accent mark on a row whose model its provider's listing lacks, and the offered ids under the editor, each filling the model field. Split from `tuning.rs` on the read's seam — `roles` there, `models` here. | ~55 |
 | `src/ui/model/tuning/offers.rs` | the offerings between frames (§4.17): which provider rows the pane asks, each stamped answer filed under its row, and the one fact a listing in hand supports — absence is not evidence. | ~70 |
-| `src/ui/queue.rs` | the decision queue (§4.19): the union across channels, a section a server (bl-52d2), every line a row can carry with the flag leading, the acknowledgement — `seen`, the row's one act since no call parks (§4.34; bl-72a4) — and the way out to the conversation. | ~185 |
 | `src/ui/clear.rs` | the place the command history is cleared in (§4.35), on the *history* page: the servers the clearing reaches, named; the way out first; and the act last, with no confirming word because the wire offers no field to confirm on. | ~100 |
 | `src/ui/trail.rs` | the *history* page (§4.27; §4.48 item 10): the union across channels, what ran and how it ended in the server's words, and the standing that is silence for a clean run and its own word for every other. | ~150 |
 | `src/ui/records.rs` | the pane's `activity` tab (§4.18, §4.53): the halves in order, every empty state its own sentence, every line a pure function beside the paint. The halves are files of their own (§4.29, §4.30). | ~275 |
@@ -7710,7 +7733,7 @@ item 1's foot and item 3, and §4.48 item 4's pills.
 | `src/ui/records/cascade.rs` | the pane's one act on the conversation itself (§4.20, §4.32): the stop that takes the subtree, its arming, and the one site the boundary's `children` field has in this window. | ~95 |
 | `src/ui/records/drill.rs` | one step's records under the row that addresses them (§4.32): the control on the row, and the bytes rather than a tree. | ~155 |
 | `src/ui/records/mail.rs` | the undelivered mail (§4.32): the deposit's header with each unstated fact said as itself, and its body. | ~90 |
-| `src/ui/model/queue.rs` | the queue between frames — a flag, the per-channel filing, its fold by server (`sections`, bl-52d2), and the roster lookup that is the one place a row's address is resolved (§4.19). | ~135 |
+| `src/ui/model/alert.rs` | **what wants a person** (bl-23b2): the count across servers that dial, read off the roster's rollup; the way to the first marked chat; and what `seen`'s receipt calls the conversation it answered. | ~90 |
 | `src/reply/spend.rs` | what a ball has cost and what the sum is over: the money as upstream rendered it, and the attribution that says the classification and the clause because the clause alone cannot say it (§4.28). | ~80 |
 | `src/reply/board.rs` | the fleet board: every live ball in its column, the column and the binding as two facts, and the armed loops — which ride here because there is no `fleet` read on this wire and are absent rather than empty (§4.31). | ~180 |
 | `src/reply/balls.rs` | the balls themselves — the whole box's binding table and its three absences, one workspace's own balls with the figure that is required there and nowhere else, and the branch a workspace tracks its tasks on (§4.31). | ~110 |
@@ -7803,7 +7826,6 @@ item 1's foot and item 3, and §4.48 item 4's pills.
 | `src/ui/status/selectors.rs`, `status/diagnostics.rs`, `status/seat.rs` | **the line's runs** (§4.54 items 1, 4): the workspace's run and the chat's five off `Model::chat_settings`, their marks and sentences; this conversation's diagnostics; the seat's facts and the dial sentence. | ~100 each |
 | `src/ui/status/fit.rs`, `status/line.rs` | **how the line degrades and how it is painted** (§4.54 items 6–7): the plan — facts drop, labels shorten, controls fold into `more` — and the controls laid in fixed slots so no door's id moves. | ~110, ~100 |
 | `src/ui/status/dropup.rs` | **a selector's dropup** (§4.42 item 11; §4.54 items 2, 4): its list over its selector, its keys and picks, the gear beside a workspace, and the sentence and door under a list that stands down. | ~250 |
-| `src/ui/status/waiting.rs` | **the seat-wide waiting count off the rule** (item 11, bl-4cac): leaving out a channel that will not dial, painted as the queue's door on the seat panel and at the switcher's head. | ~35 |
 | `src/ui/model/chat.rs` | **one chat's own settings, and the one seam that knows their wire** (§4.54 item 4): `chat_settings` the read, `set_chat` the write, which posts nothing until the server takes a conversation's own. | ~170 |
 | `src/ui/model/dropup.rs` | **a dropup between frames**: which selector is open, its cursor, whether its read has landed and the read it posts (`dropup/pick.rs`: what a pick fires, and the workspace's gear; `dropup/choices.rs`: what each lists; `dropup/machine.rs`: the machine a provider's row is on, read off the row's own `client` and `row` fields and never off the name, and the two lists that parts — §4.44 item 3). | ~200 |
 | `src/ui/switcher.rs` | **the switcher** (§4.42): the roster as an overlay, opened by Ctrl+X or `/conversations`, kept open by the walk and closed by a choice — the paint; its acts are `model/walk.rs`'s. | ~45 |

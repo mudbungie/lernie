@@ -63,12 +63,12 @@ pub const WORD: &str = "records";
 /// The steps half's own heading.
 pub const STEPS_HEAD: &str = "steps";
 /// What the steps half says before the first answer.
-pub const NOT_ANSWERED_STEPS: &str = "waiting to hear what this conversation has done";
+pub const NOT_ANSWERED_STEPS: &str = "loading what this conversation has done";
 /// What it says for a loop that answered, and has taken no step. A fact about
 /// the conversation, and the one empty state here that is not a wait.
 pub const NO_STEPS: &str = "it has taken no step yet";
 /// What the files half says before the first answer.
-pub const NOT_ANSWERED_FILES: &str = "waiting to hear what its worktree holds";
+pub const NOT_ANSWERED_FILES: &str = "loading what its worktree holds";
 /// The worktree's absence — a different claim from an empty listing, and the
 /// wire keeps them two on purpose.
 pub const NO_WORKTREE: &str = "no worktree stands for this conversation";

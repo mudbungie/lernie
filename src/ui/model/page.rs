@@ -39,7 +39,7 @@ impl Group {
     /// The word on the tree's header and in the breadcrumb.
     pub(crate) const fn label(self) -> &'static str {
         match self {
-            Self::Seat => "Seat",
+            Self::Seat => "App",
             Self::Workspace => "Workspace",
             Self::Servers => "Servers",
         }
@@ -163,13 +163,13 @@ impl Page {
             Self::Config => "the files this workspace's policy is written in",
             Self::Clients => "which machines may execute for this workspace",
             Self::Connections => {
-                "every server this box reaches: what it dials, where its files are, removing one"
+                "every server this machine reaches: what it dials, where its files are, removing one"
             }
             Self::Register => {
-                "joins this box to a server with a one-time registration URL and a key made here"
+                "joins this machine to a server with a one-time registration URL and a key made here"
             }
-            Self::Offers => "lets a new device join: mint an offer, then approve it by its word",
-            Self::Doctor => "whether this box is wired, one check at a time",
+            Self::Offers => "lets a new device join: create an invite, then approve it by its word",
+            Self::Doctor => "whether this machine is wired, one check at a time",
             Self::Balls => crate::ui::board::ABOUT,
             Self::Agents => crate::ui::fleet::ABOUT,
             Self::History => crate::ui::trail::ABOUT,

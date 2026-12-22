@@ -178,8 +178,8 @@ impl Model {
     /// what [`Model::close_unmaking`] means and nothing else: it unmakes
     /// nothing, and a key that could arm or spend one would be the second
     /// surface `crate::ui::keys` refuses to be. With nothing covering, the notice
-    /// is the only thing left to put down, and Escape is its × reached without
-    /// a pointer.
+    /// is put down — Escape is its × reached without a pointer — and with no
+    /// notice either, the conversation's pane docked beside the column.
     pub fn escape(&mut self) {
         if self.dropup.is_some() {
             self.close_dropup();
@@ -191,8 +191,6 @@ impl Model {
             self.close_tuning();
         } else if self.authoring.is_some() {
             self.close_authoring();
-        } else if self.showing(super::Listing::Queue) {
-            self.close_queue();
         } else if self.showing(super::Listing::Clients) {
             self.close_clients();
         } else if self.showing(super::Listing::Offers) {
@@ -207,8 +205,8 @@ impl Model {
             self.close_unmaking();
         // **The config pane, then the two railed panes, last among the
         // panes** (DESIGN §4.48 item 8, §4.53). The conversation's pane is
-        // put down by Esc only while it FLOATS: beside the column it covers
-        // nothing, and its handle is what collapses it.
+        // put down here only while it FLOATS, as the cover it then is;
+        // beside the column it is the ladder's last rung, below.
         } else if self.configuring.is_some() {
             self.close_configuring();
         } else if self.pane_floats() {
@@ -221,8 +219,14 @@ impl Model {
             self.close_trail();
         } else if self.founding.is_some() {
             self.founding = None;
-        } else {
+        // **A notice, then the conversation's pane beside the column**
+        // (bl-23b2): Esc is the pane's handle without a pointer, and it is
+        // last because everything above is transient and the pane is
+        // furniture — a notice is never the price of keeping it open.
+        } else if self.notice.is_some() {
             self.dismiss();
+        } else if self.recording() {
+            self.close_records();
         }
     }
 }

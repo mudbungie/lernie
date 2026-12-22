@@ -144,51 +144,6 @@ fn the_roles_read_stands_on_the_aim() {
     assert_eq!(model.roles, Some(Vec::new()), "the answer is filed");
 }
 
-/// **The queue's read stands on its pane and goes down every channel**
-/// (bl-f0ef) — on its own lane (bl-5439): the asker's pass never asks it, so a
-/// slow `attention` holds up nothing else, and a seat with the pane shut asks
-/// none of it.
-#[test]
-fn the_queue_read_stands_only_while_its_pane_is_open_and_goes_down_every_channel() {
-    let scratch = Scratch::new();
-    let server = wired(
-        &scratch,
-        &flat(),
-        vec![
-            vec![json!({"ok": true, "kind": "workspaces", "rows": []})],
-            vec![json!({"ok": true, "kind": "workspaces", "rows": []})],
-            vec![json!({"ok": true, "kind": "attention", "rows": []})],
-        ],
-    );
-    let own = Channel {
-        name: crate::seat::OWN.to_owned(),
-        named_there: None,
-        dials: None,
-    };
-    let mut model = Model {
-        roster: vec![Chunk::of(own)],
-        ..Model::default()
-    };
-    let link = asking(&model);
-    tick(&link, scratch.path());
-    crate::offframe::queue::tick(&link, scratch.path());
-    // No aim and no selection: the pane opens on a seat that has picked
-    // nothing, which is the seat most likely to be asking the question.
-    model.begin_queue();
-    link.settle(&mut model);
-    tick(&link, scratch.path());
-    crate::offframe::queue::tick(&link, scratch.path());
-    let ops: Vec<String> = server
-        .heard()
-        .iter()
-        .filter_map(|said| said.get("op").and_then(Value::as_str))
-        .map(str::to_owned)
-        .collect();
-    assert_eq!(ops, vec!["workspaces", "workspaces", "attention"]);
-    link.settle(&mut model);
-    assert_eq!(model.waiting.len(), 1, "the answer is filed by channel");
-}
-
 /// A standing set with nothing in it asks nothing at all — the general path
 /// with no input, not a case of its own.
 #[test]

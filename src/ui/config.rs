@@ -60,12 +60,12 @@ pub const NOTHING_PICKED: &str = "pick a file to read";
 /// What picking a file does.
 pub const PICK_HELP: &str = "reads this settings file off the server into the editor below";
 /// What it says for a workspace nobody has been answered about yet.
-pub const NOT_ANSWERED: &str = "waiting to hear which settings this workspace holds";
+pub const NOT_ANSWERED: &str = "loading which settings this workspace holds";
 /// What it says for a workspace that answered and holds no lineage — a fact about
 /// the workspace, and the one empty state here that is not a wait.
 pub const NO_LINEAGES: &str = "this workspace has no settings yet";
 /// What it says under a file that was asked for and has not answered.
-pub const NOT_READ: &str = "waiting to hear what this file holds";
+pub const NOT_READ: &str = "loading what this file holds";
 /// What it says for a destination that answered and is empty — a file that
 /// does not exist yet reads as no bytes rather than as a refusal.
 pub const NO_BYTES: &str = "this file has no bytes yet";

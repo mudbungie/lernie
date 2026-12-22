@@ -28,7 +28,7 @@ use super::acts;
 /// What it says with no workspace aimed at.
 pub const UNAIMED: &str = "aim at a workspace to see the balls it holds";
 /// What it says about a workspace nobody has been answered about yet.
-pub const NOT_ANSWERED: &str = "waiting to hear what this workspace holds";
+pub const NOT_ANSWERED: &str = "loading what this workspace holds";
 /// The head over the aimed workspace's own balls.
 pub const HELD: &str = "held by workspace";
 /// The filing row.

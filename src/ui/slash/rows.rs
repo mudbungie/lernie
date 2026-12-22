@@ -38,7 +38,7 @@ fn offered(model: &Model, act: Offer) -> bool {
 /// it (`crate::ui::overlay::about`).
 pub fn summary(word: &str) -> Option<&'static str> {
     let mut all = Vec::new();
-    conversation_rows(&|_| true, &mut all);
+    conversation_rows(&|_| true, true, &mut all);
     workspace_rows(false, &mut all);
     window_rows(&mut all);
     all.into_iter()
@@ -52,7 +52,11 @@ pub fn rows(model: &Model) -> Vec<Row> {
     let mut out = Vec::new();
     let addressable = model.conversation.is_some() && model.pending().is_none();
     if addressable {
-        conversation_rows(&|act| offered(model, act), &mut out);
+        let asking = model
+            .convs
+            .iter()
+            .any(|row| row.attention > 0 && Some(&row.root_id) == model.conversation.as_ref());
+        conversation_rows(&|act| offered(model, act), asking, &mut out);
     } else if model.aim.is_some() {
         out.push(Row::new(PLAN, "the next start is a plan", &[]));
     }
@@ -67,6 +71,9 @@ pub fn rows(model: &Model) -> Vec<Row> {
     about(&mut out, from, WINDOW);
     out
 }
+
+/// What `/seen` says it does.
+pub const SEEN: &str = "mark this conversation seen: the ! leaves its row";
 
 /// **What a row acts on** (bl-751f) — the three subjects the table is read
 /// in, said at the right end of the first row of each
@@ -84,7 +91,7 @@ fn about(out: &mut [Row], from: usize, of: &'static str) {
 
 /// The verbs on the selected conversation: its ledger, the acts on its turn
 /// the server offers, and the acts on it as an object.
-fn conversation_rows(offered: &dyn Fn(Offer) -> bool, out: &mut Vec<Row>) {
+fn conversation_rows(offered: &dyn Fn(Offer) -> bool, asking: bool, out: &mut Vec<Row>) {
     use crate::verbs;
     out.push(Row::new(
         crate::ui::records::WORD,
@@ -137,6 +144,12 @@ fn conversation_rows(offered: &dyn Fn(Offer) -> bool, out: &mut Vec<Row>) {
         verbs::FLAG.summary,
         &[verbs::FLAG.word],
     ));
+    // **`seen` stands only while the conversation asks** (bl-23b2): it
+    // answers what the chat is asking about, so with nothing asked it is an
+    // act with no subject — the row menu's own rule (`convs::menu`).
+    if asking {
+        out.push(Row::new(verbs::SEEN.word, SEEN, &[verbs::SEEN.word]));
+    }
     out.push(Row::new(
         DELETE,
         verbs::DELETE_AGENT.summary,
@@ -215,14 +228,6 @@ fn window_rows(out: &mut Vec<Row>) {
         said(verbs::WORKSPACES.word),
         &[verbs::WORKSPACES.word],
     ));
-    out.push(
-        Row::new(
-            crate::ui::queue::WORD,
-            said(verbs::ATTENTION.word),
-            &[verbs::ATTENTION.word],
-        )
-        .paged(),
-    );
     out.push(Row::new(
         crate::ui::commands::WORD,
         "every word and key this window takes, then each server's own commands",
@@ -275,7 +280,7 @@ fn window_rows(out: &mut Vec<Row>) {
     ));
     out.push(Row::new(
         crate::ui::switcher::WORD,
-        "every server, its workspaces and their conversations — Ctrl+X",
+        "switch conversation: every chat, under its workspace and server — Ctrl+X",
         &[],
     ));
 }

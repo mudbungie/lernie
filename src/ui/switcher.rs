@@ -1,5 +1,5 @@
-//! **The switcher**: the roster as an overlay (DESIGN §4.42, item 7). Ctrl+X
-//! or `/conversations` opens it; it lists every server this seat reaches as
+//! **The conversation switcher**: the roster as an overlay (DESIGN §4.42,
+//! item 7). Ctrl+X or `/conversations` opens it; it lists every server this seat reaches as
 //! a heading row, each workspace under it, and each conversation under its workspace —
 //! the accordion §4.39 built, with the `+` that begins a conversation on a
 //! server's row — and it closes when a conversation is chosen.
@@ -34,13 +34,6 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) -> bool {
         return false;
     }
     crate::ui::overlay::name(ui, HEADING);
-    // **The queue's door stands at its head** (§4.42, item 11): the count
-    // stands at the status bar's right end too, and the switcher is the
-    // other seat-wide list.
-    if crate::ui::status::waiting::door(ui, model) {
-        model.close_switcher();
-        crate::ui::slash::fire(model, crate::ui::queue::WORD, "");
-    }
     roster::render(ui, model);
     true
 }

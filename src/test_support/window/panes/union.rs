@@ -1,73 +1,22 @@
 //! **The covering panes whose subject is EVERY CHANNEL** this box holds — the
-//! decision queue, the window's own two, and the trail.
+//! window's own two and the trail.
 //!
 //! Split from [`super`] on the seam DESIGN draws between §4.17/§4.18's panes
 //! and §4.19/§4.21/§4.27's: these four are about nothing on the glass, so no
 //! aim and no selection can invalidate them, and each is a union across
 //! channels stamped with the channel each answer came down.
 
-use crate::reply::convs::AgentState;
 use crate::ui::Model;
 
 use super::super::{own, seated};
 
-/// One queue row, quiet: on the workspace `seated` is aimed at, asking for nothing
-/// anybody wrote down.
-pub(crate) fn waiting(workspace: &str, agent: &str) -> crate::reply::queue::QueueRow {
-    crate::reply::queue::QueueRow {
-        workspace: workspace.to_owned(),
-        agent: agent.to_owned(),
-        display: agent.to_owned(),
-        state: AgentState::Quiescent,
-        uncertain: true,
-        preview: String::new(),
-        age_secs: 7,
-        pending: 0,
-        signals: Vec::new(),
-        says: None,
-        failure: None,
-        flag: None,
-    }
-}
-
-/// **The seated model with the decision queue open and answered** (bl-f0ef):
-/// a flagged row carrying every line the pane can hang off one — the raise,
-/// the failure clause and the signals — a quiet row,
-/// and a row on a workspace this seat holds no name for. Every sentence the pane
-/// can say, on one screen.
-pub(crate) fn queued() -> Model {
-    let raised = crate::reply::queue::QueueRow {
-        display: "port the paint probe".to_owned(),
-        state: AgentState::Stopped,
-        uncertain: false,
-        preview: "it stopped on the third attempt".to_owned(),
-        age_secs: 5,
-        pending: 2,
-        signals: vec!["mail".to_owned(), "flagged".to_owned()],
-        failure: Some("Unauthorized".to_owned()),
-        flag: Some(crate::reply::queue::Flag {
-            at: "2026-09-01T22:10Z".to_owned(),
-            reason: "it is rewriting an unrelated crate".to_owned(),
-        }),
-        ..waiting("home", "20260830T051200Z-a1b2")
-    };
-    Model {
-        listing: Some(crate::ui::Listing::Queue),
-        waiting: vec![crate::ui::Asking {
-            channel: own().channel,
-            rows: vec![raised, waiting("home", "c-2"), waiting("elsewhere", "c-3")],
-        }],
-        ..seated()
-    }
-}
-
 /// **The seated model with its conversation asking** (DESIGN §4.42, item
-/// 8): the queue's rows answered and no pane open — and since bl-8b6a
-/// nothing stands between the transcript and the prompt for it.
+/// 8): the row wears the mark, the workspace's rollup counts it, and nothing
+/// stands between the transcript and the prompt for it (bl-8b6a).
 pub(crate) fn asked() -> Model {
-    let mut model = queued();
-    model.listing = None;
+    let mut model = seated();
     model.convs[0].attention = 1;
+    model.roster[0].workspaces[0].attention = 1;
     model
 }
 

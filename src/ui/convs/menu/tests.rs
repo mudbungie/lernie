@@ -10,7 +10,7 @@ const STOP: &str = crate::verbs::STOP.word;
 use crate::ui::slash::DELETE;
 const FLAG: &str = crate::verbs::FLAG.word;
 const RETARGET: &str = crate::verbs::RETARGET.word;
-use crate::ui::{Model, convs, keys, queue, records};
+use crate::ui::{Model, convs, keys, records};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{Queryable, by};
 
@@ -57,7 +57,7 @@ fn a_secondary_click_opens_the_row_s_acts_and_nothing_else_does() {
     right_click(&window, &label, |ctx| crate::ui::render(ctx, &mut model));
     let open = window.text(|ctx| crate::ui::render(ctx, &mut model));
     let records = leads_to(records::WORD);
-    for word in [STOP, RETARGET, queue::SEEN, records.as_str()] {
+    for word in [STOP, RETARGET, super::SEEN, records.as_str()] {
         assert!(open.contains(word), "{word:?} is on the menu: {open}");
     }
     for word in [FLAG, DELETE] {
@@ -76,14 +76,14 @@ fn seen_rides_only_on_a_row_that_is_asking() {
     let words = |row: &ConvRow| -> Vec<&'static str> {
         straight(row).into_iter().map(|(word, _, _)| word).collect()
     };
-    assert_eq!(words(&asking()), vec![STOP, RETARGET, queue::SEEN]);
+    assert_eq!(words(&asking()), vec![STOP, RETARGET, super::SEEN]);
     assert_eq!(words(&conv("id", "quiet")), vec![STOP, RETARGET]);
 }
 
 /// **The three that fire are addressed off the ROW and take no selection.**
 ///
-/// This is `crate::ui::queue`'s division one pane over: a queue row's `seen`
-/// answers that row without selecting it, and only *go to it* moves the focus.
+/// `seen` answers a row without selecting it; only a click on the row moves
+/// the focus.
 /// A secondary click that killed a driver must not throw away the transcript
 /// the operator was reading.
 #[test]
@@ -91,7 +91,7 @@ fn a_fired_item_composes_the_row_s_own_gesture_and_moves_no_selection() {
     for (word, op) in [
         (STOP, crate::verbs::STOP.word),
         (RETARGET, crate::verbs::RETARGET.word),
-        (queue::SEEN, crate::verbs::SEEN.word),
+        (super::SEEN, crate::verbs::SEEN.word),
     ] {
         let (window, label) = row();
         let mut model = Model {

@@ -45,11 +45,11 @@ pub use workspace::{NO_NAME_HERE, PIN, UNPIN, line};
 /// evidence that a thing holds nothing until somebody has looked. It stands
 /// from the window's first paint — before any server is dialled, deliberately
 /// — until the first roster answer lands.
-pub const NOT_ANSWERED: &str = "waiting to hear from this server";
+pub const NOT_ANSWERED: &str = "waiting for this server to answer";
 
 /// What a section says for a server that answered and holds no workspace. A
 /// fact about that server, and the one empty state that is not a wait.
-pub const NO_WORKSPACES: &str = "this server holds no workspace this box is in";
+pub const NO_WORKSPACES: &str = "this server holds no workspace this machine is in";
 
 /// The word this pane wears, and the subject the arrows act on when it is
 /// focused. **It is painted by `crate::ui::shell`** — above the pane in the
@@ -66,7 +66,7 @@ pub const HEADING: &str = "servers";
 
 /// The list's last row, and what it opens.
 pub const MANAGE: &str = "manage servers";
-pub const MANAGE_HELP: &str = "opens Settings › Servers › connections: every server this box reaches, in full, and removing one";
+pub const MANAGE_HELP: &str = "opens Settings › Servers › connections: every server this machine reaches, in full, and removing one";
 
 /// Paint the roster and take a click on it. **The heading is the shell's** —
 /// see [`HEADING`].

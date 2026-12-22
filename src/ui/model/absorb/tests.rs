@@ -28,7 +28,7 @@ fn a_receipt_replaces_the_notice_and_never_clears_it() {
     let flat = own().channel;
     for (reply, said) in [
         (Reply::Nudged, "nudged — it is working again"),
-        (Reply::Flagged, "flagged — it is on the queue now"),
+        (Reply::Flagged, "flagged — it asks for attention now"),
         (Reply::Acked, "every alarm on the trail is marked seen"),
         (Reply::TrailCleared, "the trail is cleared"),
     ] {

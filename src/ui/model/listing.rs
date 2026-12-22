@@ -31,7 +31,6 @@ use super::Model;
 pub enum Listing {
     /// **The decision queue** — everything asking for the operator, anywhere
     /// (`super::queue`; DESIGN §4.19).
-    Queue,
     /// **The clients pane** — the machines registered in the aimed workspace's
     /// workspace (`super::clients`; DESIGN §4.28).
     Clients,

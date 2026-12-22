@@ -43,10 +43,10 @@ pub const PASTE_HINT: &str = "paste what the sign-in page gave you";
 pub const FINISH: &str = "finish the sign-in";
 /// What it does.
 pub const FINISH_HELP: &str =
-    "sends what you pasted to the box that holds this provider, which checks it there";
+    "sends what you pasted to the machine that holds this provider, which checks it there";
 
 /// What the pane says above the server's run-by-hand command.
-pub const BY_HAND: &str = "run it by hand, on the box this workspace lives on:";
+pub const BY_HAND: &str = "run it by hand, on the machine this workspace lives on:";
 
 /// The followed run, under the row it belongs to: its lines, the exit it
 /// settled on, and the command to run by hand where the server composed one.

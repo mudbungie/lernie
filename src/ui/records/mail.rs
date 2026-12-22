@@ -26,7 +26,7 @@ use crate::ui::{Model, theme};
 /// The half's own heading.
 pub const HEAD: &str = "inbox";
 /// What it says before the first answer.
-pub const NOT_ANSWERED: &str = "waiting to hear what is in its inbox";
+pub const NOT_ANSWERED: &str = "loading what is in its inbox";
 /// What it says for a conversation whose inbox is empty — a fact about the
 /// conversation, and the one empty state here that is not a wait.
 pub const NO_MAIL: &str = "nothing is waiting in its inbox";

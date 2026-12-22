@@ -75,7 +75,7 @@ pub(super) fn answer(reply: &Reply) -> String {
         // ([`crate::reply::Reply::Nudged`] on why).
         Reply::Started { conversation } => format!("started {conversation}"),
         Reply::Nudged => "nudged — it is working again".to_owned(),
-        Reply::Flagged => "flagged — it is on the queue now".to_owned(),
+        Reply::Flagged => "flagged — it asks for attention now".to_owned(),
         Reply::Acked => "every alarm on the trail is marked seen".to_owned(),
         Reply::TrailCleared => "the trail is cleared".to_owned(),
         Reply::Retired { discarded } => acts::retired(*discarded),

@@ -124,12 +124,12 @@ provider and priority are dropups: a click lists what the seat holds and
 reloads it, and a pick sets that one chat (`/model` and Ctrl+O open the
 model's; the workspace's is the bar's foot). After them the status bar says
 this conversation's state, tokens, cost and context, and its name is a link
-to the switcher; at its right end stand the version, the waiting count and,
+to the switcher; at its right end stand the version, how many chats ask (`N !`) and,
 while the aimed server will not dial, why. With nothing selected the column
 is the seat's mark and one line naming the ways in.
 Nothing else is on the glass until it is asked for: `/` opens a completion
 menu of every verb this seat offers right now — `/records`, `/history`,
-`/attention`, `/stop`, `/flag <reason>` and the rest — and the word is the
+`/find`, `/stop`, `/flag <reason>` and the rest — and the word is the
 pane or the act; Ctrl+X opens the switcher, the one list of servers, their
 workspaces and their conversations, with a `+` on each server that begins a
 conversation on it. What is asked for floats in a framed box over the

@@ -95,7 +95,7 @@ fn a_choice_s_seat_writes_its_word() {
     for word in [
         crate::settings::Mode::Simple.says(),
         crate::settings::Mode::Advanced.says(),
-        "changes what is shown, not what the seat can do",
+        "changes what is shown, not what the app can do",
     ] {
         assert!(painted.contains(word), "{word:?}:\n{painted}");
     }

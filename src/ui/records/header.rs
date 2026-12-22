@@ -43,7 +43,7 @@ use crate::ui::{Model, theme};
 /// The header's own heading.
 pub const HEAD: &str = "the conversation";
 /// What it says before the first answer.
-pub const NOT_ANSWERED: &str = "waiting to hear what this conversation is";
+pub const NOT_ANSWERED: &str = "loading what this conversation is";
 /// Said of a name no stored fact backs, so no peer can address it.
 pub const DISPLAY_ONLY: &str = "a display name only — nothing can be addressed by it";
 /// Said of a conversation the server's snapshot does not carry.

@@ -181,7 +181,7 @@ pub const DOCTOR: Door = Door {
     word: crate::verbs::DOCTOR,
     takes: "[<workspace>]",
     arity: (0, 1),
-    summary: "whether this box is wired, one row per check",
+    summary: "whether this machine is wired, one row per check",
     detail: "One row per check — the wire material, the address it names, what \
              the server actually bound, the git identity it commits under — \
              each saying what it found and whether that holds, with the \

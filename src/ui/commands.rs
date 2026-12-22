@@ -60,7 +60,7 @@ pub const KEYS_SAID: &str = "the keys";
 /// what keeps an operator from typing `/scan` into a box that does not take it.
 pub const SERVERS: &str = "what each server answers to — its own commands, for the lernie command line; the words above are what this window takes";
 /// What it says before any channel has answered.
-pub const NOT_ANSWERED: &str = "waiting to hear what these servers answer to";
+pub const NOT_ANSWERED: &str = "loading what these servers answer to";
 /// What a section says for a server that answered and named no op at all — a
 /// fact about that server, and the one empty state here that is not a wait.
 pub const NO_OPS: &str = "this server lists no commands";

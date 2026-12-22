@@ -40,7 +40,7 @@ fn the_state_slot_follows_the_selection_and_the_notice() {
 /// **The chat's controls, left to right**: the machine, the provider (said
 /// as its machine spells it — DESIGN §4.44 item 3), the model, the effort
 /// and the options, each saying its value, then the chat's state — and no
-/// seat-wide count among them: the waiting count is the right end's, once.
+/// seat-wide count among them: how many chats ask is the right end's, once.
 /// With no chat selected the five stand down and the line says so.
 #[test]
 fn the_runs_are_the_chat_s_five_then_its_facts() {
@@ -98,7 +98,7 @@ fn the_runs_are_the_chat_s_five_then_its_facts() {
         "the option that is on is the label"
     );
     let glass = painted(&mut model);
-    assert_eq!(glass.matches("2 waiting").count(), 1, "{glass}");
+    assert_eq!(glass.matches("2 !").count(), 1, "{glass}");
     assert!(!glass.contains("1 server"), "{glass}");
 }
 

@@ -79,7 +79,6 @@ fn the_menu_with_nothing_aimed_lists_only_the_window_verbs() {
         .map(|row| row.word)
         .collect();
     for offered in [
-        crate::ui::queue::WORD,
         crate::ui::commands::WORD,
         crate::ui::doctor::WORD,
         crate::ui::prices::WORD,

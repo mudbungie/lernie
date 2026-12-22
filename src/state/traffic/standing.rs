@@ -22,14 +22,9 @@ pub enum Open {
     /// **The records pane** — the selected conversation's own second question,
     /// what its loop did and what its worktree holds (bl-2cf7).
     Records,
-    /// **The decision queue** — the one question that is nobody's focus:
-    /// `attention` names no workspace, so it is asked of every channel rather
-    /// than of the aim (bl-f0ef).
-    Queue,
-    /// **The trail** — the second question that is nobody's focus: `ops`
-    /// names no workspace either, so it is asked of every channel rather than
-    /// of the aim, and it stands because a trail is what is happening
-    /// (bl-4c48).
+    /// **The trail** — the first question that is nobody's focus: `ops`
+    /// names no workspace, so it is asked of every channel rather than of the
+    /// aim, and it stands because a trail is what is happening (bl-4c48).
     Trail,
     /// **The ball pane** — the third question that is nobody's focus, and
     /// the one that is BOTH: `balls` and `board` name no workspace, so they
@@ -81,9 +76,6 @@ impl Open {
         }
         if model.recording() {
             open.push(Self::Records);
-        }
-        if model.showing(crate::ui::Listing::Queue) {
-            open.push(Self::Queue);
         }
         if model.trailing() {
             open.push(Self::Trail);

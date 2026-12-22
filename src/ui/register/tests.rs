@@ -26,7 +26,7 @@ fn registered() -> Registered {
 #[test]
 fn at_rest_the_page_says_what_it_is_for() {
     let said = painted(&mut Model::default());
-    for words in ["Joins this box to a server", HINT, REGISTER] {
+    for words in ["Joins this machine to a server", HINT, REGISTER] {
         assert!(said.contains(words), "{words:?}:\n{said}");
     }
     assert!(ABOUT.contains("the key never leaves it"));

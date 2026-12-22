@@ -16,7 +16,7 @@ use super::World;
 use crate::test_support::window::panes::board::{amending, filing};
 use crate::test_support::window::{
     boarded, clearing, commanded, configured, doctored, finding, fleeting, machines, priced,
-    queued, recorded, role, signing, trailing, tuned,
+    recorded, role, signing, trailing, tuned,
 };
 use crate::ui::{Edit, Model, Tuning};
 
@@ -52,16 +52,6 @@ pub(super) fn records() -> World {
     World {
         name: "records",
         model: recorded(),
-    }
-}
-
-/// **The window with the decision queue open** — the fifth covered state
-/// (bl-f0ef), and the only screen `attention`'s answer, `seen`'s control and
-/// every sentence a queue row can carry are on.
-pub(super) fn queue() -> World {
-    World {
-        name: "queue",
-        model: queued(),
     }
 }
 

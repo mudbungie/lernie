@@ -173,7 +173,7 @@ pub const KNOBS: &[Knob] = &[
         key: "mode",
         page: Page::Mode,
         label: "interface mode",
-        help: "changes what is shown, not what the seat can do",
+        help: "changes what is shown, not what the app can do",
         kind: Kind::Choice {
             words: Mode::CHOICE,
         },

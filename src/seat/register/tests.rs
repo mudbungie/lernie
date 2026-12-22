@@ -82,9 +82,9 @@ fn a_claimed_offer_is_filed_shown_and_proved_on_the_wire() {
         format!(
             "Registered as phone (operator) in workspace home. The entry is filed at {}.\n\
              Confirmation word: {}\n\
-             On a seat that is already connected, approve the offer whose row shows that word: \
+             On a machine that is already connected, approve the offer whose row shows that word: \
              `lernie approve home phone`, or Settings › Servers › offers.\n\
-             Waiting for approval: the server has heard this box and will refuse it until the \
+             Waiting for approval: the server has heard this machine and will refuse it until the \
              offer is approved.",
             dir.display(),
             registered.word
@@ -133,7 +133,7 @@ fn a_wire_that_cannot_be_reached_leaves_the_entry_and_says_what_is_owed() {
     assert!(
         verdict
             .text
-            .contains("The server has not heard this box yet"),
+            .contains("The server has not heard this machine yet"),
         "{}",
         verdict.text
     );

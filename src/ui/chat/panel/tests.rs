@@ -22,7 +22,7 @@ fn the_conversation_s_card_carries_its_facts() {
 }
 
 /// **The seat's facts stand at the status bar's right end** (DESIGN §4.48
-/// item 1), selected or not: the version and the queue's door while
+/// item 1), selected or not: the version and the count while
 /// anything asks — and the card that carried them, with its per-server
 /// counts, is gone from the empty column.
 #[test]
@@ -35,7 +35,7 @@ fn the_seat_s_facts_stand_on_the_status_bar_and_no_card_does() {
         };
         model.roster[0].workspaces[0].attention = 2;
         let text = painted(&mut model);
-        for word in [version.as_str(), "2 waiting"] {
+        for word in [version.as_str(), "2 !"] {
             assert!(text.contains(word), "{word:?}:\n{text}");
         }
         assert!(!text.contains("1 workspace,"), "{text}");

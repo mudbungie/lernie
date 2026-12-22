@@ -29,7 +29,7 @@ use crate::ui::{Model, theme};
 pub const TAB_HELP: &str = "shows this conversation";
 pub const CLOSE_HELP: &str = "closes this tab; the conversation stays";
 /// What the mark does — the chord is cited beside it (`keys::cited`).
-pub const MARK_HELP: &str = "opens this seat's settings";
+pub const MARK_HELP: &str = "opens this app's settings";
 
 /// **What the mode's door does**: the other mode, in the baseline's words.
 pub fn mode_help(mode: crate::settings::Mode) -> String {

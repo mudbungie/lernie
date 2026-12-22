@@ -200,7 +200,7 @@ pub fn stand(ui: &mut egui::Ui, model: &mut Model) {
     let wants = !model.switching && ui.ctx().memory(egui::Memory::focused).is_none();
     ui.ctx().data_mut(|d| d.insert_temp(first, wants));
     float(ui, "the overlay", ceiling(ui), |ui| {
-        use crate::ui::{commands, find, queue, settings, switcher, unmake};
+        use crate::ui::{commands, find, settings, switcher, unmake};
         // **The settings overlay answers for most of the panes** (§4.48
         // items 7 and 10): the tuning, the login, the config, the clients,
         // the doctor, the balls, the agents, the command history, the prices
@@ -212,7 +212,6 @@ pub fn stand(ui: &mut egui::Ui, model: &mut Model) {
         // so every other pane paints over it.
         let _ = switcher::render(ui, model)
             || settings::render(ui, model)
-            || queue::render(ui, model)
             || commands::render(ui, model)
             || find::render(ui, model)
             || unmake::render(ui, model)

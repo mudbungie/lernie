@@ -82,7 +82,7 @@ fn the_json_form_is_the_frames_exactly_as_they_crossed() {
     );
     assert_eq!(
         said(&frames, Form::Rendered),
-        "nudged — it is working again\nflagged — it is on the queue now"
+        "nudged — it is working again\nflagged — it asks for attention now"
     );
     assert_eq!(Form::default(), Form::Rendered);
 }

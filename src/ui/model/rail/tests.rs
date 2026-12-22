@@ -60,11 +60,19 @@ fn the_config_pane_floats_in_either_mode_beside_the_conversations_pane() {
     model.escape();
     assert_eq!(model.configuring(), None);
     assert!(model.recording() && !model.covered());
+    model.notice = Some(crate::ui::Notice::Said("done".to_owned()));
     model.escape();
     assert!(
-        model.recording(),
-        "Esc does not collapse a pane beside the column"
+        model.recording() && model.notice.is_none(),
+        "a notice is put down first, and the pane stays"
     );
+    model.escape();
+    assert!(
+        !model.recording(),
+        "Esc collapses the pane beside the column once nothing else has it"
+    );
+    model.escape();
+    assert!(!model.recording() && !model.covered(), "and then nothing");
 }
 
 /// **Two panes may not both float**: when a home goes — the mode set back,

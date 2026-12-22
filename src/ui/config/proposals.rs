@@ -33,11 +33,11 @@ use crate::verbs::proposals::VERDICTS;
 /// The listing's own heading.
 pub const HEADING: &str = "staged proposals";
 /// What it says for a workspace nobody has been answered about yet.
-pub const NOT_ANSWERED: &str = "waiting to hear what a reviewer has staged";
+pub const NOT_ANSWERED: &str = "loading what a reviewer has staged";
 /// What it says for a workspace with nothing staged — a fact, not a wait.
 pub const NOTHING_STAGED: &str = "nothing is staged for this workspace";
 /// What it says under a named row that has not answered whole yet.
-pub const NOT_WHOLE: &str = "waiting to hear this proposal whole";
+pub const NOT_WHOLE: &str = "loading this proposal";
 /// What it says for a named row the server's listing no longer carries.
 pub const GONE: &str = "no longer staged — it was settled, or its branch went";
 /// The way out of a named row. It says what it leaves: the proposal stays

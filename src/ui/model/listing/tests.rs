@@ -10,9 +10,9 @@ use crate::ui::Model;
 #[test]
 fn one_field_holds_which_listing_is_standing() {
     let mut model = Model::default();
-    assert!(!model.showing(Listing::Queue));
-    model.stand(Listing::Queue);
-    assert!(model.showing(Listing::Queue));
+    assert!(!model.showing(Listing::Offers));
+    model.stand(Listing::Offers);
+    assert!(model.showing(Listing::Offers));
     assert!(!model.showing(Listing::Clients), "and only that one");
     model.stand(Listing::Clients);
     assert!(model.showing(Listing::Clients), "standing one replaces it");
@@ -24,7 +24,7 @@ fn one_field_holds_which_listing_is_standing() {
 fn putting_one_down_leaves_another_standing() {
     let mut model = Model::default();
     model.stand(Listing::Clients);
-    model.put_down(Listing::Queue);
+    model.put_down(Listing::Offers);
     assert!(
         model.showing(Listing::Clients),
         "the wrong word does nothing"

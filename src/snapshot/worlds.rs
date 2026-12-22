@@ -31,7 +31,7 @@ mod turns;
 use column::{asked_world, docked, noticed, tabbed};
 use covered::{
     assigning, ball_amending, ball_filing, board, clearing_trail, clients, commands, config,
-    doctor, dropped, find, fleet, login, prices, queue, records, settings, trail, tuning,
+    doctor, dropped, find, fleet, login, prices, records, settings, trail, tuning,
 };
 
 /// One named state of the window, as the matrix files it.
@@ -163,6 +163,10 @@ fn slashing() -> World {
 /// `unpin` and nowhere else is (§4.25).
 fn unpinning() -> World {
     let mut model = pinned();
+    // And its conversation asks, because `seen` is a row only then (bl-23b2).
+    for row in &mut model.convs {
+        row.attention = 1;
+    }
     model.draft = crate::ui::slash::LEAD.to_string();
     World {
         name: "unpinning",
@@ -257,7 +261,6 @@ fn simple() -> Vec<World> {
         pane::files(),
         pane::file(),
         pane::editor(),
-        queue(),
         trail(),
         clearing_trail(),
         board(),

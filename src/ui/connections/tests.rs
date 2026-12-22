@@ -42,7 +42,7 @@ fn a_connection_states_every_fact_this_box_holds_about_it() {
         [
             "address 127.0.0.1:7737",
             "same address as lab — two connections to one server",
-            "files: wire under this box's data root",
+            "files: wire under this machine's data root",
             "connected, 1 workspace: home",
         ]
     );
@@ -52,7 +52,7 @@ fn a_connection_states_every_fact_this_box_holds_about_it() {
             "called \"lab\" on that server",
             "address 127.0.0.1:7737",
             "same address as (default server) — two connections to one server",
-            "files: wire/workspaces/lab under this box's data root",
+            "files: wire/workspaces/lab under this machine's data root",
             "connected, 2 workspaces: home, ops",
         ]
     );

@@ -74,18 +74,18 @@ impl Registered {
     /// window say.
     pub fn said(&self) -> String {
         let proved = match &self.proved {
-            Ok(()) => "Waiting for approval: the server has heard this box and will refuse it \
+            Ok(()) => "Waiting for approval: the server has heard this machine and will refuse it \
                        until the offer is approved."
                 .to_owned(),
             Err(why) => format!(
-                "The server has not heard this box yet, so the offer cannot be approved: {why}. \
+                "The server has not heard this machine yet, so the offer cannot be approved: {why}. \
                  The entry is filed; any `lernie` command that reaches that server will do it."
             ),
         };
         format!(
             "Registered as {} ({}) in workspace {}. The entry is filed at {}.\n\
              {WORD_LINE}: {}\n\
-             On a seat that is already connected, approve the offer whose row shows that word: \
+             On a machine that is already connected, approve the offer whose row shows that word: \
              `lernie approve {} {}`, or Settings › Servers › offers.\n\
              {proved}",
             self.name,

@@ -123,18 +123,17 @@ impl Model {
             // the listing and — at the deeper depth — one proposal whole, filed
             // as one answer because it is one.
             Reply::Proposals(staged) => self.proposals = Some(staged),
-            // **The queue, one channel's slice at a time** — the fan's answer
-            // replaces what this channel last said and leaves the others
-            // standing, exactly as a roster answer does (`queue`).
-            Reply::Attention(rows) => self.asking(channel, rows),
-            // **`seen`'s receipt carries the queue that remains** (bl-6802),
-            // so it is filed exactly as an attention answer from that channel
-            // is — which is what takes the row off the queue pane on the
-            // frame the receipt lands — and the bar says what was answered.
+            // **The whole queue has no surface on this window** (bl-23b2): no
+            // read here asks it, and an answer that arrives anyway — a late
+            // frame, a typed op — is said by the roster's own count.
+            Reply::Attention(_) => {}
+            // **`seen`'s receipt says what was answered** (bl-6802), and the
+            // bar says it. The queue it carries has no pane to stand on
+            // (bl-23b2): the `!` leaves the row with the listing's next
+            // answer.
             Reply::Acknowledged(acked) => {
                 let named = self.seen_name(channel, &acked);
                 self.notice = Some(Notice::seen(&acked, &named));
-                self.asking(channel, acked.rows);
             }
             // The records pair, on the same terms as the roles above.
             Reply::Steps(listing) => self.records.steps = Some(listing),

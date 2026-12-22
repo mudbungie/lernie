@@ -189,10 +189,13 @@
 # bl-1f57, and the roster dropped the op at edition 27 (yog bl-7a14). bl-7ad1
 # re-vendored and the line went with the row.
 
-# `attention` lost its tagged controls with bl-bbfa's second pass: the bar's
-# page row went (bl-3976) and the word left the completion menu (bl-a423,
-# DESIGN §4.48 item 10), because the `!` on a chat's row is what says
-# something waits. The pane still opens from the rule's waiting count and the
-# switcher's head, neither of which is tagged; the epic either retires the
-# pane with those doors or tags the one that stays.
-attention = "its word left the menu and the bar (bl-a423, bl-3976); bl-bbfa retires the pane or tags the door that stays"
+# `attention` has no control on this seat, by ruling (bl-bbfa, bl-23b2): the
+# pane that listed every asking conversation is retired with its word and
+# both doors, because the `!` on a chat's row is what says something waits.
+# The status bar's `N !` is read off the `workspaces` rollup and its click
+# is a view, so it carries no tag — a tag there would name an op the control
+# never sends. `seen`, which the pane's rows carried, is tagged on the `/seen`
+# row and the chat row's menu. The line leaves when yog's help table stops
+# classing `attention` a control for a seat that marks rows instead, or when
+# a control here asks it again.
+attention = "retired by ruling: the ! on a chat's row replaces the pane (bl-23b2); the roster's class is yog's to amend"

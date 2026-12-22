@@ -130,7 +130,7 @@ pub const BINDINGS: &[Binding] = &[
     Binding::fired(
         Chord::ctrl(Key::Comma),
         Act::Settings,
-        "opens this seat's settings",
+        "opens this app's settings",
     ),
     Binding::fired(
         Chord::ctrl(Key::B),
@@ -176,7 +176,7 @@ pub const BINDINGS: &[Binding] = &[
     Binding::fired(
         Chord::ctrl_shift(Key::Backslash),
         Act::Mode,
-        "the other mode: rails beside the chat, or the panes floating",
+        "the other mode: the command history beside the chat, or as a settings page",
     ),
     Binding::fired(
         Chord::plain(Key::F1),

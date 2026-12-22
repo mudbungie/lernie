@@ -107,7 +107,7 @@ impl Notice {
         Self::Unsent { op, why }
     }
 
-    /// **What `seen` answered, and whether it took the row off the queue**
+    /// **What `seen` answered, and whether the conversation still asks**
     /// (bl-6802) — read off the queue the receipt says remains, never
     /// predicted: new evidence or undelivered mail keeps a seen conversation
     /// asking, and the sentence must not claim otherwise. `named` is what
@@ -118,10 +118,10 @@ impl Notice {
             .iter()
             .any(|row| row.workspace == acked.workspace && row.agent == acked.agent);
         Self::Said(if stays {
-            format!("seen {named} — it is still asking: something newer keeps it on the queue")
+            format!("marked {named} seen — it is still asking: something newer keeps the ! on it")
         } else {
             format!(
-                "seen {named} — off the queue; {} still waiting on that server",
+                "marked {named} seen; {} still asking on that server",
                 acked.rows.len()
             )
         })

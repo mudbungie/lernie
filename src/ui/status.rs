@@ -11,8 +11,8 @@
 //! is about; right of it, the one chat. At the right end stand the chat's
 //! **facts** in weak ink ([`diagnostics`]) — the state slot first, where the
 //! notice stands while there is one — its name as the switcher's door
-//! (bl-4e55), and the seat's own ([`seat`]): the dial sentence, the waiting
-//! count as the queue's door, the version.
+//! (bl-4e55), and the seat's own ([`seat`]): the dial sentence, how many
+//! chats want a person as the way to the first, the version.
 //!
 //! **A notice too long for the line is never cut** (bl-7e3e; bl-3d0f ruled
 //! why: the half a cut sentence loses is the remedy) **and never costs a
@@ -43,8 +43,6 @@ mod line;
 pub mod seat;
 /// The workspace's selector and the chat's five.
 pub mod selectors;
-/// The seat-wide waiting count, as the queue's door.
-pub mod waiting;
 
 pub use diagnostics::{READY, state};
 pub use fit::{CAP, Plan, elide, fits, plan, width};
@@ -224,7 +222,7 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model, edge: f32) {
     ui.painter()
         .vline(divider, top..=ui.clip_rect().bottom(), stroke);
     if asked {
-        crate::ui::slash::fire(model, crate::ui::queue::WORD, "");
+        model.next_alert();
     }
     match fired {
         Some(Door::Row(row)) => {

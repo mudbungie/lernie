@@ -1,8 +1,9 @@
-//! **The interface mode** (DESIGN §4.48 item 8): which home the three
-//! re-homed panes have — floating over the column, or docked beside it as
-//! the branch and the context rails. The baseline's two modes, its two
-//! sentences for them, and its one sentence about both: *changes what is
-//! shown, not what the seat can do*.
+//! **The interface mode** (DESIGN §4.48 item 8): which home the command
+//! history has — a settings page floating over the column, or docked beside
+//! it as a rail where the window has room for two. **That is the whole of
+//! what it changes** (bl-23b2): the conversation's own pane docks by the
+//! window's room in either mode. Its one sentence about both: *changes what
+//! is shown, not what the app can do*.
 //!
 //! A mode is a seat setting and nothing more: it moves no fact across the
 //! wire and opens no pane. The query that reads it is `Model::docked`
@@ -11,10 +12,10 @@
 /// The two modes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Mode {
-    /// For talking: the bar and the chat, every pane floating.
+    /// For talking: the command history is a page.
     #[default]
     Simple,
-    /// Rails beside the chat: the branch and the context.
+    /// The command history docks beside the chat, given room.
     Advanced,
 }
 
@@ -33,8 +34,8 @@ impl Mode {
     /// **What the mode is for**, in the baseline's words.
     pub(crate) const fn says(self) -> &'static str {
         match self {
-            Self::Simple => "for talking; the bar and the chat",
-            Self::Advanced => "rails beside the chat — the branch and the context",
+            Self::Simple => "for talking; the command history is a settings page",
+            Self::Advanced => "the command history stands beside the chat where the window is wide",
         }
     }
 

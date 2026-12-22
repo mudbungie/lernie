@@ -109,11 +109,10 @@ fn a_fanned_leg_that_reached_nothing_is_that_channels_own_sentence() {
 /// with the one it was aimed from** (bl-c70d).
 ///
 /// An aim is where a gesture was *composed*. An operator may compose one aimed
-/// at a workspace on one channel while a control fires at a row on another — the
-/// decision queue is the pane where that is ordinary, since its rows come from
-/// every channel at once — and `seen` answers with the queue that REMAINS,
-/// which is filed per channel. Stamped with the aim, one channel's slice
-/// replaces another's.
+/// at a workspace on one channel while a control fires at a row on another, and
+/// `seen`'s receipt is named off the AIMED workspace's rows only where the
+/// receipt came down the aim's own channel. Stamped with the aim, a receipt
+/// from another server would be named by a row that is not its own.
 #[test]
 fn a_receipt_is_stamped_with_the_channel_it_crossed_and_not_the_aim() {
     let scratch = Scratch::new();
@@ -122,20 +121,19 @@ fn a_receipt_is_stamped_with_the_channel_it_crossed_and_not_the_aim() {
     let (link, mut model) = beside(
         Some(Aim {
             channel: own().name,
-            address: "home".to_owned(),
+            address: "b".to_owned(),
         }),
         crate::ui::Posted::act(crate::verbs::seen("b".to_owned(), "c-1".to_owned())),
     );
+    model.convs = vec![crate::test_support::window::conv("c-1", "another server's")];
     tick(&link, scratch.path());
     link.settle(&mut model);
-    assert_eq!(
-        model
-            .waiting
-            .iter()
-            .map(|held| held.channel.name.clone())
-            .collect::<Vec<String>>(),
-        vec!["b".to_owned()],
-        "the slice belongs to the channel that answered it"
+    let Some(crate::ui::Notice::Said(said)) = &model.notice else {
+        panic!("the receipt is said: {:?}", model.notice);
+    };
+    assert!(
+        said.contains("b/c-1") && !said.contains("another server's"),
+        "the receipt belongs to the channel that answered it: {said}"
     );
 }
 

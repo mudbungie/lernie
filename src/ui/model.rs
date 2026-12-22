@@ -23,6 +23,8 @@ mod absorb;
 mod acts;
 /// Which workspace the window is aimed at, and the two questions asked of a name.
 mod aim;
+/// What wants a person: the count across servers, and the way to the first.
+mod alert;
 /// The ball pane between frames: the boards, the bindings, and the workspace's own.
 mod board;
 /// What a channel is, and what a gesture aimed down one must be addressed as.
@@ -73,8 +75,6 @@ mod pane;
 mod posted;
 /// The prices pane between frames: each channel's table and the acts' draft.
 pub(crate) mod pricing;
-/// The decision queue between frames: what is asking, and the acts on a row.
-mod queue;
 /// One pane, two homes: the rails, and the query that decides (§4.48 item 8).
 mod rail;
 /// The records pane between frames: open or not, and what its two reads filed.
@@ -130,7 +130,6 @@ pub use page::{Group, Page, Seeking};
 pub use pane::{Body, FileAt, Pane, PaneTab};
 pub use posted::Posted;
 pub use pricing::{Pricing, Table as PriceTable};
-pub use queue::{Asking, Section};
 pub use rail::Rail;
 pub use records::Records;
 pub use register::{Phase as Claim, Registering};

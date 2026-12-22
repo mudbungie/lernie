@@ -2,7 +2,7 @@
 //! Escape puts it down.
 
 use super::HINT;
-use crate::test_support::window::{escape, painted, queued, seated};
+use crate::test_support::window::{escape, finding, painted, seated};
 use crate::ui::Model;
 
 /// **Nothing floats over a window with nothing standing.**
@@ -18,9 +18,9 @@ fn nothing_stands_where_nothing_is_open() {
 /// under the pane.
 #[test]
 fn a_pane_floats_over_the_conversation_and_says_how_it_closes() {
-    let mut model = queued();
+    let mut model = finding();
     let text = painted(&mut model);
-    for word in [crate::ui::queue::HEADING, HINT, "port it"] {
+    for word in [crate::ui::find::HEADING, HINT, "port it"] {
         assert!(text.contains(word), "{word:?}:\n{text}");
     }
 }
@@ -28,10 +28,10 @@ fn a_pane_floats_over_the_conversation_and_says_how_it_closes() {
 /// **Escape puts it down**, through the window's own key handling.
 #[test]
 fn escape_puts_the_pane_down() {
-    let mut model: Model = queued();
+    let mut model: Model = finding();
     let window = crate::paint_probe::frame::Window::new();
     escape(&window, |ctx| crate::ui::render(ctx, &mut model));
-    assert!(!model.showing(crate::ui::Listing::Queue));
+    assert_eq!(model.lookup, None);
     let text = painted(&mut model);
     assert!(!text.contains(HINT), "{text}");
 }
@@ -40,12 +40,12 @@ fn escape_puts_the_pane_down() {
 /// key, spent by the key's own reader on the frame after the click.
 #[test]
 fn a_click_on_the_way_out_puts_the_pane_down() {
-    let mut model: Model = queued();
+    let mut model: Model = finding();
     let window = crate::paint_probe::frame::Window::new();
     let mut body = |ctx: &egui::Context| crate::ui::render(ctx, &mut model);
     crate::test_support::window::click(&window, HINT, &mut body);
     window.frame(Vec::new(), &mut body);
-    assert!(!model.showing(crate::ui::Listing::Queue));
+    assert_eq!(model.lookup, None);
 }
 
 /// **A standing pane leads the Tab order** (bl-99ed): with nothing holding

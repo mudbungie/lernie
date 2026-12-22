@@ -2,7 +2,7 @@
 //! selector its dropup — each wearing the ops it spends — and Ctrl+O is the
 //! model's dropup by key.
 
-use super::super::{Door, NO_MODEL, name, runs};
+use super::super::{Door, name};
 use crate::paint_probe::frame::Window;
 use crate::reply::transcript::{Entry, EntryKind, Usage};
 use crate::test_support::window::{dropped, seated, selecting};
@@ -28,11 +28,17 @@ fn answered() -> Model {
 /// answered, else the door's own word — a dropup door every time.
 #[test]
 fn the_model_slot_is_the_worker_s_else_what_answered() {
-    let model_run = |model: &Model| crate::ui::status::selectors::pills(model).swap_remove(0);
+    let model_run = |model: &Model| crate::ui::status::selectors::chat(model, false).swap_remove(2);
     let said = model_run(&answered());
     assert_eq!(said.text, "model-a");
     assert_eq!(said.door, Some(Door::Drop(Selector::Model)));
-    assert_eq!(model_run(&seated()).text, NO_MODEL);
+    let unsaid = model_run(&seated());
+    assert_eq!(unsaid.text, Selector::Model.name());
+    assert_eq!(
+        unsaid.ink,
+        crate::ui::theme::INK_WEAK,
+        "a name is not a value"
+    );
     let mut tuned = answered();
     tuned.roles = selecting().roles;
     assert_eq!(model_run(&tuned).text, "house-model-1");
@@ -46,11 +52,8 @@ fn the_model_slot_is_the_worker_s_else_what_answered() {
 #[test]
 fn effort_and_priority_follow_the_provider_row() {
     let words = |model: &Model| -> Vec<String> {
-        let pills = crate::ui::status::selectors::pills(model);
-        runs(model)
-            .0
+        crate::ui::status::selectors::chat(model, false)
             .into_iter()
-            .chain(pills)
             .map(|r| r.text)
             .collect()
     };
@@ -66,20 +69,23 @@ fn effort_and_priority_follow_the_provider_row() {
     assert!(
         !said
             .iter()
-            .any(|w| w.starts_with("effort") || w.starts_with("priority")),
+            .any(|w| w.starts_with("effort") || w == "options" || w == "fast"),
         "{said:?}"
     );
 }
 
 /// **Every selector is a tagged link on the glass**, wearing the read its
-/// dropup posts, and the name is the switcher's. The workspace's is the
-/// bar's foot (`crate::ui::bar`'s suite).
+/// dropup posts — the workspace's among them — and the name is the
+/// switcher's.
 #[test]
 fn the_selectors_are_tagged_links() {
     let harness = crate::snapshot::seat(selecting(), 1400.0, 900.0);
     for (label, op) in [
+        ("home", crate::verbs::WORKSPACES.word),
+        ("server", crate::verbs::PROVIDERS.word),
         ("housevendor", crate::verbs::PROVIDERS.word),
         ("house-model-1", crate::verbs::MODELS.word),
+        ("options", crate::verbs::PROVIDERS.word),
         ("effort medium", crate::verbs::PROVIDERS.word),
     ] {
         let node = harness
@@ -171,6 +177,14 @@ fn ctrl_o_opens_the_model_s_dropup_where_a_workspace_is_aimed() {
     let mut nowhere = Model::default();
     ctrl_o(&mut nowhere);
     assert!(nowhere.dropup.is_none());
+    // **With no chat selected there is nothing for the list to be about**,
+    // and the notice says so.
+    let mut unselected = selecting();
+    unselected.conversation = None;
+    unselected.drop_up(Selector::Model);
+    assert!(unselected.dropup.is_none());
+    let said = crate::ui::Notice::Said(crate::ui::status::NO_CHAT.to_owned());
+    assert_eq!(unselected.notice, Some(said));
 }
 
 /// **A notice's slash words are doors beside it** (bl-7a77): each menu row the
@@ -191,7 +205,10 @@ fn a_refusal_carries_the_doors_it_names() {
         assert!(matches!(run.door, Some(Door::Row(row)) if run.text.ends_with(row.word)));
         assert_eq!(run.ink, crate::ui::theme::BRAND);
     }
-    let texts: Vec<String> = runs(&model).0.into_iter().map(|run| run.text).collect();
+    let texts: Vec<String> = crate::ui::status::diagnostics::diagnostics(&model)
+        .into_iter()
+        .map(|run| run.text)
+        .collect();
     assert!(texts.contains(&"/login".to_owned()), "{texts:?}");
     model.notice = None;
     assert!(crate::ui::status::diagnostics::doors(&model).is_empty());
@@ -247,10 +264,11 @@ fn every_selector_has_its_own_sentence() {
         Selector::Model,
         Selector::Effort,
         Selector::Priority,
+        Selector::More,
     ]
     .into_iter()
     .map(super::super::selectors::help)
     .collect();
-    assert_eq!(said.len(), 6, "{said:?}");
+    assert_eq!(said.len(), 7, "{said:?}");
     assert!(said.iter().all(|s| !s.is_empty()));
 }

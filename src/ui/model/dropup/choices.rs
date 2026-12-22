@@ -49,14 +49,31 @@ impl Model {
                     pick: Pick::Effort(level),
                 })
                 .collect(),
+            // **The options are the per-call ones** — today the priority
+            // lane alone, which the glass calls `fast`.
             Selector::Priority => [true, false]
                 .into_iter()
                 .map(|on| Choice {
-                    text: lane(on).to_owned(),
+                    text: format!("{} {}", crate::ui::model::chat::FAST, lane(on)),
                     current: worker.is_some_and(|w| w.priority == on),
                     pick: Pick::Priority(on),
                 })
                 .collect(),
+            // **Every one of the five, said whole**, each opening its own
+            // list — where the line had no room to stand them side by side.
+            Selector::More => {
+                let chat = self.chat_settings().unwrap_or_default();
+                chat.selectors()
+                    .into_iter()
+                    .map(|selector| Choice {
+                        text: chat
+                            .said(selector)
+                            .unwrap_or_else(|| selector.name().to_owned()),
+                        current: false,
+                        pick: Pick::Open(selector),
+                    })
+                    .collect()
+            }
         }
     }
 

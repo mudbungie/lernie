@@ -36,19 +36,6 @@ fn line(ui: &mut egui::Ui, said: &str, ink: egui::Color32) {
     ui.add(egui::Label::new(egui::RichText::new(said).color(ink)).wrap());
 }
 
-/// The model that last answered on the transcript, where one did.
-fn answered_by(model: &Model) -> Option<String> {
-    model
-        .transcript
-        .entries
-        .iter()
-        .rev()
-        .find_map(|entry| match &entry.kind {
-            crate::reply::transcript::EntryKind::Model { model_id, .. } => Some(model_id.clone()),
-            _ => None,
-        })
-}
-
 /// **The conversation's card**: its name, where it is, what answered and what
 /// it cost, and where it hangs.
 pub fn conversation(ui: &mut egui::Ui, model: &Model, id: &str) {
@@ -62,7 +49,7 @@ pub fn conversation(ui: &mut egui::Ui, model: &Model, id: &str) {
             line(ui, &model.place(aim), theme::INK_WEAK);
         }
         let mut cost = Vec::new();
-        if let Some(model_id) = answered_by(model) {
+        if let Some(model_id) = model.answered_by() {
             cost.push(model_id);
         }
         if let Some(agent) = model.agent() {

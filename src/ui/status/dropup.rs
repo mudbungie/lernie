@@ -1,21 +1,26 @@
-//! **A selector's dropup** (DESIGN §4.42, item 11; §4.48 item 4): the list a
-//! click on a pill in the box or a status-bar segment opens, standing over
-//! it and opening upward. The
-//! workspace's stands over the bar's foot instead (§4.44), on a layer of its
-//! own laid by `crate::ui::bar` — the same box over a different span.
+//! **A selector's dropup** (DESIGN §4.42, item 11; §4.48 item 4; bl-0baf):
+//! the list a click on a status-bar selector opens, standing over it and
+//! opening upward.
 //!
-//! It is the overlay's frame over a span of the pane rather than across it
+//! It is the overlay's frame over a span of the window rather than across it
 //! (`crate::ui::overlay::float_at`), **laid on a foreground layer whose foot
-//! is the top edge of what it opens from** (§4.45 item 3): a pill's list
-//! floats over the transcript's foot, a status-bar segment's over the box,
-//! as the workspace's floats over the bar's rows — and only while it stands. It is a
-//! child region and not an `egui::Area`, for the overlay's own reason: a
-//! fresh area paints nothing on its first frame. It lists what
-//! [`Model::choices`] holds at once, ↑↓ walk it, Enter or a click picks, Esc
-//! or a click anywhere else closes it — and it stands down with the rule
-//! under an overlay and under the completion menu.
+//! is the status bar's top edge** (§4.45 item 3), so a list floats over the
+//! box and the pane's rows — and only while it stands. It is a child region
+//! and not an `egui::Area`, for the overlay's own reason: a fresh area
+//! paints nothing on its first frame. It lists what [`Model::choices`] holds
+//! at once, ↑↓ walk it, Enter or a click picks, Esc or a click anywhere else
+//! closes it — and it stands down with the rule under an overlay and under
+//! the completion menu.
+//!
+//! **Beside each workspace stands a gear** ([`GEAR_HELP`]): the door to that
+//! workspace's settings, a seat of its own so its click is never the row's.
+//!
+//! **A list of the chat's five stands down where the server takes no pick
+//! for one chat** (`crate::ui::model::chat`): its rows in weak ink, one
+//! sentence under them saying why ([`NEEDS`]), and under that the door to
+//! where the workspace's roles are set ([`ROLES`]).
 
-use crate::ui::{Model, Pick, Selector, theme};
+use crate::ui::{Choice, Model, Pick, Selector, theme};
 
 /// Where the open selector's segment stood this frame — a view fact, held
 /// where view facts are.
@@ -27,14 +32,22 @@ const TOGGLED: &str = "the pass a selector was clicked on";
 const LAYER: &str = "a selector's dropup over the box";
 /// The box's own name.
 pub const NAME: &str = "a selector's dropup";
-/// What the list says under the rows while it has none.
-pub const NOTHING: &str = "nothing heard yet";
 /// The keys, said once over the rows.
 pub const HINT: &str = "arrows walk · Enter picks · Esc closes";
 /// What a dropup's row does.
 pub const PICK_HELP: &str = "sets the selector to this and closes the list";
 /// What marks the row in force.
 const CURRENT: &str = theme::glyph::CALL;
+/// What the gear beside a workspace does.
+pub const GEAR_HELP: &str =
+    "aims the window at this workspace and opens its settings: roles, providers, config, clients";
+pub use crate::ui::model::chat::NEEDS;
+/// What the list says under the hint while it has no row.
+pub const NOTHING: &str = "nothing heard yet";
+/// The door under every list of the chat's five, and what it does.
+pub const ROLES: &str = "workspace roles…";
+pub const ROLES_HELP: &str = "opens the page where this workspace's roles are set: \
+                              what each runs on, and how hard it thinks";
 
 /// **Record where `selector`'s segment stood**, where its list is open.
 pub fn anchor(ui: &egui::Ui, model: &Model, selector: Selector, rect: egui::Rect) {
@@ -55,21 +68,21 @@ pub fn toggle(ui: &egui::Ui, model: &mut Model, selector: Selector) {
     ui.data_mut(|d| d.insert_temp(egui::Id::new(TOGGLED), pass));
 }
 
-/// **The ops a row's pick spends**: the aim reads the workspace's conversations,
-/// a machine opens its providers, a provider its model list, and the rest are the tuning writes.
+/// **The ops a row's pick spends**: the aim reads the workspace's
+/// conversations, a machine opens its providers and a provider its model
+/// list. A chat's own setting spends none — the server takes none yet
+/// (`crate::ui::model::chat`).
 fn ops(pick: &Pick) -> &'static [&'static str] {
     use crate::verbs;
     match pick {
         Pick::Workspace(_) => &[verbs::CONVERSATIONS.word],
         Pick::Found(_) => &[verbs::PREPARE, verbs::PROMPT],
-        // A door on this box: nothing crosses the wire.
-        Pick::Manage => &[],
-        // A machine opens its providers, which posts their read again.
-        Pick::Machine(_) => &[verbs::PROVIDERS.word],
+        // A machine opens its providers, which posts their read again —
+        // as one of the five opened off the list that folds them does.
+        Pick::Machine(_) | Pick::Open(_) => &[verbs::PROVIDERS.word],
         Pick::Provider(_) => &[verbs::MODELS.word],
-        Pick::Model(_) => &[verbs::MODEL.word],
-        Pick::Effort(_) => &[verbs::EFFORT],
-        Pick::Priority(_) => &[verbs::PRIORITY],
+        // A door on this box, or a pick the server does not take.
+        Pick::Manage | Pick::Model(_) | Pick::Effort(_) | Pick::Priority(_) => &[],
     }
 }
 
@@ -100,17 +113,12 @@ pub fn keys(ctx: &egui::Context, model: &mut Model) {
     }
 }
 
-/// **Paint the open list over its segment, its foot on `foot`** — the box's
-/// top edge for a pill, the status bar's for the bar's selectors — on a
-/// layer above the column `ui` is: every selector's list but the
-/// workspace's, which stands at the bar's foot (`crate::ui::bar`). The room
-/// is the window's width from the column's top down to `foot`, because the
-/// status bar runs under the bar too (§4.48 item 1) and a list over its
-/// provider stands where the provider does.
+/// **Paint the open list over its selector, its foot on `foot`** — the
+/// status bar's top edge — on a layer above the column `ui` is. The room is
+/// the window's width from the column's top down to `foot`, because the
+/// status bar runs under the bar too (§4.48 item 1) and a list over the
+/// workspace stands where the workspace does.
 pub fn render(ui: &egui::Ui, model: &mut Model, foot: f32) {
-    if footed(model) {
-        return;
-    }
     let (column, window) = (ui.max_rect(), ui.ctx().screen_rect());
     let room = egui::Rect::from_min_max(
         egui::pos2(window.left(), column.top()),
@@ -127,18 +135,45 @@ pub fn render(ui: &egui::Ui, model: &mut Model, foot: f32) {
     stand(&mut ui, model);
 }
 
-/// Whether the open list is the workspace's, which the bar's foot lays.
-pub fn footed(model: &Model) -> bool {
-    model
-        .dropup
-        .as_ref()
-        .is_some_and(|open| open.selector == Selector::Workspace)
+/// The height `said` takes wrapped to `wide` at the rule's size.
+fn tall(ui: &egui::Ui, said: &str, wide: f32) -> f32 {
+    let font = egui::TextStyle::Small.resolve(ui.style());
+    ui.fonts(|fonts| {
+        fonts
+            .layout(said.to_owned(), font, theme::INK_WEAK, wide)
+            .size()
+            .y
+    })
+}
+
+/// **One row, and the gear beside it where it is a workspace's**, answering
+/// which was clicked: the row, or its gear.
+fn row(ui: &mut egui::Ui, choice: &Choice, ink: egui::Color32, chosen: bool) -> (bool, bool) {
+    let text = if choice.current {
+        format!("{CURRENT} {}", choice.text)
+    } else {
+        choice.text.clone()
+    };
+    let size = egui::vec2(ui.available_width(), theme::ROW);
+    let layout = egui::Layout::right_to_left(egui::Align::Center);
+    ui.allocate_ui_with_layout(size, layout, |ui| {
+        let gear = matches!(choice.pick, Pick::Workspace(_))
+            && theme::paint::tab(ui, theme::glyph::GEAR, theme::INK_WEAK, GEAR_HELP).clicked();
+        let seat = theme::paint::row(ui, &text, ink, None, chosen, 0.0, PICK_HELP);
+        crate::ui::act::tag(&seat, ops(&choice.pick));
+        (seat.clicked(), gear)
+    })
+    .inner
 }
 
 /// **Paint the open list at the bottom of `ui` over its anchor**, and take
-/// a click on a row or anywhere else.
+/// a click on a row, on a gear, or anywhere else.
 pub fn stand(ui: &mut egui::Ui, model: &mut Model) {
-    let Some(cursor) = model.dropup.as_ref().map(|open| open.cursor) else {
+    let Some((cursor, selector)) = model
+        .dropup
+        .as_ref()
+        .map(|open| (open.cursor, open.selector))
+    else {
         return;
     };
     if model.covered() || crate::ui::slash::parsed(&model.draft).is_some() {
@@ -146,21 +181,24 @@ pub fn stand(ui: &mut egui::Ui, model: &mut Model) {
         return;
     }
     let choices = model.choices();
+    // **One of the chat's five stands down** where the server takes no pick
+    // for one chat: its rows in weak ink, and the sentence under them.
+    let down = selector.of_chat() && !model.chat_settings().is_some_and(|chat| chat.choosable);
     let room = ui.max_rect();
     let air = 2.0 * theme::space::S;
-    let words = |text: &str| super::width(ui, text) + air;
     // **As wide as its longest row, capped at the pane** (bl-8d6d): each row
     // measured as the row paints it, at the body size — measured at the
     // rule's small size it came out short, and a long model id was cut with
-    // `…` at a desk width with room to spare — plus the bar a list taller
-    // than the box scrolls with.
+    // `…` at a desk width with room to spare — plus the gear, and the bar a
+    // list taller than the box scrolls with.
     let bar = ui.spacing().scroll.bar_width + ui.spacing().scroll.bar_inner_margin;
+    let gear = theme::paint::row_width(ui, theme::glyph::GEAR);
     let wide = choices
         .iter()
         .map(|choice| {
-            theme::paint::row_width(ui, &format!("{CURRENT} {}", choice.text)) + air + bar
+            theme::paint::row_width(ui, &format!("{CURRENT} {}", choice.text)) + air + bar + gear
         })
-        .fold(words(HINT), f32::max)
+        .fold(super::width(ui, HINT) + air, f32::max)
         .min(room.width() - 2.0 * theme::space::L);
     let anchor = ui.data(|d| d.get_temp::<egui::Rect>(egui::Id::new(ANCHOR)));
     let left = anchor
@@ -169,26 +207,47 @@ pub fn stand(ui: &mut egui::Ui, model: &mut Model) {
         .max(room.left() + theme::space::L);
     let line = theme::ROW + ui.spacing().item_spacing.y;
     let lines = std::iter::repeat_n(line, choices.len().max(1) + 1).sum::<f32>();
-    let mut picked = None;
+    let said = if down {
+        tall(ui, NEEDS, wide - air) + line
+    } else {
+        0.0
+    };
+    let (mut picked, mut geared, mut roles) = (None, None, false);
     let span = egui::Rangef::new(left, left + wide);
-    let stood = crate::ui::overlay::float_at(ui, NAME, span, lines + air, |ui| {
+    let stood = crate::ui::overlay::float_at(ui, NAME, span, lines + said + air, |ui| {
         ui.label(egui::RichText::new(HINT).small().color(theme::INK_WEAK));
         for (at, choice) in choices.iter().enumerate() {
-            let text = if choice.current {
-                format!("{CURRENT} {}", choice.text)
+            // **A door stays a door**: the rows that would set one chat's
+            // setting stand down, the ones that open something do not.
+            let door = matches!(choice.pick, Pick::Open(_));
+            let ink = if down && !door {
+                theme::INK_WEAK
             } else {
-                choice.text.clone()
+                theme::INK
             };
-            let seat = theme::paint::row(ui, &text, theme::INK, None, at == cursor, 0.0, PICK_HELP);
-            crate::ui::act::tag(&seat, ops(&choice.pick));
-            if seat.clicked() {
-                picked = Some(at);
-            }
+            let (row, gear) = row(ui, choice, ink, at == cursor);
+            picked = row.then_some(at).or(picked);
+            geared = gear.then_some(at).or(geared);
         }
         if choices.is_empty() {
             theme::paint::empty(ui, NOTHING);
         }
+        if down {
+            let words = egui::RichText::new(NEEDS).small().color(theme::INK_WEAK);
+            ui.add(egui::Label::new(words).wrap());
+            let door = theme::paint::link(ui, ROLES, theme::INK, ROLES_HELP);
+            crate::ui::act::tag(&door, &[crate::verbs::ROLES.word]);
+            roles = door.clicked();
+        }
     });
+    if roles {
+        model.roles_from_dropup();
+        return;
+    }
+    if let Some(at) = geared {
+        model.settings_of(at);
+        return;
+    }
     if let Some(at) = picked {
         model.pick(at);
         return;

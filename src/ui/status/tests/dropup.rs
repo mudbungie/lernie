@@ -23,7 +23,7 @@ fn wears(
     glyph: &str,
     ink: egui::Color32,
 ) -> bool {
-    let run = &crate::ui::status::runs(model).0[1];
+    let run = &crate::ui::status::selectors::chat(model, false)[1];
     let door = format!("{} {glyph}", run.text);
     run.mark == Some((glyph, ink)) && seen.iter().any(|seen| seen.text == door)
 }
@@ -62,16 +62,26 @@ fn the_cached_list_stands_under_the_reload_until_the_answer_lands() {
     let texts: Vec<&str> = seen.iter().map(|run| run.text.as_str()).collect();
     assert!(texts.contains(&"• housevendor"), "{texts:?}");
     assert!(!texts.contains(&"othervendor"), "{texts:?}");
+    // **Under every list of the five stands why a pick sets nothing, and
+    // the door to where the workspace's roles are set** (bl-0baf).
+    let said: String = texts.join(" ");
+    assert!(said.contains("choosing"), "{texts:?}");
+    assert!(texts.contains(&super::super::dropup::ROLES), "{texts:?}");
     model.roles = None;
     let seen = glass(&window, &mut model);
     assert!(
         seen.iter()
             .any(|run| run.text == super::super::dropup::NOTHING)
     );
+    let mut body = |ctx: &egui::Context| crate::ui::render(ctx, &mut model);
+    crate::test_support::window::click(&window, super::super::dropup::ROLES, &mut body);
+    assert_eq!(model.dropup, None);
+    assert_eq!(model.page(), Some(crate::ui::Page::Roles));
 }
 
-/// **↑↓ walk, Enter picks**, and the pick is the role tuning's own envelope
-/// for the worker — the prompt neither sends nor takes the keys.
+/// **↑↓ walk, Enter picks** — and a pick of one chat's setting writes
+/// nothing to the workspace's role (bl-0baf): no act is posted and the notice
+/// says why. The prompt neither sends nor takes the keys.
 #[test]
 fn the_keys_walk_and_pick() {
     let window = Window::new();
@@ -87,40 +97,42 @@ fn the_keys_walk_and_pick() {
     ] {
         window.frame(vec![press(key)], |ctx| crate::ui::render(ctx, &mut model));
     }
-    let high = crate::verbs::effort(
-        "home".to_owned(),
-        "worker".to_owned(),
-        Some("high".to_owned()),
-    );
-    assert_eq!(model.outbox.last().map(|p| p.envelope.clone()), Some(high));
+    let posted: Vec<_> = model.outbox.iter().map(|p| p.envelope.clone()).collect();
+    assert_eq!(posted, vec![crate::verbs::providers("home".to_owned())]);
+    let said = model.notice.as_ref().map(crate::ui::Notice::line);
+    let said = said.unwrap_or_default();
+    assert!(said.starts_with("effort high was not set"), "{said}");
+    assert!(said.ends_with(super::super::dropup::NEEDS), "{said}");
     assert!(model.dropup.is_none());
     assert_eq!(model.draft, "half a thought", "the box sent nothing");
 }
 
-/// **A click on a row picks it**, and the row wears the op it spends.
+/// **A click on a row picks it**, and the row wears the op it spends: a
+/// provider's row the models read it opens on, a chat's own setting none.
 #[test]
 fn a_click_on_a_row_picks_it() {
     let window = Window::new();
     let mut model = selecting();
-    click_rule(&window, &mut model, &dropped("priority off"));
+    click_rule(&window, &mut model, &dropped("options"));
     let mut body = |ctx: &egui::Context| crate::ui::render(ctx, &mut model);
-    crate::test_support::window::click(&window, "on", &mut body);
-    let on = crate::verbs::priority("home".to_owned(), "worker".to_owned(), true);
-    assert_eq!(model.outbox.last().map(|p| p.envelope.clone()), Some(on));
+    crate::test_support::window::click(&window, "fast on", &mut body);
+    let said = model.notice.as_ref().map(crate::ui::Notice::line);
+    assert!(said.is_some_and(|said| said.starts_with("fast on was not set")));
+    assert!(model.dropup.is_none());
     let harness = crate::snapshot::seat(
         {
             let mut open = selecting();
-            open.drop_up(Selector::Model);
+            open.drop_up(Selector::Provider);
             open
         },
         1400.0,
         900.0,
     );
     let row = harness
-        .query_all_by_label("house-model-2")
+        .query_all_by_label("othervendor")
         .next()
         .expect("the row is on the glass");
-    let token = format!("{}{}", crate::ui::act::PREFIX, crate::verbs::MODEL.word);
+    let token = format!("{}{}", crate::ui::act::PREFIX, crate::verbs::MODELS.word);
     assert_eq!(row.author_id(), Some(token.as_str()));
 }
 
@@ -213,17 +225,16 @@ fn a_long_model_id_stands_whole_at_the_desk() {
     assert_eq!(row.text, long, "cut: {:?}", row.text);
 }
 
-/// **A list opens upward from where its door stands** (DESIGN §4.48 item
-/// 4), at the desk and at the phone: the model pill's from the box's top
-/// edge, its rows over the transcript's foot and none over the box; the
-/// priority's from the status bar's top edge, its rows over the box. The
-/// keys' hint stands over the rows in both.
+/// **A list opens upward from the status bar's top edge** (DESIGN §4.48
+/// item 4), at the desk and at the phone — where its door has folded into
+/// `more` and the list stands over that: its rows over the box and none
+/// under the bar's top. The keys' hint stands over the rows.
 #[test]
 fn a_list_stands_on_the_edge_it_opens_from() {
     for (w, h) in [(1400.0, 900.0), (400.0, 800.0)] {
-        for (selector, rows, boxed) in [
-            (Selector::Model, ["• house-model-1", "house-model-2"], true),
-            (Selector::Priority, ["• off", "on"], false),
+        for (selector, rows) in [
+            (Selector::Model, ["• house-model-1", "house-model-2"]),
+            (Selector::Priority, ["• fast off", "fast on"]),
         ] {
             let mut model = selecting();
             model.drop_up(selector);
@@ -237,9 +248,7 @@ fn a_list_stands_on_the_edge_it_opens_from() {
                     .max_by(|a, b| a.min.y.total_cmp(&b.min.y))
             };
             let at = format!("{selector:?} at {w}");
-            let rule = lowest(&|run| run.text == crate::ui::status::LEAD).expect("the bar");
-            let prompt = lowest(&|run| run.text == theme::glyph::PROMPT && run.ink == theme::BRAND)
-                .expect("the box");
+            let rule = lowest(&|run| run.text == crate::cli::version()).expect("the bar");
             let laid: Vec<_> = seen
                 .iter()
                 .filter(|run| rows.contains(&run.text.as_str()))
@@ -248,11 +257,12 @@ fn a_list_stands_on_the_edge_it_opens_from() {
             assert_eq!(laid.len(), 2, "{at}: both rows are on the glass: {seen:?}");
             let foot = laid.iter().map(|row| row.max.y).fold(0.0, f32::max);
             assert!(foot <= rule.min.y + 1.0, "{at}: the rows are above the bar");
-            assert_eq!(
-                foot <= prompt.min.y + 1.0,
-                boxed,
-                "{at}: {foot} vs {prompt:?}"
+            let door = lowest(&|run| run.text == super::super::dropup::ROLES).expect("the door");
+            assert!(
+                door.max.y <= rule.min.y + 1.0,
+                "{at}: the door is above the bar"
             );
+            assert!(door.min.y >= foot - 1.0, "{at}: the door is under the rows");
             let hint = lowest(&|run| run.text == super::super::dropup::HINT).expect("the hint");
             assert!(
                 hint.max.y <= laid[0].min.y + 1.0,

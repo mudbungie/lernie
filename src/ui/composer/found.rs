@@ -28,23 +28,22 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) {
     // **The start's two tokens**: the founding IS a start, whose `prepare`
     // happens to name a workspace nobody has made yet.
     let ops: &[&str] = &[crate::verbs::PREPARE, crate::verbs::PROMPT];
-    let send = super::pills::Send {
+    let send = super::trail::Send {
         live: !model.draft.trim().is_empty(),
         help: SEND_HELP,
         ops,
     };
-    let trail = super::pills::Trail::new(ui, model, false, (!slashed).then_some(send));
+    let trail = super::trail::Trail((!slashed).then_some(send));
     let reserve = trail.width(ui);
-    let mut clicks = super::pills::Clicks::default();
+    let mut pressed = false;
     let entry = crate::ui::theme::paint::prompt(
         ui,
         egui::Id::new(crate::ui::keys::BOX_ID),
         &mut model.draft,
         HINT,
         BOX_HELP,
-        (reserve, |ui: &mut egui::Ui| trail.paint(ui, &mut clicks)),
+        (reserve, |ui: &mut egui::Ui| pressed = trail.paint(ui)),
     );
-    let pressed = clicks.sent;
     crate::ui::act::tag(&entry, ops);
     if wanted {
         entry.request_focus();

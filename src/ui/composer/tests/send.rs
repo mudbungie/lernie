@@ -64,12 +64,11 @@ fn an_empty_box_sends_nothing_and_a_slash_line_has_no_door() {
     assert_eq!(door(&window, &mut body), None);
 }
 
-/// **Every control stays inside the box however narrow it is**: beside the
-/// field at the desk; at a width too narrow for that, on a line of their own
-/// under it, the next starting a line where one would run past the edge.
+/// **The send door stays inside the box, beside the field, at every
+/// width.**
 #[test]
 fn the_trailing_end_stays_inside_the_box_at_every_width() {
-    for wide in [900.0, 300.0, 130.0] {
+    for wide in [900.0, 300.0, 200.0] {
         let mut model = crate::test_support::window::selecting();
         let window = Window::sized(1000.0, 400.0);
         let mut body = |ctx: &egui::Context| {
@@ -101,13 +100,6 @@ fn the_trailing_end_stays_inside_the_box_at_every_width() {
             .find(|run| run.ink == theme::GROUND)
             .expect("the door");
         let beside = (door.laid.center().y - field.laid.center().y).abs() < theme::ROW;
-        assert_eq!(beside, wide > 500.0, "{wide}: {door:?} vs {field:?}");
-        let pills: Vec<f32> = seen
-            .iter()
-            .filter(|run| run.text.ends_with(theme::glyph::DROP))
-            .map(|run| run.laid.min.y)
-            .collect();
-        assert_eq!(pills.len(), 2, "{wide}: {seen:?}");
-        assert_eq!(pills[0] < pills[1], wide < 200.0, "{wide}: {pills:?}");
+        assert!(beside, "{wide}: {door:?} vs {field:?}");
     }
 }

@@ -16,8 +16,6 @@ mod columns;
 mod drag;
 /// The edge's ease between its two widths.
 mod ease;
-/// The workspace at the foot, and its list.
-mod foot;
 /// The head's two doors, at the heading size with air inside the seat, and
 /// what the pin holds.
 mod head;
@@ -58,12 +56,12 @@ pub(super) fn step(
 
 /// The runs the bar put on the glass: everything left of its open edge and
 /// above the status bar, which runs under it (DESIGN §4.48 item 1) and
-/// whose line opens with its lead.
+/// whose line ends in the version.
 pub(super) fn bar(output: &egui::FullOutput) -> Vec<Seen> {
     let seen = seen_of(output);
     let floor = seen
         .iter()
-        .filter(|run| run.text == crate::ui::status::LEAD)
+        .filter(|run| run.text == crate::cli::version())
         .map(|run| run.laid.min.y)
         .reduce(f32::max)
         .unwrap_or(f32::INFINITY);

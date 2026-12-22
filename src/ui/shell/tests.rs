@@ -6,7 +6,7 @@ use crate::test_support::window::{painted, queued, seated};
 use crate::ui::theme;
 
 /// The rule's one run no other pane paints: the provider selector's door.
-const RULE: &str = crate::ui::status::selectors::NO_PROVIDER;
+const RULE: &str = "provider ⏶";
 
 /// **The window is the transcript, the rule and the prompt**, and no heading
 /// names a column: there is one.
@@ -111,16 +111,12 @@ fn shape(
         runs.max_by(|a, b| a.laid.min.y.total_cmp(&b.laid.min.y))
             .map(|run| run.laid)
     };
-    let rule = lowest(
-        &mut seen
-            .iter()
-            .filter(|run| run.text == crate::ui::status::LEAD),
-    )
-    .unwrap_or_else(|| panic!("{at}: the rule"));
-    // Its left lead is the leftmost lead on that line: the column's edge.
+    let rule = lowest(&mut seen.iter().filter(|run| run.text == crate::cli::version()))
+        .unwrap_or_else(|| panic!("{at}: the rule"));
+    // The box's prompt stands at the column's left edge.
     let left = seen
         .iter()
-        .filter(|run| run.text == crate::ui::status::LEAD && run.laid.min.y >= rule.min.y - 1.0)
+        .filter(|run| run.text == theme::glyph::PROMPT && run.ink == theme::BRAND)
         .map(|run| run.laid.min.x)
         .fold(rule.min.x, f32::min);
     // The column is every run right of the bar, whose foot shares the bottom.

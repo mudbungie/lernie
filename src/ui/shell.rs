@@ -23,7 +23,7 @@
 //! its panes floating whatever the mode.
 //!
 //! **The Tab order is the laying order**: the status bar's doors, the bar,
-//! the dock, the box — its field, its pills, its send door — then the
+//! the dock, the box — its field, its send door — then the
 //! column. So a Shift+Tab off the box lands on the bar, and a Tab off
 //! the send door goes on up into the transcript (`crate::ui::keys`).
 //!
@@ -56,11 +56,14 @@ pub fn render(ctx: &egui::Context, model: &mut Model) {
     keys::handle(ctx, model);
     // **The status bar is laid first** (DESIGN §4.48 items 1 and 4), so it
     // takes the window's bottom edge across its whole width — under the bar
-    // as well as the column.
+    // as well as the column. **Its divider stands on the bar's right edge**
+    // (bl-0baf), so the bar says how wide it stands this frame before either
+    // is laid: the two move as one, with no frame between them.
     let covered = model.covered();
+    let edge = ctx.screen_rect().left() + bar::stands(ctx, model).1;
     let bar_top = (!covered).then(|| {
         egui::TopBottomPanel::bottom("status")
-            .show(ctx, |ui| status::render(ui, model))
+            .show(ctx, |ui| status::render(ui, model, edge))
             .response
             .rect
             .top()
@@ -74,7 +77,7 @@ pub fn render(ctx: &egui::Context, model: &mut Model) {
     // **Bottom panels stack upward in the order they are laid** (§4.45 item
     // 3): the dock stands on the status bar while anything runs, and the
     // box on those.
-    let box_top = (!covered).then(|| {
+    if !covered {
         // **The dock stands between the status bar and the box while
         // anything runs** (§4.42, item 9): one line, or a row apiece when
         // unfolded.
@@ -87,11 +90,7 @@ pub fn render(ctx: &egui::Context, model: &mut Model) {
                 )
                 .show(ctx, |ui| dock::render(ui, model, &running));
         }
-        let top = egui::TopBottomPanel::bottom("composer")
-            .show(ctx, |ui| composer::render(ui, model))
-            .response
-            .rect
-            .top();
+        egui::TopBottomPanel::bottom("composer").show(ctx, |ui| composer::render(ui, model));
         // **A deletion's confirmation stands on the box** (§4.44 item 1;
         // bl-e837): the question a trashcan asked.
         if let Some(id) = model.deleting.clone() {
@@ -102,8 +101,7 @@ pub fn render(ctx: &egui::Context, model: &mut Model) {
                 )
                 .show(ctx, |ui| bar::confirm::render(ui, model, &id));
         }
-        top
-    });
+    }
     egui::CentralPanel::default().show(ctx, |ui| {
         // **The head stands over the transcript** (§4.44, item 2): the mark
         // at the column's top right, the tabs wrapping to its left.
@@ -112,16 +110,10 @@ pub fn render(ctx: &egui::Context, model: &mut Model) {
         // **The menu floats over the box it completes** (§4.42, item 5): laid
         // last in the column, at its bottom, which is where the box begins.
         slash::menu(ui, model);
-        // **A selector's dropup opens upward from where it stands** (§4.48
-        // item 4): a pill's from the box's top edge, over the transcript's
-        // foot; the status bar's from the bar's top edge, over the box — on
-        // a layer of its own (§4.45, item 3).
-        let boxed = model
-            .dropup
-            .as_ref()
-            .is_some_and(|open| status::selectors::boxed(open.selector));
-        let edge = if boxed { box_top } else { bar_top };
-        status::dropup::render(ui, model, edge.unwrap_or(ui.max_rect().bottom()));
+        // **A selector's dropup opens upward from the status bar's top
+        // edge** (§4.48 item 4), over the box — on a layer of its own
+        // (§4.45, item 3).
+        status::dropup::render(ui, model, bar_top.unwrap_or(ui.max_rect().bottom()));
         // **Every other pane floats** (§4.42, item 6): painted last, over the
         // conversation it used to replace.
         overlay::stand(ui, model);

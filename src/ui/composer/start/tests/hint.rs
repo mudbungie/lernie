@@ -82,7 +82,9 @@ fn the_hint_names_the_provider_the_rule_shows() {
         providers: Some(Vec::new()),
         ..unselected()
     };
-    let (runs, _) = crate::ui::status::selectors::selectors(&model);
+    let mut chatting = model.clone();
+    chatting.conversation = Some("a chat".to_owned());
+    let runs = crate::ui::status::selectors::chat(&chatting, false);
     assert_eq!(runs[1].text, "anthropic");
     let lack = missing(&model).expect("the row is missing");
     assert!(lack.starts_with(&runs[1].text), "{lack}");

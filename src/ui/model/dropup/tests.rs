@@ -4,7 +4,7 @@
 use super::{Pick, Reload, Selector};
 use crate::reply::{Read, Reply};
 use crate::test_support::window::{own, selecting};
-use crate::ui::{Aim, Model};
+use crate::ui::Model;
 
 /// The envelope the last gesture composed.
 fn last(model: &Model) -> Option<serde_json::Value> {
@@ -34,7 +34,7 @@ fn each_list_is_the_held_rows_with_the_cursor_on_what_is_in_force() {
     assert_eq!(texts(&model), vec!["low", "medium", "high", "off"]);
     assert_eq!(model.dropup.as_ref().map(|open| open.cursor), Some(1));
     model.drop_up(Selector::Priority);
-    assert_eq!(texts(&model), vec!["on", "off"]);
+    assert_eq!(texts(&model), vec!["fast on", "fast off"]);
     assert_eq!(model.dropup.as_ref().map(|open| open.cursor), Some(1));
     model.walk_dropup(-5);
     assert_eq!(model.dropup.as_ref().map(|open| open.cursor), Some(0));
@@ -108,8 +108,16 @@ fn the_worker_s_model_is_listed_before_the_listing() {
 fn nothing_aimed_asks_nothing_of_a_workspace() {
     let mut model = Model::default();
     model.drop_up(Selector::Provider);
-    assert_eq!(model.dropup.as_ref().and_then(|open| open.reload), None);
+    assert_eq!(model.dropup, None, "and one of the chat's opens on a chat");
     assert!(model.outbox.is_empty());
+    let mut unaimed = crate::test_support::window::selecting();
+    unaimed.aim = None;
+    unaimed.outbox.clear();
+    unaimed.drop_up(Selector::Provider);
+    assert_eq!(unaimed.dropup.as_ref().map(|open| open.reload), Some(None));
+    assert!(unaimed.outbox.is_empty());
+    let named = std::hint::black_box(Selector::Workspace).name();
+    assert_eq!(named, "workspace");
     model.drop_up(Selector::Workspace);
     assert_eq!(
         model.dropup.as_ref().and_then(|open| open.reload),
@@ -144,93 +152,6 @@ fn the_answer_lands_on_the_list_that_asked() {
         model.dropup.as_ref().and_then(|open| open.reload),
         Some(Reload::Asked)
     );
-}
-
-/// **Each pick fires its door**: a workspace aims, a provider opens its models, a
-/// model binds the worker, effort and priority tune it.
-#[test]
-fn each_pick_fires_its_door() {
-    let mut model = selecting();
-    model.drop_up(Selector::Provider);
-    model.pick(1);
-    let open = model
-        .dropup
-        .clone()
-        .expect("the model list on the picked row");
-    assert_eq!(
-        (open.selector, open.provider.as_deref()),
-        (Selector::Model, Some("othervendor"))
-    );
-    let asked = crate::verbs::models("home".to_owned(), "othervendor".to_owned());
-    assert_eq!(last(&model), Some(asked));
-    model
-        .offers
-        .insert("othervendor".to_owned(), vec!["other-1".to_owned()]);
-    model.pick(0);
-    let bound = crate::verbs::model(
-        "home".to_owned(),
-        "worker".to_owned(),
-        "othervendor".to_owned(),
-        "other-1".to_owned(),
-    );
-    assert_eq!(last(&model), Some(bound));
-    model.drop_up(Selector::Priority);
-    model.pick(0);
-    assert_eq!(
-        last(&model),
-        Some(crate::verbs::priority(
-            "home".to_owned(),
-            "worker".to_owned(),
-            true
-        ))
-    );
-    model.drop_up(Selector::Effort);
-    model.pick(3);
-    assert_eq!(
-        last(&model),
-        Some(crate::verbs::effort(
-            "home".to_owned(),
-            "worker".to_owned(),
-            None
-        ))
-    );
-    model.drop_up(Selector::Workspace);
-    model.pick(9);
-    assert!(
-        model.dropup.is_some(),
-        "a row that is not there picks nothing"
-    );
-    model.dropup = Some(super::Dropup {
-        selector: Selector::Model,
-        provider: None,
-        machine: None,
-        cursor: 0,
-        reload: None,
-    });
-    model
-        .offers
-        .insert(String::new(), vec!["orphan".to_owned()]);
-    let before = model.outbox.len();
-    model.pick(0);
-    assert_eq!(
-        model.outbox.len(),
-        before,
-        "a model on no provider binds nothing"
-    );
-    model.conversation = None;
-    model.drop_up(Selector::Workspace);
-    model.pick(0);
-    assert_eq!(
-        model.aim,
-        Some(Aim {
-            channel: own().channel.name,
-            address: "home".to_owned()
-        })
-    );
-    assert!(matches!(
-        Pick::Workspace(model.aim.clone().unwrap_or_else(|| unreachable!())),
-        Pick::Workspace(_)
-    ));
 }
 
 /// **A refusal of the read the list posted puts its reload down**; a refusal

@@ -73,10 +73,11 @@ fn the_table_is_parted_by_machine() {
 }
 
 /// **Picking a machine opens its providers and writes nothing**; picking one
-/// opens its models under the qualified name; the model is the one write, and
-/// it carries the qualified name.
+/// opens its models under the qualified name; and the model, which is one
+/// chat's own, goes to the seam that knows its wire — no write to the
+/// workspace's role (bl-0baf).
 #[test]
-fn a_machine_opens_its_providers_and_only_a_model_writes() {
+fn a_machine_opens_its_providers_and_nothing_writes_the_role() {
     let mut model = fleet();
     model.drop_up(Selector::Machine);
     let before = model.outbox.len();
@@ -110,13 +111,14 @@ fn a_machine_opens_its_providers_and_only_a_model_writes() {
     model.pick(0);
     assert_eq!(
         model.outbox.last().map(|posted| posted.envelope.clone()),
-        Some(crate::verbs::model(
+        Some(crate::verbs::models(
             "home".to_owned(),
-            "worker".to_owned(),
-            "farvendor@attic".to_owned(),
-            "far-1".to_owned(),
-        ))
+            "farvendor@attic".to_owned()
+        )),
+        "the listing's read is the last thing posted"
     );
+    let said = model.notice.as_ref().map(crate::ui::Notice::line);
+    assert!(said.is_some_and(|said| said.starts_with("far-1 was not set")));
 }
 
 /// **A worker on a machine's row opens on that machine**, and its machine

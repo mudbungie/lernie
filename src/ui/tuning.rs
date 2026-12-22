@@ -44,9 +44,9 @@ use crate::ui::{Model, theme};
 
 /// **The word typed after the slash** that opens it (`crate::ui::slash`).
 pub const WORD: &str = "roles";
-/// **The word that changes the worker's model** (bl-4e55; the baseline's
-/// Ctrl+O): since bl-d74b it opens the model pill's dropup rather than this
-/// pane (`crate::ui::status::dropup`), and the chord fires it.
+/// **The word that opens the selected chat's model list** (bl-4e55; the
+/// baseline's Ctrl+O): since bl-d74b the status bar's dropup rather than
+/// this pane (`crate::ui::status::dropup`), and the chord fires it.
 pub const MODEL: &str = "model";
 /// What it says for a workspace nobody has been answered about yet.
 pub const NOT_ANSWERED: &str = "waiting for the server's answer";

@@ -107,9 +107,10 @@ fn the_caret_comes_back_to_the_box() {
 }
 
 /// **The bar's controls come first in the Tab order** (DESIGN §4.44): it is
-/// painted before every other panel — its foot, its pin, its `+ new` and the
-/// one conversation's row — so a walk from nothing held crosses them first.
-const BAR: usize = 4;
+/// painted before every other panel but the status bar, which stands down
+/// under the switcher — its pin, its `+ new` and the one conversation's row
+/// — so a walk from nothing held crosses them first.
+const BAR: usize = 3;
 /// **The column's head is laid after the box** (§4.44 item 2; bl-036a), so
 /// the first Tab from the caret lands on its mark, the second on the mode's
 /// door beside it (§4.48 item 8), the third on the conversation's pane's
@@ -190,17 +191,18 @@ fn a_tab_reaches_new_and_space_on_it_begins_a_conversation() {
     );
 }
 
-/// **A Tab off the box lands on its model pill, ringed** (bl-8e3e), and
-/// Enter or Space there opens its dropup. The Tab order is the laying order,
-/// and the pills are laid after the field inside the box (DESIGN §4.48 item
-/// 4; `crate::ui::composer::pills`): so the walk on from the field is the
-/// box's trailing end read left to right — the model first.
+/// **A Tab round to the status bar lands on a ringed door** (bl-8e3e), and
+/// Enter or Space there opens its dropup. The Tab order is the laying order:
+/// the box's send door and the column's head are laid after the field and
+/// the status bar first of all, so the walk on from the head rounds to the
+/// bar's first door — the workspace's.
 #[test]
-fn a_tab_lands_on_a_ringed_pill_that_enter_and_space_open() {
+fn a_tab_lands_on_a_ringed_door_that_enter_and_space_open() {
     for key in [egui::Key::Enter, egui::Key::Space] {
         let mut model = crate::test_support::window::selecting();
         let tab = || vec![press(egui::Key::Tab)];
-        let (rings, _) = ringed_by(&mut model, vec![tab()]);
+        let tabs = || std::iter::repeat_with(tab).take(HEAD + 2);
+        let (rings, _) = ringed_by(&mut model, tabs().collect());
         assert_eq!(
             rings.len(),
             1,
@@ -208,12 +210,13 @@ fn a_tab_lands_on_a_ringed_pill_that_enter_and_space_open() {
         );
         let window = Window::new();
         let mut body = |ctx: &egui::Context| crate::ui::render(ctx, &mut model);
-        for events in [Vec::new(), tab(), vec![press(key)]] {
+        let frames = std::iter::once(Vec::new()).chain(tabs());
+        for events in frames.chain([vec![press(key)]]) {
             window.frame(events, &mut body);
         }
         assert_eq!(
             model.dropup.map(|open| open.selector),
-            Some(crate::ui::Selector::Model),
+            Some(crate::ui::Selector::Workspace),
             "{key:?} on the focused selector opens it"
         );
     }

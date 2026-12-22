@@ -144,12 +144,12 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model, aim: &Aim) {
     // from no widget at all. A walk over the accessibility tree can only ever
     // see the control that begins the pair, so both tokens ride it.
     let slashed = crate::ui::slash::parsed(&model.draft).is_some();
-    let send = super::pills::Send {
+    let send = super::trail::Send {
         live: !model.draft.trim().is_empty(),
         help: SEND_HELP,
         ops: OPS,
     };
-    let trail = super::pills::Trail::new(ui, model, true, (!slashed).then_some(send));
+    let trail = super::trail::Trail((!slashed).then_some(send));
     let reserve = trail.width(ui);
     let said = match missing(model) {
         Some(lack) => super::hint(ui, &lack, &DOORS, reserve),
@@ -160,16 +160,15 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model, aim: &Aim) {
             reserve,
         ),
     };
-    let mut clicks = super::pills::Clicks::default();
+    let mut pressed = false;
     let entry = crate::ui::theme::paint::prompt(
         ui,
         egui::Id::new(crate::ui::keys::BOX_ID),
         &mut model.draft,
         &said,
         START_HELP,
-        (reserve, |ui: &mut egui::Ui| trail.paint(ui, &mut clicks)),
+        (reserve, |ui: &mut egui::Ui| pressed = trail.paint(ui)),
     );
-    let pressed = super::pills::spend(ui, model, clicks);
     crate::ui::act::tag(&entry, OPS);
     // **The `+` on a server's row lands the caret here** (§4.39): the control
     // is on the other column and the box is this one, so what crosses between

@@ -9,8 +9,9 @@
 //! here is only the question of whether the refresh has come back, because
 //! that is what the mark on the segment says.
 //!
-//! **A pick is the door the role tuning fires for the worker role**, or the
-//! switcher's own aim for a workspace — never a second spelling of either.
+//! **A pick is the switcher's own aim for a workspace, or one chat's own
+//! setting** — the second through the one seam that knows its wire
+//! (`super::chat`; bl-0baf), never the workspace's role write.
 
 use super::{Aim, Model, Posted};
 use crate::reply::Reply;
@@ -20,7 +21,7 @@ use crate::reply::roles::RoleRow;
 pub const WORKER: &str = "worker";
 
 /// **One selector on the rule**, left to right.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Selector {
     Workspace,
     /// Where the provider runs: the server, or a machine registered in the
@@ -29,7 +30,12 @@ pub enum Selector {
     Provider,
     Model,
     Effort,
+    /// The chat's per-call options — the priority lane, which the glass
+    /// calls `fast`.
     Priority,
+    /// Every one of the chat's five in one list, where the line is too
+    /// short to stand them side by side.
+    More,
 }
 
 /// **Whether the refresh a dropup posted has been answered.**
@@ -74,6 +80,9 @@ pub enum Pick {
     Model(String),
     Effort(Option<String>),
     Priority(bool),
+    /// One of the chat's five, off the list that folds them
+    /// ([`Selector::More`]): it opens that selector's own list.
+    Open(Selector),
 }
 
 /// **One row of a dropup**: its words, whether it is what is in force, and
@@ -86,14 +95,30 @@ pub struct Choice {
 }
 
 impl Selector {
+    /// **What the selector is called** where it has no value to say.
+    pub(crate) const fn name(self) -> &'static str {
+        match self {
+            Self::Workspace => "workspace",
+            Self::Machine => "machine",
+            Self::Provider => "provider",
+            Self::Model => "model",
+            Self::Effort => "effort",
+            Self::Priority => "options",
+            Self::More => "more",
+        }
+    }
+
+    /// Whether it is one chat's own — every one but the workspace's.
+    pub const fn of_chat(self) -> bool {
+        !matches!(self, Self::Workspace)
+    }
+
     /// **The op of the read this selector posts.**
     fn op(self) -> &'static str {
         match self {
             Self::Workspace => crate::verbs::WORKSPACES.word,
             Self::Model => crate::verbs::MODELS.word,
-            Self::Machine | Self::Provider | Self::Effort | Self::Priority => {
-                crate::verbs::PROVIDERS.word
-            }
+            _ => crate::verbs::PROVIDERS.word,
         }
     }
 
@@ -102,9 +127,7 @@ impl Selector {
         match self {
             Self::Workspace => matches!(reply, Reply::Workspaces(_)),
             Self::Model => matches!(reply, Reply::Models(_)),
-            Self::Machine | Self::Provider | Self::Effort | Self::Priority => {
-                matches!(reply, Reply::Providers(_))
-            }
+            _ => matches!(reply, Reply::Providers(_)),
         }
     }
 }
@@ -135,12 +158,24 @@ impl Model {
     /// chord does (`Model::switch`, bl-339d): `/model` and Ctrl+O reach it
     /// from under a pane, and a dropup opened under a cover was closed by the
     /// cover the same frame — the chord did nothing.
+    ///
+    /// **One of the chat's five opens only on a chat**: with none selected
+    /// there is nothing for the list to be about, and the notice says so.
     pub fn drop_up(&mut self, selector: Selector) {
         if self.dropup.as_ref().is_some_and(|d| d.selector == selector) {
             self.dropup = None;
             return;
         }
+        if selector.of_chat() && self.conversation.is_none() {
+            self.notice = Some(super::Notice::Said(super::chat::NO_CHAT.to_owned()));
+            return;
+        }
         self.uncover();
+        self.open(selector);
+    }
+
+    /// Open `selector`'s list on what the worker's row says is in force.
+    fn open(&mut self, selector: Selector) {
         let provider = self.worker().map(|row| row.provider.clone());
         let on = provider.as_deref().and_then(|name| self.machine_of(name));
         self.open_on(selector, provider, on);
@@ -195,38 +230,6 @@ impl Model {
         }
     }
 
-    /// **Pick the row at `at`**: fire its door and close the dropup — or, for
-    /// a machine, open its providers, and for a provider its models, since
-    /// the write takes the pair and nothing is written until a model is.
-    pub fn pick(&mut self, at: usize) {
-        let Some(choice) = self.choices().into_iter().nth(at) else {
-            return;
-        };
-        let asked = self.dropup.take().and_then(|open| open.provider);
-        match choice.pick {
-            Pick::Workspace(aim) => {
-                self.servers.opening(&aim.channel);
-                self.aim_at(&aim.channel, &aim.address);
-            }
-            Pick::Found(channel) => self.begin_founding(&channel),
-            Pick::Manage => {
-                self.turn_to(crate::ui::Page::Connections);
-            }
-            Pick::Machine(machine) => self.open_on(Selector::Provider, asked, machine),
-            Pick::Provider(name) => {
-                let machine = self.machine_of(&name);
-                self.open_on(Selector::Model, Some(name), machine);
-            }
-            Pick::Model(id) => {
-                if let Some(provider) = asked {
-                    self.post_model(WORKER, provider, id);
-                }
-            }
-            Pick::Effort(level) => self.post_effort(WORKER, level),
-            Pick::Priority(on) => self.post_priority(WORKER, on),
-        }
-    }
-
     /// **A refusal of the read the open dropup posted puts its reload
     /// down**: nothing is coming, so the mark goes back to rest and the
     /// notice says why — a reload that never ends would say the opposite.
@@ -258,6 +261,8 @@ impl Model {
 
 pub mod choices;
 pub(crate) mod machine;
+/// What picking a row does, and the gear beside a workspace's.
+mod pick;
 
 #[cfg(test)]
 mod tests;

@@ -32,10 +32,10 @@ use crate::ui::{Model, theme};
 
 /// The line that founds a workspace and begins its first conversation.
 pub mod found;
-/// The box's trailing end: the model and effort pills and the send door.
-pub mod pills;
 /// The half that begins a conversation rather than continuing one.
 pub mod start;
+/// The box's trailing end: the send door.
+pub mod trail;
 
 /// **What the field says with no workspace aimed at** — neither a deposit nor a
 /// start has anywhere to go, so the hint says so and then names what the field
@@ -67,7 +67,7 @@ pub const SEND_HELP: &str = "sends what the box holds to this conversation, as E
 /// rule drops its segments, because a hint that wrapped would be a field two
 /// lines tall before anything was typed, and one cut mid-word says a way in
 /// halfway. `reserve` is what the box's trailing end takes
-/// ([`pills::Trail::width`]).
+/// ([`trail::Trail::width`]).
 pub fn hint(ui: &egui::Ui, lead: &str, parts: &[&str], reserve: f32) -> String {
     let font = egui::TextStyle::Body.resolve(ui.style());
     let wide = |text: &str| {
@@ -154,24 +154,23 @@ pub fn render(ui: &mut egui::Ui, model: &mut Model) {
     let wanted = model.filling().is_some();
     // **The send door stands down on a slash line**: Enter there fires the
     // menu's row, and the menu's rows are the pointer's doors for it.
-    let send = pills::Send {
+    let send = trail::Send {
         live: !model.draft.trim().is_empty(),
         help: SEND_HELP,
         ops: &[crate::verbs::MESSAGE.word],
     };
-    let trail = pills::Trail::new(ui, model, true, (!slashed).then_some(send));
+    let trail = trail::Trail((!slashed).then_some(send));
     let reserve = trail.width(ui);
     let said = hint(ui, HINT, &parts(), reserve);
-    let mut clicks = pills::Clicks::default();
+    let mut pressed = false;
     let entry = theme::paint::prompt(
         ui,
         egui::Id::new(crate::ui::keys::BOX_ID),
         &mut model.draft,
         &said,
         BOX_HELP,
-        (reserve, |ui: &mut egui::Ui| trail.paint(ui, &mut clicks)),
+        (reserve, |ui: &mut egui::Ui| pressed = trail.paint(ui)),
     );
-    let pressed = pills::spend(ui, model, clicks);
     // **The field is the control** (§4.42): Enter fires it and the tag rides
     // the field; the send door is the pointer's spelling of the same Enter
     // (§4.48 item 4), wearing the same tag and firing the same deposit.

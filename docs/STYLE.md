@@ -66,8 +66,8 @@ filter, and the chats, each one line in fixed columns: the triangle that
 shows its sub-agents, the agent's name, `!`, the ball count, the
 running-agent count, the short title. It stays open 0.75 s after the pointer
 leaves, or always while pinned (the pin persisted); its edge
-drags either width, and both are remembered (DESIGN §4.45). Its foot is the **workspace**, the one place a
-workspace is chosen, a dropup opening upward. Over the transcript stands the
+drags either width, and both are remembered (DESIGN §4.45). The **workspace** is the status bar's first run,
+the one place on the glass a workspace is chosen (bl-0baf). Over the transcript stands the
 column's **head**: the seat's mark at its right end, a door to the settings
 pane, and left of it the **tab strip**, one tab per conversation opened in
 that workspace, the selected one over a brand hairline, a faint `×` closing
@@ -87,25 +87,46 @@ asking rows wear `?` in green, and a chat that wants a person wears `!` in
 green on the bar. The prompt line does not change while a
 conversation asks (bl-81d0). A window with nothing waiting has nothing green on it.
 
-**The status bar is the conversation's line and the seat's** (DESIGN §4.42,
-item 11, re-homed by §4.48 item 4). One line across the window: `— machine ⏶ | provider ⏶
-| priority ⏶ | state · elapsed | tokens in · out | cost | context N% — name`
-at the left, and at the right end the dial sentence in red while the aimed
-server will not dial, `N waiting` in green while anything asks (the queue's
-door), and the version. The model and the effort are pills in the box. The
-two selectors come first, in body ink, each with `⏶` in faint ink inside its
-door; a click opens a **dropup** — a small framed list over the segment,
-opening upward — showing what this seat holds at once and asking for it
-again, while the segment's mark is `↻` in the annotation accent (the
-palette has no yellow) and then `✔` in the attention accent once the answer
-has landed. After them, the conversation's diagnostics in weak ink, the
-state first in its state's ink — where the notice stands while there is
-one, and Esc puts it down; a notice or a dial sentence longer than the line
-stands whole, wrapped, just above it. The name is the switcher's door. A
-selector or the name that holds the keyboard wears the brand ring, and Enter
-or Space opens it. What runs out of width drops from the right —
-diagnostics, then priority; the provider never drops and is cut with `…`
-instead. What you talk to is changed where it is read.
+**The status bar is the workspace's, the chat's and the seat's** (DESIGN
+§4.42 item 11 and §4.48 item 4, as bl-0baf amends them). One line across
+the window, left to right: `workspace ⏶` `┃` `machine ⏶ | provider ⏶ | model ⏶
+| effort ⏶ | options ⏶` … `state · elapsed | tokens in · out | cost |
+context N% | name` `N waiting` `version`.
+
+- **The workspace** is the one place a workspace is chosen. Its dropup lists
+  every workspace, `+ new workspace` (the founding flow) and `manage
+  servers`, and **beside each workspace a gear** that aims the window at it
+  and opens the settings on its Workspace pages.
+- **The divider** stands exactly on the left pane's right edge and moves
+  with it in the same frame as the pane slides or is dragged, pushing the
+  chat's controls over. Left of it is what the whole pane is about; right of
+  it is the one chat. The workspace's name is cut with `…` to the pane's
+  width — a collapsed bar included — so the divider keeps the edge.
+- **The chat's five** — machine, provider, model, effort, options — are each
+  a dropup **whose label is its value** (`server`, `housevendor`,
+  `house-model-1`, `effort medium`, `fast`), or its name in weak ink where
+  nothing has said (`options` with none on). **They are per chat, never per
+  workspace.** With no chat selected they stand down and the line says `no
+  chat selected`. Until the server takes a setting for one conversation
+  their lists stand down too: rows in weak ink, one sentence under them
+  saying why, and `workspace roles…` under that — the door to where a
+  workspace's roles are set. A pick there writes nothing.
+- **The facts** stand at the right end in weak ink, the state first in its
+  state's ink — where the notice stands while there is one, and Esc puts it
+  down — then the chat's name, the switcher's door; then the seat's: the
+  dial sentence in red while the aimed server will not dial, `N waiting` in
+  green while anything asks (the queue's door), and the version. A notice or
+  a dial sentence longer than the line stands whole, wrapped, just above it.
+
+A selector's mark is `⏶` in faint ink inside its door; while its list is
+open it is `↻` in the annotation accent (the palette has no yellow) and then
+`✔` in the attention accent once the answer has landed. A door that holds
+the keyboard wears the brand ring, and Enter or Space opens it. **What runs
+out of width degrades and nothing overflows**: the facts drop from the
+right; then the controls' labels shorten (`effort medium` → `medium`, each
+cut with `…` to a fixed width); then the trailing controls fold into one
+`more ⏶`, whose list says every one of the five whole and opens the one
+picked. What a chat runs on is said in one place: the box carries no pill.
 
 **A conversation's facts are a card, then a rule.** At the head of its
 transcript, the conversation panel: a framed card with its name, server and
@@ -251,15 +272,24 @@ on the first line with *Enter deletes · Esc keeps* at the line's other end in
 the connector rails in `INK_FAINT` — the phone's L-shaped threading idiom —
 its first line in the row's tone and every line after it in `INK_WEAK`.
 
-**The status bar** (`status`): one line of `SMALL` runs parted by `|` in
-`INK_FAINT`, led by `—`; the two selectors in `INK` (a placeholder such as
-`provider…` in `INK_WEAK`) each with its mark inside the same door — `⏶` in `INK_FAINT` at
-rest, `↻` in the annotation accent while its list reloads, `✔` in the
-attention accent once it has — then the state word in its state's ink and
-every other diagnostic in `INK_WEAK`, the name after them in `INK`; at the
-right end the version in `INK_WEAK`, the count in the attention accent and
-the dial sentence in the error accent. Diagnostics drop from the right
-first, then priority; the provider is cut instead. **The selectors and the name are links**
+**The status bar** (`status`): one line of `SMALL` runs. First the
+workspace's selector; then **the divider**, the panel's own hairline from
+the line's top to the window's bottom at the left pane's right edge
+(`bar::stands`, read once a frame by `shell` for both); then the chat's five
+selectors parted by `|` in `INK_FAINT`, each in `INK` saying its value (its
+name in `INK_WEAK` where it has none) with its mark inside the same door —
+`⏶` in `INK_FAINT` at rest, `↻` in the annotation accent while its list
+reloads, `✔` in the attention accent once it has. With no chat selected the
+five are one run, `no chat selected`, in `INK_WEAK`. At the right end, laid
+from the edge: the version in `INK_WEAK`, the count in the attention accent,
+the dial sentence in the error accent, then the chat's name in `INK` and its
+diagnostics — the state word in its state's ink, every other in `INK_WEAK`.
+The line degrades in this order (`status::fit::plan`): facts drop from the
+right; labels take their short spelling cut to `CAP` (64); trailing controls
+fold into `more`. **Every control keeps its slot in the laying order whether
+or not it stands**, and a sentence standing above the line is laid after
+it, so no door changes its id — and loses the pointer or the keyboard —
+when the pane's edge moves. **The selectors and the name are links**
 (`theme::paint::link`): the same run at the same width, bare at rest,
 the hover wash under the pointer with the pointing hand — never a box, never a
 button, because a fact you can open is still a fact.
@@ -272,19 +302,22 @@ button — and lights (DESIGN §4.45 item 6).
 
 **A dropup** (`status::dropup`): the overlay's frame (`SURFACE`, the hairline,
 `RADIUS`) over a span of the window rather than across it, its left edge at
-the segment's, its foot on the top edge of what it opens from — the box for
-a pill, the status bar for a segment; the keys in `INK_WEAK` at `SMALL` on the
+its selector's — or at `more`'s, for one it folds — its foot on the status
+bar's top edge; the keys in `INK_WEAK` at `SMALL` on the
 first line, then one row per choice in the row idiom, the row in force led by
-`•`, the cursor's row selected.
+`•`, the cursor's row selected. **A workspace's row ends in a gear** (`⚙`,
+a tab in `INK_WEAK`, a seat of its own so its click is never the row's).
+**A list that stands down** (the chat's five, until the server takes a
+chat's own setting) lays its rows in `INK_WEAK`, then one sentence in
+`INK_WEAK` at `SMALL`, wrapped, then the `workspace roles…` link in `INK`.
 
 **The prompt line** (`composer`): `›` in the brand at the left edge plus `M`,
 the draft in `INK` beside it at `BODY`, continuation lines indented to the
 draft's edge, the hint in `INK_WEAK`; `SURFACE` under it inside a
 `HAIRLINE` at `RADIUS` with `S` of air, the brand ring while it holds the
 caret, and no asking cue: it looks and hints the same whether or not the
-conversation asks (bl-81d0). At its trailing end
-the model and effort pills — the selector's link in a `HAIRLINE` seat at a
-full round — and the send door, a `ROW` disc in the brand (`INK_FAINT`
+conversation asks (bl-81d0). At its trailing end, beside the field at every
+width, the send door, a `ROW` disc in the brand (`INK_FAINT`
 while the box is empty) with `›` in `GROUND` on it. It is as tall as its
 lines and never taller.
 

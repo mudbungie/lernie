@@ -288,6 +288,7 @@ fn simple() -> Vec<World> {
         filling(),
         bar::opened(),
         bar::footed(),
+        bar::folded(),
         turns::answered(),
         turns::answering(),
     ]

@@ -58,7 +58,9 @@ pub const PIN: &str = "📌";
 /// **A row's trashcan** (DESIGN §4.44 item 1; bl-e837), at its right end
 /// while the pointer is over it, in faint ink.
 pub const TRASH: &str = "🗑";
-/// **The preferences' door** at the bar's head, collapsed and open.
+/// **A thing's own settings**: the preferences' door at the bar's head, and
+/// the gear beside a workspace in the status bar's list
+/// (`crate::ui::status::dropup`; bl-0baf).
 pub const GEAR: &str = "⚙";
 /// **A chat's sub-agents, hidden and shown**: the triangle at a bar row's
 /// left end. The body font has no `▸` or `▾`; it has the [`DROP`] family.

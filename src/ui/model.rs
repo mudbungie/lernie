@@ -27,6 +27,8 @@ mod aim;
 mod board;
 /// What a channel is, and what a gesture aimed down one must be addressed as.
 mod channel;
+/// One chat's own settings, and the one seam that knows their wire.
+pub mod chat;
 /// The claim a start leaves on the selection, and the row it stands in for.
 mod claim;
 /// The clients pane between frames: whether it is open, and what it filed.
@@ -109,6 +111,7 @@ pub use aim::{Aim, Stand};
 pub use board::block::Authoring;
 pub use board::{Bindings, Columns};
 pub use channel::{Channel, Chunk, Held, UNHELD};
+pub use chat::{ChatSetting, ChatSettings};
 pub use config::{Configuring, Draft, Proposing};
 pub use doctor::Diagnosis;
 pub(crate) use dropup::choices::lane;

@@ -1,6 +1,7 @@
-//! **The bar's own worlds** (DESIGN §4.44): every other world photographs it
-//! shut, so the open bar and the workspace's list at its foot are screens the
-//! walk visits only here — the parity instrument's reason, one pane over.
+//! **The bar's own worlds, and the status bar's** (DESIGN §4.44, §4.54):
+//! every other world photographs the bar shut, so the open bar — the divider
+//! standing on its edge — the workspace's list and the list the chat's
+//! controls fold into are screens the walk visits only here.
 
 use super::World;
 use crate::test_support::window::seated;
@@ -8,7 +9,7 @@ use crate::test_support::window::seated;
 /// **The bar pinned open** over a seated window: the gear and the pin at
 /// its head, `+ new`, the filter, and the chats in their columns — the
 /// seated one, quiet; one with a title, a ball, and its sub-agents shown,
-/// one running and one failed; and one asking.
+/// one running and one failed; and one asking. The status bar's divider stands on its edge.
 pub(super) fn opened() -> World {
     use crate::test_support::window::conv;
     let mut model = seated();
@@ -32,13 +33,25 @@ pub(super) fn opened() -> World {
     World { name: "bar", model }
 }
 
-/// **The workspace's list standing upward from the bar's foot**, the one
-/// screen `+ new workspace` is on outside the switcher.
+/// **The workspace's list standing upward from the status bar**, the one
+/// screen `+ new workspace` is on outside the switcher — and the gear beside
+/// each workspace.
 pub(super) fn footed() -> World {
     let mut model = seated();
     model.drop_up(crate::ui::Selector::Workspace);
     World {
         name: "workspaces",
+        model,
+    }
+}
+
+/// **The list the chat's five fold into** (§4.54 item 6), every one said
+/// whole — the screen a phone-width window reaches them by.
+pub(super) fn folded() -> World {
+    let mut model = crate::test_support::window::selecting();
+    model.drop_up(crate::ui::Selector::More);
+    World {
+        name: "more",
         model,
     }
 }

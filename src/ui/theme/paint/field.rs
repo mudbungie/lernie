@@ -43,7 +43,7 @@ pub fn field(
 /// caret, and nothing else that changes with the moment — no asking cue
 /// (bl-81d0). As tall as its lines and never taller. **The field is the control**: Enter is read
 /// beside it by the composer, and what stands at its trailing end — the
-/// pills and the send door — is `trailing`, laid after the field in the
+/// send door — is `trailing`, laid after the field in the
 /// width it names, so the Tab order is the reading order.
 pub fn prompt(
     ui: &mut egui::Ui,
@@ -59,41 +59,26 @@ pub fn prompt(
     let lock = text.starts_with(crate::ui::slash::LEAD);
     let seat = frame(ui, id, space::S)
         .show(ui, |ui| {
-            // **The trailing end shares the field's line while the field
-            // keeps a third of the box**, and stands on its own line under
-            // it, at the right end, where it would not: a box narrower than
-            // its controls still lays every one of them on the glass.
-            let room = ui.available_width();
-            let beside = room - reserve >= room / 3.0;
-            let mut trailing = Some(trailing);
-            let field = ui
-                .horizontal_top(|ui| {
-                    ui.label(egui::RichText::new(super::super::glyph::PROMPT).color(BRAND));
-                    let leave = if beside { reserve } else { 0.0 };
-                    let field = ui.add(
-                        egui::TextEdit::multiline(text)
-                            .id(id)
-                            .frame(false)
-                            .desired_rows(1)
-                            .margin(MARGIN)
-                            .desired_width(ui.available_width() - leave - MARGIN.sum().x)
-                            .hint_text(hint)
-                            .lock_focus(lock)
-                            .return_key(KeyboardShortcut::new(Modifiers::SHIFT, Key::Enter)),
-                    );
-                    if let Some(trailing) = trailing.take_if(|_| beside) {
-                        trailing(ui);
-                    }
-                    field
-                })
-                .inner;
-            if let Some(trailing) = trailing {
-                ui.horizontal_wrapped(|ui| {
-                    ui.add_space((ui.available_width() - reserve).max(0.0));
-                    trailing(ui);
-                });
-            }
-            field
+            // **The trailing end shares the field's line** (bl-0baf): it is
+            // the send door alone, one row wide, and the field keeps the
+            // rest at every width a window has.
+            ui.horizontal_top(|ui| {
+                ui.label(egui::RichText::new(super::super::glyph::PROMPT).color(BRAND));
+                let field = ui.add(
+                    egui::TextEdit::multiline(text)
+                        .id(id)
+                        .frame(false)
+                        .desired_rows(1)
+                        .margin(MARGIN)
+                        .desired_width(ui.available_width() - reserve - MARGIN.sum().x)
+                        .hint_text(hint)
+                        .lock_focus(lock)
+                        .return_key(KeyboardShortcut::new(Modifiers::SHIFT, Key::Enter)),
+                );
+                trailing(ui);
+                field
+            })
+            .inner
         })
         .inner;
     super::told(seat, help)

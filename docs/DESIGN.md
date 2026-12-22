@@ -5147,7 +5147,7 @@ parts, in its vertical order, each with what it becomes here.
     prompt's hint, which drops its trailing ways one by one where the line
     has no room for them, as the rule drops its segments.
 
-11. *Amended by §4.44: the workspace selector leaves the rule for the bar's foot (operator ruling 2026-10-13: a chat does not change workspace); the line is `— provider ⏶ | model ⏶ | effort ⏶ | priority ⏶ | diagnostics — name`.* **The rule is the conversation's line** (bl-d74b). Operator ruling
+11. *Amended by §4.54: the workspace selector is the status bar's first run again, left of a divider on the left pane's edge; the five after it are the selected chat's own, and a pick there no longer writes the workspace's role.* *Amended by §4.44: the workspace selector leaves the rule for the bar's foot (operator ruling 2026-10-13: a chat does not change workspace); the line is `— provider ⏶ | model ⏶ | effort ⏶ | priority ⏶ | diagnostics — name`.* **The rule is the conversation's line** (bl-d74b). Operator ruling
     2026-10-12, verbatim: *"The selectors and interfaces are all full-ish
     screen popovers. They should just be dropdowns (or dropups, since
     they're usually near the bottom). Click it; it shows a cached list, and
@@ -5512,7 +5512,8 @@ as the keyboard's door and the whole seat's view.
    it is the bare `+`. It is the pin's door at the pin's size, heading-sized
    with `S` of air inside the seat (bl-bc9d).
 
-   **The foot is the workspace** — the one place on the glass a workspace is
+   *Amended by §4.54: the bar has no foot; the workspace is the status
+   bar's first run.* **The foot is the workspace** — the one place on the glass a workspace is
    chosen. It is item 11's workspace selector moved whole: the aimed workspace's
    name with `⏶` inside its door (5), a click opening the dropup (`status/dropup.rs`,
    `Selector::Workspace`) **upward from the bar's foot** listing every workspace
@@ -6597,7 +6598,8 @@ bar* is §4.42 item 11's rule, re-homed (item 4). *A Bot* is defined in item
    ruling calls it *pure extension*, and it is: the prompt line of §4.42
    item 3 gains a hairline frame at `RADIUS` with `S` of air inside, keeps
    its glyph, its hint, its growth, Enter and Shift+Enter, the slash menu
-   over it — and **the model and effort selectors
+   over it — and *(amended by §4.54: the pills are gone; the model and the
+   effort stand on the status bar with the chat's other three)* **the model and effort selectors
    leave the rule for the box's trailing end**, as pills: the same two
    doors (`Selector::Model`, `Selector::Effort`), the same words, the same
    `⏶ ↻ ✔` marks, the same dropups opening upward — now from the box's
@@ -7453,6 +7455,68 @@ unrelated panes on it by turns.
     *two names for one home* is retired: `Model::context` is gone, the page
     is `Model::configuring`, and the rail holds one pane.
 
+### 4.54 The bottom of the window: the workspace, a divider on the pane's edge, and the chat's own five (bl-0baf)
+
+Operator ruling 2026-12-21, in substance: the workspace switcher lives at the
+bottom and nowhere else; after it stands a vertical divider that lines up with
+the left pane's right edge and moves with it, pushing the chat's menus over;
+left of the divider is the workspace, which affects the whole pane, and right
+of it is the chat's own — machine, provider, model, effort, options. **Those
+five are per chat, never per workspace.** This amends §4.42 item 11, §4.44
+item 1's foot and item 3, and §4.48 item 4's pills.
+
+1. **The status bar, left to right** (`ui/status.rs`): the workspace's
+   selector; the divider; the chat's five; then, from the right edge inward,
+   the seat's facts (version, waiting count, dial sentence) and the chat's
+   (its name, its diagnostics). The bar has no foot and the box no pills:
+   each fact has one home.
+2. **The workspace's list** (`ui/model/dropup/choices.rs`) is every
+   workspace, `+ new workspace` (§4.44's founding, unchanged) and `manage
+   servers`. **Beside each workspace stands a gear** (`ui/status/dropup.rs`;
+   `Model::settings_of`): it aims the window at that workspace and opens the
+   settings overlay on its Workspace pages (§4.48 item 7), which are the
+   aimed workspace's by construction — so "this workspace's settings" needs
+   no second address.
+3. **The divider is on the edge in the frame the edge moves.** The status bar
+   is laid before the bar (§4.48 item 1), so the bar says how wide it stands
+   this frame before either is painted — `bar::stands`, asked once by
+   `ui/shell.rs` for the divider and again by the bar's own paint, and
+   answering the same both times (the pointer's news is heard at one
+   instant, the ease is read off one clock). The workspace's name is cut to
+   the pane's width, so the divider leaves the edge only where the pane is
+   narrower than the selector's mark.
+4. **The five are one chat's, behind one seam** (`ui/model/chat.rs`).
+   The server takes a provider, a model, an effort and a priority per
+   workspace per role and nothing per conversation (`verbs/tuning.rs`;
+   bl-acc7). A selector that posted the role write from a control saying
+   *this chat* would rebind every chat on the workspace, which is the defect
+   this section ends. So `Model::chat_settings` is the one read — today the
+   workspace's worker role, which is what every chat on it runs on, and
+   where the roles read has not answered the model the conversation's own
+   records name — and `Model::set_chat` is the one write, which today posts
+   nothing and says why. The lists still stand (the same reads), in weak
+   ink, over one sentence and a `workspace roles…` door to the page where a
+   role is set (`ui/tuning.rs`, unchanged). **When the server takes a
+   conversation's own settings, that file is the whole change**: read them
+   in `chat_settings`, raise `choosable`, post the write in `set_chat`.
+   With no chat selected the five are one run saying so, and `/model` and
+   Ctrl+O say the same in the notice.
+5. **Options** is the per-call options' list — today the provider's priority
+   lane alone, which the glass calls `fast`; the wire's word stays
+   `priority`.
+6. **Nothing overflows** (`ui/status/fit.rs`): the facts drop from the
+   right; then each label takes its short spelling cut to a fixed width;
+   then the trailing controls fold into `more`, whose list says all five
+   whole and opens the one picked (`Pick::Open`). The facts stand only
+   beside controls that stand whole.
+7. **A door's id is its slot, not its neighbours'** (`ui/status/line.rs`).
+   egui names a control by its place in the laying order, and here the
+   order changes under the pointer: the pane slides open because the pointer
+   reached the workspace, the room shrinks, controls fold, a notice moves
+   above the line. So every control spends its slot's ids whether or not it
+   stands, and the sentences above the line are laid after it (bottom up) —
+   and a door keeps the pointer and the keyboard through all of it.
+
 ## 5. Module map
 
 | Path | What it is | Cap band |
@@ -7703,11 +7767,14 @@ unrelated panes on it by turns.
 | `src/ui/keys/acts.rs` | what each fired row does: one arm per act, each naming a door a control already fires — the tab step, the scroll ask, the scale knob moved through its own row. Split from the table at the cap. | ~110 |
 | `src/ui/keys/boxes.rs` | **every box on the glass that takes text**, by the id it wears, and the gate that asks whether one of them holds the keyboard right now — a comparison against a named list and never egui's *is anything focused at all* (§4.23). | ~100 |
 | `src/ui/shell.rs` | the layout: the room read, the status bar, the bar, the rails (§4.48 item 8), then one column (§4.42, §4.44, §4.45) — the transcript, the prompt directly under it, the dock and the rule under the prompt, the menu and the overlay over it, and what stands down under what. | ~150 |
-| `src/ui/bar.rs`, `bar/drag.rs`, `bar/rows.rs`, `bar/foot.rs`, `bar/confirm.rs` | **the bar** (§4.44 item 1; §4.45 items 1–2): the left panel listing the aimed workspace's conversations, a glyph column until the pointer is over it, lingering 0.75 s after it leaves, pinned by its head, `+ new` beside the pin; its two widths, each dragged at its right edge (`drag.rs`: the seat, the floor and the ceiling, which width a drag writes held from its first frame) and remembered in the place; the aimed workspace's conversations as `convs::` spells them, each row's trashcan under the pointer (`rows.rs`; bl-e837) and the confirmation its click opens on the box (`confirm.rs`: `keep` and `delete`, Esc and Enter); and the workspace at its foot, with the workspace's dropup standing inside it. | ~215, ~130, ~110, ~60, ~85 |
-| `src/ui/status.rs` | **the status rule** (§4.42): the state slot — the notice, the selected conversation's word and age, or `ready` — the facts between it and the name, which facts fit at a width, and the name at the right end; the model and the name as doors, each the menu row it fires (item 10). | ~250 |
-| `src/ui/status/selectors.rs`, `status/diagnostics.rs`, `status/dropup.rs` | **the rule's line** (§4.42 item 11, §4.44 item 3): the five selectors (machine, provider, model, effort, priority) and their marks, the workspace's run the bar's foot paints, this conversation's diagnostics and the aimed server's dial sentence, and a selector's dropup — its list over the segment, its keys and its picks. | ~120 each |
+| `src/ui/bar.rs`, `bar/drag.rs`, `bar/rows.rs`, `bar/confirm.rs` | **the bar** (§4.44 item 1; §4.45 items 1–2): the left panel listing the aimed workspace's conversations, a glyph column until the pointer is over it, lingering 0.75 s after it leaves, pinned by its head, `+ new` beside the pin; its two widths, each dragged at its right edge (`drag.rs`: the seat, the floor and the ceiling, which width a drag writes held from its first frame) and remembered in the place; the aimed workspace's conversations as `convs::` spells them, each row's trashcan under the pointer (`rows.rs`; bl-e837) and the confirmation its click opens on the box (`confirm.rs`: `keep` and `delete`, Esc and Enter); and `stands`, how wide it stands this frame, which the status bar's divider shares (§4.54 item 3). | ~215, ~130, ~110, ~85 |
+| `src/ui/status.rs` | **the status bar** (§4.54): the workspace's selector, the divider on the left pane's edge, the chat's five, and the right end — what stands above the line, and what a click on a door opens. | ~230 |
+| `src/ui/status/selectors.rs`, `status/diagnostics.rs`, `status/seat.rs` | **the line's runs** (§4.54 items 1, 4): the workspace's run and the chat's five off `Model::chat_settings`, their marks and sentences; this conversation's diagnostics; the seat's facts and the dial sentence. | ~100 each |
+| `src/ui/status/fit.rs`, `status/line.rs` | **how the line degrades and how it is painted** (§4.54 items 6–7): the plan — facts drop, labels shorten, controls fold into `more` — and the controls laid in fixed slots so no door's id moves. | ~110, ~100 |
+| `src/ui/status/dropup.rs` | **a selector's dropup** (§4.42 item 11; §4.54 items 2, 4): its list over its selector, its keys and picks, the gear beside a workspace, and the sentence and door under a list that stands down. | ~250 |
 | `src/ui/status/waiting.rs` | **the seat-wide waiting count off the rule** (item 11, bl-4cac): leaving out a channel that will not dial, painted as the queue's door on the seat panel and at the switcher's head. | ~35 |
-| `src/ui/model/dropup.rs` | **a dropup between frames**: which selector is open, its cursor, whether its read has landed, the read it posts and what a pick fires (`dropup/choices.rs`: what each lists; `dropup/machine.rs`: the machine a provider's row is on, read off the row's own `client` and `row` fields and never off the name, and the two lists that parts — §4.44 item 3). | ~200 |
+| `src/ui/model/chat.rs` | **one chat's own settings, and the one seam that knows their wire** (§4.54 item 4): `chat_settings` the read, `set_chat` the write, which posts nothing until the server takes a conversation's own. | ~170 |
+| `src/ui/model/dropup.rs` | **a dropup between frames**: which selector is open, its cursor, whether its read has landed and the read it posts (`dropup/pick.rs`: what a pick fires, and the workspace's gear; `dropup/choices.rs`: what each lists; `dropup/machine.rs`: the machine a provider's row is on, read off the row's own `client` and `row` fields and never off the name, and the two lists that parts — §4.44 item 3). | ~200 |
 | `src/ui/switcher.rs` | **the switcher** (§4.42): the roster as an overlay, opened by Ctrl+X or `/conversations`, kept open by the walk and closed by a choice — the paint; its acts are `model/walk.rs`'s. | ~45 |
 | `src/ui/model/walk.rs` | **the keyboard walk between frames** (§4.42 item 7, §4.44 item 2; bl-5b49): `Walk` — the reveal the list owes its selection, and the selection the switcher stood over — and the switcher's four acts: open, preview (the select without the tab), choose (the tab) and leave (the preview put down). Split from `held.rs` at the cap on the seam the walk draws. | ~110 |
 | `src/ui/tabs.rs` | **the head** (§4.44): the mark as the settings' door, the mode's door beside it (§4.48 item 8), and the strip — one tab per conversation opened in the aimed workspace, filled by `Model::select` alone, each with its close. | ~135 |

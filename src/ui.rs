@@ -104,6 +104,7 @@ pub mod tuning;
 /// The unmaking pane: the seat's one destructive act, and the idiom it sets.
 pub mod unmake;
 
+pub(crate) use model::machine;
 pub use model::{
     Aim, Armed, Asking, Authoring, Bindings, Body, Channel, Choice, Chunk, Claim, Columns,
     Configuring, Diagnosis, Dropup, Edit, FileAt, Fill, Fleet, Forking, Grade, Group, Held, Hits,
@@ -111,5 +112,4 @@ pub use model::{
     Pricing, Proposing, Rail, Records, Registering, Reload, Seeking, Selector, Sent, Servers,
     Stand, Tab, Trail, Trailing, Tuning, Unmaking, WORKER,
 };
-pub(crate) use model::{lane, machine};
 pub use shell::render;

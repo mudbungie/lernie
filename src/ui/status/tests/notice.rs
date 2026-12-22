@@ -49,13 +49,11 @@ fn a_long_notice_stands_whole_above_the_rule_at_every_width() {
             assert_eq!(run.shown, run.laid, "at {w}: {:?} is cut", run.text);
             assert!(run.laid.max.x <= w, "at {w}: {:?} runs off", run.text);
         }
-        // The lowest run reading the name — cut at the phone, where the bar
-        // takes its glyph column: the card at the head says it too.
+        // The version stands at the rule's right end at every width.
         let rule = seen
             .iter()
-            .filter(|run| run.text.starts_with("port t"))
-            .max_by(|a, b| a.laid.min.y.total_cmp(&b.laid.min.y))
-            .unwrap_or_else(|| panic!("at {w}: the rule's name is on the glass"));
+            .find(|run| run.text == crate::cli::version())
+            .unwrap_or_else(|| panic!("at {w}: the rule's right end is on the glass"));
         let lowest = said.iter().map(|run| run.laid.max.y).fold(0.0, f32::max);
         assert!(
             lowest <= rule.laid.min.y,
@@ -70,11 +68,13 @@ fn a_long_notice_stands_whole_above_the_rule_at_every_width() {
             .fold(0.0, f32::max);
         let highest = said.iter().map(|run| run.laid.min.y).fold(h, f32::min);
         assert!(prompt <= highest, "at {w}: the notice is under the box");
-        // At the phone the diagnostics have dropped (item 11): the selectors
-        // still say what you are talking to.
+        // At the phone the facts have dropped and the chat's controls have
+        // folded: the door to every one of them still stands.
+        let more = crate::test_support::window::dropped(crate::ui::Selector::More.name());
         assert!(
-            seen.iter().any(|run| run.text.starts_with("pro")),
-            "at {w}: the provider"
+            seen.iter()
+                .any(|run| run.text.starts_with("pro") || run.text == more),
+            "at {w}: the chat's controls"
         );
         if w > 1000.0 {
             assert!(
@@ -82,9 +82,8 @@ fn a_long_notice_stands_whole_above_the_rule_at_every_width() {
                 "at {w}: the slot says the calm state"
             );
             assert!(
-                seen.iter()
-                    .any(|run| run.text
-                        == crate::test_support::window::dropped(super::super::NO_MODEL)),
+                seen.iter().any(|run| run.text
+                    == crate::test_support::window::dropped(crate::ui::Selector::Model.name())),
                 "at {w}: the notice costs no fact"
             );
         }

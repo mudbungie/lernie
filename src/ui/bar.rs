@@ -10,8 +10,9 @@
 //! `crate::ui::convs` ([`rows`]). Top to bottom (§4.48 item 9): the head —
 //! the preferences' gear always, the pin while it is open — then `new`, then
 //! the filter ([`verbs`]), then the chats in fixed columns, the kept ones
-//! first and the rest parted by age ([`rows`]). Its foot is the workspace, the one place on the glass a
-//! workspace is chosen ([`foot`]).
+//! first and the rest parted by age ([`rows`]). The workspace is the status
+//! bar's (`crate::ui::status`; bl-0baf), whose divider stands on this bar's
+//! right edge ([`stands`]).
 //! A row under the pointer offers its trashcan, and the confirmation that
 //! click opens stands on the box ([`confirm`]; bl-e837).
 //!
@@ -25,8 +26,6 @@ use crate::ui::{Model, theme};
 pub mod confirm;
 /// The right edge, dragged: the two widths as set, clamped and written.
 pub mod drag;
-/// The workspace at the bar's foot, and its list opening upward.
-mod foot;
 /// The conversations, one row each: the kept group, then the rest by age.
 mod rows;
 /// `new` as the row under the head, and the filter under it.
@@ -113,21 +112,24 @@ pub fn open_width(window: f32) -> f32 {
     BAR_OPEN.min(drag::ceiling(window))
 }
 
-/// **Paint the bar** at the window's left edge, before every other panel, so
-/// it stands the window's full height.
-pub fn render(ctx: &egui::Context, model: &mut Model) {
+/// **Whether the bar stands open this frame, and how wide** (bl-0baf): the
+/// one answer its own paint and the status bar's divider share
+/// (`crate::ui::shell`), so the divider stands on the edge in the frame the
+/// edge moves. Asked twice in a frame it answers the same: the pointer's
+/// news is heard at the same instant and the ease is read off the same
+/// clock.
+pub fn stands(ctx: &egui::Context, model: &mut Model) -> (bool, f32) {
     let now = ctx.input(|i| i.time);
     let screen = ctx.screen_rect();
     let (shut, wide) = drag::shown(&model.settings, screen.width(), drag::floor(ctx));
     let linger = f64::from(model.settings.linger);
-    // **The pointer is over the bar it last saw**: open while the clock runs,
-    // the pin holds or its foot's list stands, so a pointer resting inside an
+    // **The pointer is over the bar it last saw**: open while the clock runs
+    // or the pin holds, so a pointer resting inside an
     // open bar stays inside — and shut, the edge is not the bar, so a pointer
     // reaching for it does not open what it came to drag. **While the edge is
     // in hand the bar stays in the state it was grabbed in** (§4.45 item 2):
     // the pointer is then on the edge and not over the rows.
-    let held = crate::ui::status::dropup::footed(model);
-    let reach = if held || model.bar.pinned || model.bar.left_at.is_some() {
+    let reach = if model.bar.pinned || model.bar.left_at.is_some() {
         wide
     } else {
         shut - drag::HANDLE
@@ -139,10 +141,20 @@ pub fn render(ctx: &egui::Context, model: &mut Model) {
         },
         |drag| drag.open,
     );
+    // **While a list stands over the window the edge holds still**
+    // (bl-0baf): the status bar's lists stand over the bar's own span, and
+    // a pane that slid open — or shut — under the pointer walking a list
+    // would move the divider, and every control right of it, under that
+    // list. Open, it is heard as under the pointer; shut, as not.
+    let over = if model.dropup.is_some() {
+        model.bar.left_at.is_some()
+    } else {
+        over
+    };
     if let Some(left) = model.bar.heard(now, over, linger) {
         ctx.request_repaint_after(std::time::Duration::from_secs_f64(left));
     }
-    let open = held || model.bar.open(now, linger);
+    let open = model.bar.open(now, linger);
     // **The width eases; what it holds does not**: the rows say what `open`
     // says from the first frame, and only the edge travels, on egui's own
     // clock, so a test steps it like the linger. **A dragged edge does not
@@ -157,6 +169,13 @@ pub fn render(ctx: &egui::Context, model: &mut Model) {
             model.settings.ease
         },
     );
+    (open, width)
+}
+
+/// **Paint the bar** at the window's left edge, before every other panel but
+/// the status bar, so it stands the window's height above it.
+pub fn render(ctx: &egui::Context, model: &mut Model) {
+    let (open, width) = stands(ctx, model);
     egui::SidePanel::left("bar")
         .resizable(false)
         .exact_width(width)
@@ -166,24 +185,18 @@ pub fn render(ctx: &egui::Context, model: &mut Model) {
                 .inner_margin(drag::margin()),
         )
         .show(ctx, |ui| {
-            ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
-                let seat = foot::render(ui, model);
-                ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
-                    head(ui, model, open);
-                    verbs::new(ui, model, open);
-                    // **In a scope of its own, which takes one of the panel's
-                    // ids — and shut, that one is skipped**: the rows under
-                    // it keep the ids they had collapsed, so the row a
-                    // pointer opened the bar on is still the row under it.
-                    if open {
-                        ui.scope(|ui| verbs::filter(ui, model));
-                    } else {
-                        ui.skip_ahead_auto_ids(1);
-                    }
-                    rows::render(ui, model, open);
-                });
-                foot::list(ui, model, seat);
-            });
+            head(ui, model, open);
+            verbs::new(ui, model, open);
+            // **In a scope of its own, which takes one of the panel's
+            // ids — and shut, that one is skipped**: the rows under
+            // it keep the ids they had collapsed, so the row a
+            // pointer opened the bar on is still the row under it.
+            if open {
+                ui.scope(|ui| verbs::filter(ui, model));
+            } else {
+                ui.skip_ahead_auto_ids(1);
+            }
+            rows::render(ui, model, open);
             drag::edge(ui, &mut model.bar, &mut model.settings, open, width);
         });
 }

@@ -7,10 +7,10 @@
 //!
 //! It is a second painter of one listing and not a second listing: its rows
 //! are [`Model::rows`], the switcher's under the aimed workspace, spelled by
-//! `crate::ui::convs` ([`rows`]). Its head is the pin (and `+`, collapsed);
-//! open, the pages and `+ new` stand under it as rows, then the filter
-//! ([`verbs`]; §4.48 item 5), then the kept group and the rows parted by age
-//! ([`rows`]). Its foot is the workspace, the one place on the glass a
+//! `crate::ui::convs` ([`rows`]). Top to bottom (§4.48 item 9): the head —
+//! the preferences' gear always, the pin while it is open — then `new`, then
+//! the filter ([`verbs`]), then the chats in fixed columns, the kept ones
+//! first and the rest parted by age ([`rows`]). Its foot is the workspace, the one place on the glass a
 //! workspace is chosen ([`foot`]).
 //! A row under the pointer offers its trashcan, and the confirmation that
 //! click opens stands on the box ([`confirm`]; bl-e837).
@@ -29,7 +29,7 @@ pub mod drag;
 mod foot;
 /// The conversations, one row each: the kept group, then the rest by age.
 mod rows;
-/// The pages and `+ new` as rows under the head, and the filter under them.
+/// `new` as the row under the head, and the filter under it.
 pub mod verbs;
 
 pub use rows::{EMPTY, NOTHING_AIMED};
@@ -50,6 +50,9 @@ pub const UNPIN: &str = "unpin";
 /// What the pin does, each way.
 pub const PIN_HELP: &str = "keeps the bar open whatever the pointer does";
 pub const UNPIN_HELP: &str = "lets the bar shut again once the pointer leaves it";
+/// What the gear does.
+pub const GEAR_HELP: &str =
+    "opens the preferences: this seat's own, its servers' and the workspace's";
 /// What `+ new` does.
 pub const NEW_HELP: &str =
     "begins a conversation on this workspace; the box takes its first message";
@@ -168,12 +171,14 @@ pub fn render(ctx: &egui::Context, model: &mut Model) {
                 ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
                     head(ui, model, open);
                     verbs::new(ui, model, open);
-                    // **In a scope of its own**, which takes none of the
-                    // panel's ids: the rows under it keep the ids they had
-                    // collapsed, so the row a pointer opened the bar on is
-                    // still the row under it.
+                    // **In a scope of its own, which takes one of the panel's
+                    // ids — and shut, that one is skipped**: the rows under
+                    // it keep the ids they had collapsed, so the row a
+                    // pointer opened the bar on is still the row under it.
                     if open {
-                        ui.scope(|ui| verbs::render(ui, model));
+                        ui.scope(|ui| verbs::filter(ui, model));
+                    } else {
+                        ui.skip_ahead_auto_ids(1);
                     }
                     rows::render(ui, model, open);
                 });
@@ -183,29 +188,36 @@ pub fn render(ctx: &egui::Context, model: &mut Model) {
         });
 }
 
-/// **The head**: the pin. `+ new` is the first row under it, `+` alone while
-/// the bar is collapsed ([`verbs::new`]). **Both are doors at the heading
-/// size with `S` of air inside the seat** (bl-bc9d; operator: *the + and
-/// pin buttons are too small*), so the head is a comfortable target
-/// collapsed and open, and stands a row taller than a body line for it.
+/// **The head**: the preferences' gear, always, and the pin while the bar
+/// is open (bl-3976) — a collapsed bar cannot be pinned shut, so its pin is
+/// a control for a state it is not in. **Both are doors at the heading size
+/// with `S` of air inside the seat** (bl-bc9d), so the head is a comfortable
+/// target collapsed and open. `new` is the first row under it
+/// ([`verbs::new`]).
 fn head(ui: &mut egui::Ui, model: &mut Model, open: bool) {
+    use crate::ui::keys::{Act, cited};
+    let mut preferences = false;
     ui.horizontal(|ui| {
-        let word = if model.bar.pinned { UNPIN } else { PIN };
-        let said = if open {
-            theme::worded(theme::glyph::PIN, word)
+        let help = cited(GEAR_HELP, &[Act::Settings]);
+        let gear = theme::paint::heading_link(ui, theme::glyph::GEAR, theme::INK_WEAK, &help);
+        preferences = gear.clicked();
+        if !open {
+            return;
+        }
+        let (word, help) = if model.bar.pinned {
+            (UNPIN, UNPIN_HELP)
         } else {
-            theme::glyph::PIN.to_owned()
+            (PIN, PIN_HELP)
         };
-        let help = if model.bar.pinned {
-            UNPIN_HELP
-        } else {
-            PIN_HELP
-        };
-        let help = crate::ui::keys::cited(help, &[crate::ui::keys::Act::Pin]);
+        let said = theme::worded(theme::glyph::PIN, word);
+        let help = cited(help, &[Act::Pin]);
         if theme::paint::heading_link(ui, &said, theme::INK_WEAK, &help).clicked() {
             model.bar.pinned = !model.bar.pinned;
         }
     });
+    if preferences {
+        crate::ui::slash::fire(model, crate::ui::settings::WORD, "");
+    }
 }
 
 #[cfg(test)]

@@ -8,6 +8,8 @@ use crate::ui::theme::{BRAND, INK, INK_WEAK, RAISED, RULE, State, accent, type_s
 
 /// A block's height, and the tail at its last line's right end.
 mod block;
+/// The chat row: its ring, and the name column's cap.
+mod chat;
 /// The two fields that take text, split at the cap.
 mod field;
 /// The hover wash, and the mark inside a link.

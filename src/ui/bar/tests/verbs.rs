@@ -1,12 +1,12 @@
-//! **The open bar's four** (DESIGN §4.48 item 5): `+ new` and the pages as
-//! rows, the filter, the kept group, and the age separators — and the
+//! **Between the head and the chats** (DESIGN §4.48 items 5 and 9): `+ new`
+//! as a row, the filter, the kept group, and the age separators — and the
 //! collapsed bar showing none of them.
 
 use super::{DESK, ROW, bar, click_bar, said, tick};
 use crate::paint_probe::frame::{Window, press, screen_sized};
-use crate::test_support::window::{click, conv, right_click, seated};
+use crate::test_support::window::{click, conv, seated};
 use crate::ui::bar::{rows, verbs};
-use crate::ui::{Listing, Model, convs, keys, slash};
+use crate::ui::{Model, convs, keys, slash};
 
 /// A seated model with the bar pinned open.
 fn open() -> Model {
@@ -20,53 +20,29 @@ fn says(model: &mut Model) -> Vec<String> {
     said(&tick(&egui::Context::default(), model, 0.0, None))
 }
 
-/// **A page's row**, as the bar spells it.
-fn page(word: &str) -> String {
-    format!("{} {word}", verbs::PAGE_MARK)
-}
-
-/// **The pages are read off the menu**: `+ new` with its chord first, then
-/// every page the menu offers and nothing else; collapsed, none of it, the
-/// `+` alone standing for `+ new`.
+/// **`new` with its chord is the one row between the head and the filter**:
+/// no slash word stands in the bar, open or shut; collapsed, `+` alone.
 #[test]
-fn the_open_bar_lists_new_then_every_page_and_the_collapsed_bar_none() {
+fn the_open_bar_lists_new_and_no_page_and_the_collapsed_bar_the_plus() {
     let mut model = open();
     let seen = says(&mut model);
     let new = format!("{} {}", super::super::PLUS, verbs::NEW);
-    let at = |text: &str| seen.iter().position(|run| run == text);
-    let pages: Vec<&str> = slash::rows(&model)
-        .into_iter()
-        .filter(|row| row.page)
-        .map(|row| row.word)
-        .collect();
-    assert_eq!(
-        pages,
-        ["fleet", "attention", "trail", "board", "prices"],
-        "the menu's pages"
-    );
-    assert!(at(&new) < at(&page(pages[0])), "{seen:?}");
+    assert!(seen.contains(&new), "{seen:?}");
     assert!(seen.contains(&keys::chord_for(keys::Act::New)), "{seen:?}");
-    for word in pages {
-        assert!(at(&page(word)).is_some(), "{word}: {seen:?}");
+    for page in slash::rows(&model).into_iter().filter(|row| row.page) {
+        assert!(
+            !seen.iter().any(|run| run.ends_with(page.word)),
+            "{}: {seen:?}",
+            page.word
+        );
     }
-    assert!(!seen.contains(&page("records")), "not a page: {seen:?}");
+    model.roster[0].workspaces[0].attention = 3;
+    let asking = says(&mut model);
+    assert!(!asking.contains(&"3".to_owned()), "no count: {asking:?}");
     model.bar.pinned = false;
     let shut = says(&mut model);
     assert!(shut.contains(&super::super::PLUS.to_owned()), "{shut:?}");
-    for gone in [page("attention"), new, rows::KEPT.to_owned()] {
-        assert!(!shut.contains(&gone), "{gone}: {shut:?}");
-    }
-}
-
-/// **A page's row fires its word** through the menu's own door, and the
-/// attention row wears the waiting count while there is one.
-#[test]
-fn a_page_row_fires_its_word_and_attention_wears_the_count() {
-    let mut model = open();
-    model.roster[0].workspaces[0].attention = 3;
-    assert!(says(&mut model).contains(&"3".to_owned()));
-    click_bar(&Window::new(), &mut model, &page("attention"));
-    assert_eq!(model.listing, Some(Listing::Queue));
+    assert!(!shut.contains(&new), "{shut:?}");
 }
 
 /// `+ new`'s row begins a conversation on the aimed workspace.
@@ -106,13 +82,13 @@ fn the_filter_narrows_the_rows_and_esc_clears_it() {
 }
 
 /// **Shift+click keeps a row at the top under `PINNED`, and again lets it
-/// go**; with nothing kept the group says how to keep one.
+/// go**; with nothing kept there is no group and no heading for one.
 #[test]
 fn shift_click_keeps_a_row_and_lets_it_go() {
     let ctx = egui::Context::default();
     let mut model = open();
     let seen = says(&mut model);
-    assert!(seen.contains(&rows::KEPT_HINT.to_owned()), "{seen:?}");
+    assert!(!seen.contains(&rows::KEPT.to_owned()), "{seen:?}");
     for (time, kept) in [(1.0, true), (2.0, false)] {
         let at = bar(&tick(&ctx, &mut model, time, None))
             .into_iter()
@@ -139,7 +115,7 @@ fn shift_click_keeps_a_row_and_lets_it_go() {
     }
     model.toggle_kept("20260830T051200Z-a1b2");
     let seen = says(&mut model);
-    assert!(!seen.contains(&rows::KEPT_HINT.to_owned()), "{seen:?}");
+    assert!(seen.contains(&rows::KEPT.to_owned()), "{seen:?}");
     assert!(seen.contains(&ROW.to_owned()), "{seen:?}");
 }
 
@@ -150,7 +126,13 @@ fn the_row_menu_pins_and_unpins() {
     let mut model = open();
     for word in [convs::KEEP, convs::UNKEEP] {
         let mut body = |ctx: &egui::Context| crate::ui::render(ctx, &mut model);
-        right_click(&window, ROW, &mut body);
+        let at = bar(&window.frame(Vec::new(), &mut body))
+            .into_iter()
+            .find(|run| run.text == ROW)
+            .expect("the row")
+            .shown
+            .center();
+        crate::paint_probe::frame::secondary(&window, at, &mut body);
         click(&window, word, &mut body);
     }
     assert!(model.kept().is_empty());

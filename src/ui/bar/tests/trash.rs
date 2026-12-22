@@ -61,7 +61,7 @@ fn the_trashcan_shows_under_the_pointer_asks_on_a_click_and_fires_at_once_with_c
     let mut model = seated();
     model.bar.pinned = true;
     model.convs.push(conv(OTHER, NAME));
-    let row_text = format!("{} {NAME}", theme::glyph::AT_REST);
+    let row_text = NAME.to_owned();
     let rested = tick(&ctx, &mut model, 0.0, None);
     assert!(trash(&rested).is_none(), "no pointer, no trashcan");
     let row = bar(&rested)

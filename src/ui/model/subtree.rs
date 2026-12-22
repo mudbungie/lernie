@@ -45,7 +45,42 @@
 use crate::reply::convs::ConvRow;
 use crate::ui::Model;
 
+/// **What stands under one conversation, counted** — the bar row's three
+/// facts, read off the listing whole rather than off what is unfolded, so a
+/// shut triangle still says what it holds.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Tally {
+    /// It wants a person: it or a member under it is asking
+    /// (`ConvRow::attention`, the server's own fold), or the latest model
+    /// call of any of them failed.
+    pub alert: bool,
+    /// The balls its conversations were started on, its own included.
+    pub balls: usize,
+    /// The agents under it — not itself — holding a driver right now.
+    pub agents: usize,
+}
+
 impl Model {
+    /// **Count what stands under `row`**: itself and every row the server
+    /// listed deeper than it, up to the next that is not. A row the listing
+    /// does not hold — the claim's, before the server answers — is itself
+    /// alone.
+    pub fn tally(&self, row: &ConvRow) -> Tally {
+        let under: Vec<&ConvRow> = self
+            .convs
+            .iter()
+            .skip_while(|listed| listed.root_id != row.root_id)
+            .skip(1)
+            .take_while(|listed| listed.depth > row.depth)
+            .collect();
+        let whole = || std::iter::once(row).chain(under.iter().copied());
+        Tally {
+            alert: row.attention > 0 || whole().any(|member| member.failure.is_some()),
+            balls: whole().filter(|member| member.ball.is_some()).count(),
+            agents: under.iter().filter(|member| member.driven).count(),
+        }
+    }
+
     /// **`rows` with every unopened subtree left out.**
     ///
     /// A pure function of the ordered rows and what the operator has opened.

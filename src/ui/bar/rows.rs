@@ -1,36 +1,38 @@
-//! **The bar's rows** (DESIGN §4.44 item 1): one per conversation of the
-//! aimed workspace, in the listing's order, with the subtree's indent.
+//! **The bar's chats** (DESIGN §4.48 item 9): one row per conversation of
+//! the aimed workspace, in the listing's order, **laid in fixed columns that
+//! line up down the whole list** (`theme::paint::Chat`):
 //!
-//! Expanded, a row is a block of two lines (bl-2997; operator 2026-10-31:
-//! *the name is a useful piece of data, but it's not the most valuable*):
-//! the state glyph in its state's ink and `ConvRow::display` in body ink
-//! (the selected one's in the brand) with the age at the right end, and
-//! beneath them the preview's first line with `ConvRow::name` — the
-//! addressable name — at the right end, both in weak ink at the small size.
-//! The name stands only where it differs from the display: a row whose
-//! display IS its name says it once, at the head. The line beneath is laid
-//! whether or not there is a preview, so every open row is one height.
-//! Collapsed, it is the glyph and the display alone, which the row elides
-//! with `…` at the width it has — so a collapsed bar dragged wider shows
-//! more of each (§4.45 item 2; bl-773e). Every word is `crate::ui::convs`'
-//! or the wire's — a glyph or an age changes there for both painters.
+//! `⏵` · agent name · `!` · balls · agents running · short title
+//!
+//! - **The triangle** stands on a chat that has sub-agents
+//!   (`ConvRow::members`) and shows them under it, indented, as rows of the
+//!   same shape, each its own click (`Model::toggle_subtree` — the fold the
+//!   keyboard's walk reads too).
+//! - **The name** is `ConvRow::name`, what the agent answers to, and the
+//!   **title** is `ConvRow::display` where the server has a title over the
+//!   name (`convs::named`); a row whose display IS its name has no title.
+//! - **`!` is the one mark for a chat that wants a person** — asking,
+//!   flagged, an unread rest, a failed call, on it or under it
+//!   (`Model::tally`). Which of them, the chat says when it is opened; the
+//!   row's help says it in a sentence meanwhile.
+//! - **The two counts** are the balls its conversations were started on and
+//!   the agents under it holding a driver now, each blank at zero.
+//!
+//! **A slot with nothing to say keeps its width.** Collapsed, a row is the
+//! `!` and as much of the name as the dragged width holds (§4.45 item 2).
 //!
 //! **A trashcan stands at the open row's right end while the pointer is
-//! over it** (§4.44 item 1; bl-e837): `theme::paint::Row`'s door, in faint
-//! ink and lit under the pointer, under a seat of its own. **The row's help
-//! is `convs::help`'s sentence** — the state in words and the failure clause
-//! — so the glyph's meaning is one rest of the pointer away (bl-d9ce). Its click asks
-//! before deleting — the confirmation on the box (`super::confirm`) — and
-//! with Ctrl held it deletes at once; both go through `Model::post_delete`,
-//! the one door `/delete` goes through too (§4.42 item 5).
+//! over it** (§4.44 item 1; bl-e837); its click asks before deleting — the
+//! confirmation on the box (`super::confirm`) — and with Ctrl held it
+//! deletes at once, both through `Model::post_delete`.
 //!
-//! **Open, the listing is laid in two parts and parted by age** (DESIGN
-//! §4.48 item 5): the conversations kept at the top under `PINNED` — Shift+
-//! click on a row keeps it or lets it go, as the row's menu does — then the
-//! rest in the listing's own order, a small heading over a hairline wherever
-//! a root's age crosses onto another stretch of the calendar
-//! (`convs::epoch`). Both parts answer to the filter (`super::verbs`); the
-//! collapsed bar is the listing whole, none of the four.
+//! **Open, the list is laid in two parts and parted by age** (§4.48 item
+//! 5): the chats kept at the top under `PINNED` — Shift+click on a row keeps
+//! it or lets it go, as the row's menu does — and the heading stands only
+//! while something is kept; then the rest, a small heading over a hairline
+//! wherever a root's age crosses onto another stretch of the calendar
+//! (`convs::epoch`). **A chat is kept, filtered and parted whole**: its
+//! shown sub-agents go where it goes. The collapsed bar is the list whole.
 
 use crate::reply::convs::ConvRow;
 use crate::ui::{Model, convs, theme};
@@ -38,27 +40,29 @@ use crate::ui::{Model, convs, theme};
 /// What an aimed workspace with no conversation says, open. **It names the next
 /// act**, the `+ new` at the bar's head.
 pub const EMPTY: &str = "no conversations here yet — + new begins one";
-/// What the bar says, open, with nothing aimed: the foot is where one is.
+/// What the bar says, open, with nothing aimed.
 pub const NOTHING_AIMED: &str = "pick a workspace below";
 /// The kept group's heading, the baseline's word.
 pub const KEPT: &str = "PINNED";
-/// What the kept group says while it keeps nothing.
-pub const KEPT_HINT: &str = "shift-click a conversation to pin";
 /// What the listing says when the filter leaves nothing.
 pub const NOTHING_MATCHES: &str = "nothing matches";
 /// What Shift on a row's click does, said after its own sentence.
 pub const SHIFT_KEEPS: &str = "; Shift+click keeps it at the top of this bar";
+/// What the triangle is called, and what it does.
+pub const FOLD: &str = "sub-agents";
+pub const FOLD_HELP: &str = "shows or hides the agents this one started";
 
 /// What a frame's rows were asked to do.
 #[derive(Default)]
 struct Asked {
     picked: Option<String>,
     kept: Option<String>,
+    folded: Option<String>,
     trashed: Option<(String, bool)>,
 }
 
 /// **Paint the rows**, scrolled where they outrun the bar, and do what was
-/// clicked — `Model::select`, the one door, or the keeping.
+/// clicked — `Model::select`, the one door, the keeping, or the fold.
 pub(super) fn render(ui: &mut egui::Ui, model: &mut Model, open: bool) {
     let rows = model.rows();
     if rows.is_empty() {
@@ -74,39 +78,57 @@ pub(super) fn render(ui: &mut egui::Ui, model: &mut Model, open: bool) {
     }
     let kept = model.kept();
     let sift = model.bar.sift.clone();
-    let (top, rest): (Vec<&ConvRow>, Vec<&ConvRow>) = rows
+    let mut chats: Vec<Vec<&ConvRow>> = Vec::new();
+    for row in &rows {
+        match chats.last_mut() {
+            Some(chat) if row.depth > 0 => chat.push(row),
+            _ => chats.push(vec![row]),
+        }
+    }
+    let (top, rest): (Vec<_>, Vec<_>) = chats
+        .into_iter()
+        .filter(|chat| !open || chat.iter().any(|row| super::verbs::sifted(row, &sift)))
+        .partition(|chat| {
+            open && chat
+                .first()
+                .is_some_and(|root| kept.contains(&root.root_id))
+        });
+    let names: Vec<(f32, String)> = top
         .iter()
-        .filter(|row| !open || super::verbs::sifted(row, &sift))
-        .partition(|row| open && kept.contains(&row.root_id));
+        .chain(&rest)
+        .flatten()
+        .map(|row| (stood_in(row), convs::named(row).0))
+        .collect();
+    let column = open.then(|| theme::paint::name_column(ui, &names, ui.available_width()));
     let now = convs::epoch::now();
     let mut asked = Asked::default();
     egui::ScrollArea::vertical()
         .id_salt("bar")
         .auto_shrink(false)
         .show(ui, |ui| {
-            if open {
+            if !top.is_empty() {
                 heading(ui, KEPT, theme::BRAND);
-                if kept.is_empty() {
-                    inset(ui, KEPT_HINT, theme::INK_WEAK);
-                }
-                for row in &top {
-                    listed(ui, model, row, open, &mut asked);
+                for row in top.iter().flatten() {
+                    listed(ui, model, row, column, &mut asked);
                 }
                 ui.add_space(theme::space::S);
-                if rest.is_empty() && !sift.trim().is_empty() {
-                    theme::paint::empty(ui, NOTHING_MATCHES);
-                }
+            }
+            if top.is_empty() && rest.is_empty() {
+                theme::paint::empty(ui, NOTHING_MATCHES);
             }
             let mut last = None;
-            for row in &rest {
-                if open && row.depth == 0 {
-                    let epoch = convs::epoch::epoch(now, row.age_secs);
-                    if last.as_ref() != Some(&epoch) {
-                        parting(ui, &epoch);
-                        last = Some(epoch);
-                    }
+            for chat in &rest {
+                let epoch = chat
+                    .first()
+                    .filter(|_| open)
+                    .map(|root| convs::epoch::epoch(now, root.age_secs));
+                if epoch.is_some() && last != epoch {
+                    parting(ui, epoch.as_deref().unwrap_or_default());
+                    last = epoch;
                 }
-                listed(ui, model, row, open, &mut asked);
+                for row in chat {
+                    listed(ui, model, row, column, &mut asked);
+                }
             }
         });
     if let Some(id) = asked.picked {
@@ -115,6 +137,9 @@ pub(super) fn render(ui: &mut egui::Ui, model: &mut Model, open: bool) {
     if let Some(id) = asked.kept {
         model.toggle_kept(&id);
     }
+    if let Some(id) = asked.folded {
+        model.toggle_subtree(&id);
+    }
     if let Some((id, at_once)) = asked.trashed {
         if at_once {
             model.post_delete(&id);
@@ -122,6 +147,11 @@ pub(super) fn render(ui: &mut egui::Ui, model: &mut Model, open: bool) {
             model.begin_deleting(&id);
         }
     }
+}
+
+/// How far a sub-agent's row stands in: a step a level.
+fn stood_in(row: &ConvRow) -> f32 {
+    convs::indent(row.depth) - convs::STEP
 }
 
 /// **A heading at the small size**, in `ink`, standing over the rows' glyphs.
@@ -166,76 +196,90 @@ fn parting(ui: &mut egui::Ui, epoch: &str) {
     ui.add_space(1.0 + ui.spacing().item_spacing.y);
 }
 
-/// **One row of the listing and what its click asked**: a click selects it,
-/// Shift held keeps it or lets it go, the trashcan deletes; its menu hangs
-/// off it as the roster's does (§4.23).
-fn listed(ui: &mut egui::Ui, model: &mut Model, row: &ConvRow, open: bool, asked: &mut Asked) {
-    let (seat, trash) = one(ui, model, row, open);
-    if seat.clicked() {
-        if ui.input(|i| i.modifiers.shift) {
+/// **One row of the list and what its clicks asked**: a click selects it,
+/// Shift held keeps a chat or lets it go (a sub-agent goes where its chat goes), the triangle shows or hides what is
+/// under it, the trashcan deletes; its menu hangs off it as the roster's
+/// does (§4.23).
+fn listed(
+    ui: &mut egui::Ui,
+    model: &mut Model,
+    row: &ConvRow,
+    column: Option<f32>,
+    asked: &mut Asked,
+) {
+    let seats = one(ui, model, row, column);
+    if seats.row.clicked() {
+        if row.depth == 0 && ui.input(|i| i.modifiers.shift) {
             asked.kept = Some(row.root_id.clone());
         } else {
             asked.picked = Some(row.root_id.clone());
         }
     }
-    if trash.is_some_and(|door| door.clicked()) {
+    if seats.fold.is_some_and(|fold| fold.clicked()) {
+        asked.folded = Some(row.root_id.clone());
+    }
+    if seats.door.is_some_and(|door| door.clicked()) {
         let at_once = ui.input(|i| i.modifiers.command);
         asked.trashed = Some((row.root_id.clone(), at_once));
     }
     if let Some(aim) = model.aim.clone() {
-        convs::menu::show(&seat, model, &aim, row);
+        convs::menu::show(&seats.row, model, &aim, row);
     }
 }
 
-/// **One row**, answering the seat a click lands on and the trashcan's where
-/// it stood. Open, it is the whole block — glyph and display, the age at the
-/// right end, the preview beneath with the name at its right end — under one
-/// seat, so the tint fills what a click takes (DESIGN §4.44 item 5); the
-/// trashcan is the open row's alone, since a collapsed row has no room past
-/// its glyph.
+/// **One row in the columns**, `column` wide at the name — or collapsed,
+/// with none, the mark and the name alone. The trashcan is the open row's,
+/// since a collapsed row has no room past its name.
 fn one(
     ui: &mut egui::Ui,
     model: &Model,
     row: &ConvRow,
-    open: bool,
-) -> (egui::Response, Option<egui::Response>) {
-    let selected = model.conversation.as_ref() == Some(&row.root_id);
-    let ink = if selected { theme::BRAND } else { theme::INK };
-    let (glyph, glyph_ink) = convs::mark(row);
-    let age = convs::age(row.age_secs);
-    let preview = row.preview.lines().next().unwrap_or_default();
-    let beneath = if open {
-        vec![(preview.to_owned(), theme::INK_WEAK, egui::TextStyle::Small)]
-    } else {
-        Vec::new()
-    };
-    let name = open
-        .then(|| row.name.clone().filter(|name| *name != row.display))
-        .flatten();
-    let (seat, trash) = theme::paint::Row {
-        mark: (glyph, glyph_ink),
-        words: row.display.clone(),
-        ink,
+    column: Option<f32>,
+) -> theme::paint::Seats {
+    let open = column.is_some();
+    let tally = model.tally(row);
+    let (name, title) = convs::named(row);
+    let seats = theme::paint::Chat {
+        fold: (row.members > 1).then(|| model.subtree_open(&row.root_id)),
+        name,
+        alert: tally.alert,
+        balls: tally.balls,
+        agents: tally.agents,
+        title,
         state: convs::rule(row),
-        chosen: selected,
-        indent: if open {
-            convs::indent(row.depth) - convs::STEP
-        } else {
-            0.0
-        },
-        aside: open.then_some((age, None)),
-        beneath,
-        tail: name,
+        chosen: model.conversation.as_ref() == Some(&row.root_id),
+        indent: stood_in(row),
+        column,
         door: open.then_some((theme::glyph::TRASH, convs::TRASH_HELP)),
-        help: convs::help(row) + if open { SHIFT_KEEPS } else { "" },
+        fold_told: (FOLD, FOLD_HELP),
+        help: told(row, tally) + if open { SHIFT_KEEPS } else { "" },
     }
-    .paint_doored(ui);
+    .paint(ui);
     crate::ui::act::tag(
-        &seat,
+        &seats.row,
         &[crate::verbs::TRANSCRIPT.word, crate::verbs::FOLLOW.word],
     );
-    if let Some(trash) = &trash {
+    if let Some(trash) = &seats.door {
         crate::ui::act::tag(trash, &[crate::verbs::DELETE_AGENT.word]);
     }
-    (seat, trash)
+    seats
+}
+
+/// **A row's sentence**: the two counts in words where there is one to say,
+/// then `convs::help`'s — the state, the failure, the click — so every
+/// column is one rest of the pointer from its meaning.
+pub(super) fn told(row: &ConvRow, tally: crate::ui::model::Tally) -> String {
+    let mut said: Vec<String> = [
+        (tally.balls, "ball", "tracked"),
+        (tally.agents, "agent", "running"),
+    ]
+    .into_iter()
+    .filter(|(count, _, _)| *count > 0)
+    .map(|(count, noun, doing)| {
+        let plural = if count == 1 { "" } else { "s" };
+        format!("{count} {noun}{plural} {doing} under it")
+    })
+    .collect();
+    said.push(convs::help(row));
+    said.join(" · ")
 }

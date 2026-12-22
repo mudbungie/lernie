@@ -41,7 +41,10 @@ fn the_mark_stands_top_right_at_every_width_and_the_tabs_stand_left_of_it() {
             assert!(y1 < 2.0 * f64::from(theme::ROW), "{at}: at the top");
             if world == "tabbed" {
                 let harness = crate::snapshot::seat(model, w, h);
-                let tab = harness.get_by_label("tidy the rule");
+                let tab = harness
+                    .query_all_by_label("tidy the rule")
+                    .find(|node| node.role() == egui::accesskit::Role::Link)
+                    .expect("the tab beside the bar's row of the same name");
                 let tab = tab.bounding_box().expect("a tab has a seat");
                 assert!(tab.x1 <= x0, "{at}: the tab stands left of the mark");
             }

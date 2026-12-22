@@ -1,7 +1,7 @@
 //! **The bar's head is a comfortable target** (DESIGN §4.44 item 1;
-//! bl-bc9d): the pin is a door at the heading size with `S` of air inside
-//! the seat, collapsed and open alike; `+ new` is the first row under it
-//! (§4.48 item 5), a whole row's seat.
+//! bl-bc9d): the gear, always, and the pin, while the bar is open (§4.48
+//! item 9), are doors at the heading size with `S` of air inside the seat;
+//! `+ new` is the first row under them, a whole row's seat.
 
 use super::{ROW, bar, said, tick};
 use crate::paint_probe::fills_of;
@@ -15,9 +15,9 @@ fn heading(ctx: &egui::Context) -> f32 {
     ctx.fonts(|fonts| fonts.row_height(&font))
 }
 
-/// **The pin is at least a heading line tall, and its seat holds `S` of
-/// air besides**: collapsed, its glyph is laid at the heading size, and `+`
-/// stands under it; open and under the pointer, the wash that fills the
+/// **The head's doors are at least a heading line tall, and a seat holds
+/// `S` of air besides**: collapsed, the gear is laid at the heading size
+/// with no pin beside it, and `+` stands under it; open and under the pointer, the wash that fills the
 /// pin's seat stands the heading line plus the air each side.
 #[test]
 fn the_pin_is_heading_sized_with_air_inside_the_seat() {
@@ -27,8 +27,12 @@ fn the_pin_is_heading_sized_with_air_inside_the_seat() {
     let tall = heading(&ctx);
     let pin = shut
         .iter()
-        .find(|run| run.text == theme::glyph::PIN)
-        .unwrap_or_else(|| panic!("the pin in {shut:?}"));
+        .find(|run| run.text == theme::glyph::GEAR)
+        .unwrap_or_else(|| panic!("the gear in {shut:?}"));
+    assert!(
+        !shut.iter().any(|run| run.text.contains(theme::glyph::PIN)),
+        "a shut bar has no pin: {shut:?}"
+    );
     assert!(pin.laid.height() >= tall, "{:?}", pin.laid);
     let plus = shut
         .iter()
@@ -57,25 +61,36 @@ fn the_pin_is_heading_sized_with_air_inside_the_seat() {
 }
 
 /// **Pinned, it stands open whatever the pointer does**; the pin is one
-/// toggle wearing the act it would do, and the collapsed head shows its
-/// glyph alone.
+/// toggle wearing the act it would do, and it stands only while the bar is
+/// open.
 #[test]
 fn the_pin_holds_it_open_and_says_what_it_would_do() {
     let window = Window::new();
     let mut model = seated();
-    let mut body = |ctx: &egui::Context| crate::ui::render(ctx, &mut model);
-    let shut = window.text(&mut body);
-    assert!(shut.lines().any(|line| line == theme::glyph::PIN), "{shut}");
-    crate::test_support::window::click(&window, theme::glyph::PIN, &mut body);
-    assert!(model.bar.pinned);
-    let ctx = egui::Context::default();
-    let pinned = said(&tick(&ctx, &mut model, 0.0, None));
-    let unpin = theme::worded(theme::glyph::PIN, super::super::UNPIN);
-    assert!(pinned.contains(&unpin), "{pinned:?}");
-    assert!(pinned.contains(&ROW.to_owned()), "{pinned:?}");
-    model.bar.pinned = false;
     model.bar.left_at = Some(0.0);
+    let ctx = egui::Context::default();
     let open = said(&tick(&ctx, &mut model, 0.5, None));
     let pin = theme::worded(theme::glyph::PIN, super::super::PIN);
     assert!(open.contains(&pin), "{open:?}");
+    model.bar.pinned = true;
+    let unpin = theme::worded(theme::glyph::PIN, super::super::UNPIN);
+    let pinned = said(&tick(&ctx, &mut model, 9.0, None));
+    assert!(pinned.contains(&unpin), "{pinned:?}");
+    assert!(pinned.contains(&ROW.to_owned()), "{pinned:?}");
+    super::click_bar(&window, &mut model, &unpin);
+    assert!(!model.bar.pinned, "the pin's click lets it go");
+}
+
+/// **The gear opens the preferences, collapsed and open**: the settings
+/// overlay, through the word's own door.
+#[test]
+fn the_gear_opens_the_preferences_shut_and_open() {
+    for pinned in [false, true] {
+        let window = Window::new();
+        let mut model = seated();
+        model.bar.pinned = pinned;
+        assert_eq!(model.page(), None);
+        super::click_bar(&window, &mut model, theme::glyph::GEAR);
+        assert_eq!(model.page(), Some(crate::ui::Page::default()), "{pinned}");
+    }
 }

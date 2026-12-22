@@ -99,7 +99,11 @@ fn a_click_selects_and_the_close_closes() {
 #[test]
 fn a_tab_wears_its_selects_tag() {
     let harness = crate::snapshot::seat(two_open(), 1400.0, 900.0);
-    let tab = harness.get_by_label("tidy the rule");
+    // The bar's row wears the same name, so the tab is the link of it.
+    let tab = harness
+        .query_all_by_label("tidy the rule")
+        .find(|node| node.role() == egui::accesskit::Role::Link)
+        .expect("the tab");
     assert_eq!(
         tab.author_id(),
         Some(

@@ -169,6 +169,8 @@ fn a_failed_row_paints_its_clause_above_its_preview_and_in_its_own_tone() {
     model.convs = vec![crate::reply::convs::ConvRow {
         tone: Tone::Bad,
         failure: "no credential for provider row \"work\"".to_owned().into(),
+        driven: false,
+        ball: None,
         preview: "the last thing it managed to say".to_owned(),
         ..conv("id", "a refusing conversation")
     }];

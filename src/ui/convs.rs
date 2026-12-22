@@ -138,6 +138,19 @@ pub fn headline(row: &ConvRow) -> String {
     format!("{} {}", mark(row).0, words(row))
 }
 
+/// **The agent's name and the chat's short title** — the bar's two columns
+/// of words (`crate::ui::bar`). The name is what the agent answers to
+/// ([`ConvRow::name`]), and the display where the server has none it will
+/// answer to; the title is the display where it says more than the name,
+/// and empty where it is the name.
+pub fn named(row: &ConvRow) -> (String, String) {
+    let name = row.name.clone().unwrap_or_else(|| row.display.clone());
+    let title = Some(row.display.clone())
+        .filter(|display| *display != name)
+        .unwrap_or_default();
+    (name, title)
+}
+
 /// The headline after its glyph — what the row paints in the row's own ink.
 pub(crate) fn words(row: &ConvRow) -> String {
     let mut said = vec![format!("{}  {}", row.display, age(row.age_secs))];

@@ -6953,6 +6953,81 @@ bar* is §4.42 item 11's rule, re-homed (item 4). *A Bot* is defined in item
      clipped one knew: a run a rail's box scrolled past its edge stands on
      the image with nothing painted, by the scroll's design.
 
+9. **The bar, second pass: a head, `new`, the filter, and the chats in
+   fixed columns** (amending item 5 and §4.44 item 1; bl-3976 under
+   bl-bbfa; `src/ui/bar.rs`, `bar/rows.rs`, `theme/paint/chat.rs`). The
+   operator's ruling of 2026-12-21: a conversation's activity is read in the
+   list of chats and nowhere else, and the bar says what a thing is rather
+   than repeating a menu. Top to bottom:
+   - **The head**: the preferences' gear `⚙`, **always** — collapsed and
+     open — opening the settings overlay through `/settings`' own door; and
+     the pin, **only while the bar is open**, since a collapsed bar offers
+     nothing a pin would hold.
+   - **`+ new`**, `+` alone collapsed and `+ new` with its chord open, as
+     item 5 built it.
+   - **The page rows are gone.** `attention`, `fleet`, `trail`, `board` and
+     `prices` no longer stand under `new`: what each opened is reached from
+     the preferences, and the words still open their panes for whoever
+     types them. `attention`'s count went with its row — the mark on a chat
+     row is what it counted.
+   - **The filter**, item 5's, unmoved: it narrows by the agent's name, the
+     title and the preview, and a chat answers whole — a shown sub-agent
+     that matches keeps its chat on the glass.
+   - **The chats, each row in fixed columns that line up down the whole
+     list**, in this order: the triangle · the agent's name · the mark ·
+     the ball count · the running-agent count · the short title.
+     **A slot with nothing to say keeps its width**, so every column
+     stands at one x on every row.
+     - **The triangle** (`⏵` shut, `⏷` shown — the body font has no small
+       triangle and has these) stands on a chat whose `members` exceed
+       one, and shows what hangs under it as indented rows of the same
+       shape, each selected by its own click. It is `Model::toggle_subtree`,
+       the fold the keyboard's walk already reads, so a row a click can
+       reach is a row a key can. The indent is spent inside the name's
+       column, so the columns after the name do not move. Machinery a
+       procedure forked — titler, evaluator, guard — never reaches the
+       listing (§4.11; yog bl-009a), and nothing here re-admits it.
+     - **The name** is `ConvRow::name`, what the agent answers to; the
+       **title** is `ConvRow::display` where it says more than the name
+       (the server's ladder puts a landed title over the name), and blank
+       where it is the name (`convs::named`). The name's column is as wide
+       as the widest name listed, and never more than 45% of the row.
+     - **The mark is `!`, one glyph**, in the attention accent, for a chat
+       that wants a person: `attention` above zero — the server's fold
+       over asking, flagged and unanswered rests, on it or under it — or a
+       failed latest model call on it or on any row under it
+       (`Model::tally`). Which of them it is, the chat says when opened;
+       the row's help says it in a sentence meanwhile.
+     - **The two counts are never two bare numbers**: `⏺N` in weak ink is
+       the balls the chat's conversations were started on (the wire's
+       `ball` on each row, the chat's own included); `▶N` in the working
+       accent is the agents under it holding a driver right now (the
+       wire's `stoppable` on each row under it — not `state`, which is the
+       badge over a whole subtree and reads live on a quiet parent). Each
+       is blank at zero.
+     Both counts and the mark are read off the listing whole, not off what
+     is unfolded, so a shut triangle still says what it holds.
+   - **The row lost its state glyph, its age, its preview line and the
+     name at the line's end** (§4.44 item 1, bl-2997): it is one line. The
+     state rule at its left edge, the trashcan under the pointer, the
+     row's menu and the age separators stand as they did.
+   - **The pinned group stands only while something is pinned**: the
+     heading and its *shift-click a conversation to pin* line are gone
+     from an empty group; Shift+click and the row's menu keep a chat as
+     before, and a kept chat takes its shown sub-agents with it.
+   - **Collapsed**, a row is the mark's slot and as much of the name as the
+     dragged width holds: enough to say a list is there and which of it
+     wants a person.
+   - **The foot is not this item's**: the workspace's door leaves the bar
+     with bl-0baf, which stands it at the window's bottom edge.
+   **What the wire does not say, and the column that waits for it.** A
+   ball is counted where a conversation was *started on* one; a ball an
+   agent claimed mid-conversation is on no row, so the count is the
+   start-flow balls and not every ball the agent holds. *Unread* is not a
+   fact of its own: an unanswered rest rides `attention` until it is
+   acknowledged, and nothing says a reply arrived since this seat last
+   looked. *Ever had sub-agents* is read as *has any listed now*.
+
 **The order it lands in**, each its own ball under bl-7942 and judged on
 the probe display beside the baseline: the tones (3) first, since every
 later capture is compared under them; then the bubbles (2); then the box and
@@ -7342,7 +7417,7 @@ named.
 | `src/ui/model/start.rs` | a start between its two acts: what is held, what each receipt does to it, the born-on role written onto the body the fire carries back (§4.39), and the refusal that retires it with the goal back in the box (§4.26). | ~255 |
 | `src/ui/model/start/spread.rs` | the same start with n in the middle (§4.36): the obligation it is over, the fan its staging receipt composes, and the one fire per candidate the fan's own answer does. | ~130 |
 | `src/ui/model/claim.rs` | the claim a start leaves on the selection: the row it stands in for, what is not asked about it, and the answer that spends it. | ~130 |
-| `src/ui/model/subtree.rs` | what hangs under a conversation, and whether it is on the glass: the descent fold `Model::rows` applies, and the set of what an operator has opened (§4.11). | ~85 |
+| `src/ui/model/subtree.rs` | what hangs under a conversation, and whether it is on the glass: the descent fold `Model::rows` applies, the set of what an operator has opened (§4.11), and the tally of what stands under a row — the mark, the balls, the agents running (§4.48 item 9). | ~120 |
 | `src/ui/model/tabs.rs` | **the tabs between frames** (§4.44 item 2): `Tab`, the strip's query, the open `Model::select` performs, the close onto a neighbour or the workspace, and the two ways the server takes one — a listing that no longer knows it, a selection it put down — plus a start's claimed name renamed to the root it resolves to. | ~125 |
 | `src/ui/model/sent.rs` | **a sent message between frames** (§4.45 item 4): `Sent`, the one door both deposits go through that records what it composed beside the act, the selected conversation's records as a query, and the three endings decided where each fact arrives — the receipt that changes the ink, the read that carries the words and retires the record, the refusal or unsent act that drops it with the words back in the box ahead of the draft. | ~170 |
 | `src/ui/roster.rs` | **the window's one list** (§4.39): the servers this seat reaches as an accordion, the open one's workspaces under it and the aimed workspace's conversations under their own row — the word on the glass, the sections, what each says when it has none, and the header naming the address it dials. The strip of window-level acts split out at the design-time budget (`roster/acts.rs`), one workspace's own row with it (`roster/workspace.rs`), and the server's own row and order with them (`roster/server.rs`). | ~190 |
@@ -7468,7 +7543,7 @@ named.
 | `src/ui/theme/bubble.rs` | the four bubbles by role (§4.45 item 7): the operator's the brand at half a tint, the trail on the ground inside a hairline, intermediate prose on the surface, final prose raised — derived from the palette, no literal. | ~50 |
 | `src/ui/theme/glyph.rs` | the glyph an act or a gutter wears: every character a control or a transcript row spells, asserted to have a glyph in the body font. | ~60 |
 | `src/ui/theme/paint/knob.rs` | the slider, the settings pane's number knob (§4.46 item 4): the one home of egui's slider, taking its help sentence; it steps on the arrows while it holds the keyboard — egui's own arrow moves a point of the run and rounds to nothing on a coarse step — and takes the keyboard on a press. | ~60 |
-| `src/ui/theme/paint.rs` | **the anatomy as paint** (§4.38, `docs/STYLE.md` §5): the row with its state rule (`paint/row.rs`: one line, or a block of lines under one seat), the rail and elbow, the ruled block, the section and the field — every shape a pane puts on the glass that is not a bare label, written once — **and every control** (§4.46 item 2): the door, the button, the toggle, the seat and the slider each take the control's help sentence beside its word, attach it as the tooltip and, in test builds, record the seat for the instruments; `rules/no-bare-control.yml` confines egui's own control constructors to this directory. | ~160 |
+| `src/ui/theme/paint.rs` | **the anatomy as paint** (§4.38, `docs/STYLE.md` §5): the row with its state rule (`paint/row.rs`: one line, or a block of lines under one seat), the chat row in its fixed columns (`paint/chat.rs`; §4.48 item 9), the rail and elbow, the ruled block, the section and the field — every shape a pane puts on the glass that is not a bare label, written once — **and every control** (§4.46 item 2): the door, the button, the toggle, the seat and the slider each take the control's help sentence beside its word, attach it as the tooltip and, in test builds, record the seat for the instruments; `rules/no-bare-control.yml` confines egui's own control constructors to this directory. | ~160 |
 | `src/ui/theme/visuals.rs` | the one adapter into egui: the tokens installed as a `Style` once per frame — which slot each fills, and the one stroke left on the glass. | ~90 |
 | `src/ui/theme/fonts.rs` | **the fallback face** (§4.43): the fixed list of system paths a CJK face is kept at, and egui's faces with the first readable one pushed last in both families. | ~110 |
 | `src/mark.rs` | the seat's own mark: the two inks, the three shapes, the two emissions — and where a desktop actually looks for one. | ~160 |

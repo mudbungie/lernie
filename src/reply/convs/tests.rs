@@ -43,6 +43,8 @@ fn a_row_carries_what_the_list_paints_and_ignores_what_it_does_not() {
             depth: 0,
             tone: Tone::Live,
             failure: None,
+            driven: true,
+            ball: Some("bl-428f".to_owned()),
         }
     );
 }
@@ -171,4 +173,28 @@ fn a_row_that_is_not_a_row_refuses_by_name() {
                               "uncertain": false}))
     .expect_err("no preview");
     assert!(refusal.contains("\"preview\""), "{refusal}");
+}
+
+/// **The two facts the bar counts by** (REMOTE §9.4): `stoppable` is this
+/// agent's own driver and reads false where a row does not say; `ball` is
+/// an object whose id is the fact, and one that is not an object, or has no
+/// id, refuses rather than reading as no ball.
+#[test]
+fn the_driver_and_the_ball_are_read_and_a_malformed_ball_refuses() {
+    let base = |ball: serde_json::Value| {
+        row(&json!({
+            "root_id": "x", "display": "x", "state": "live", "uncertain": false,
+            "preview": "", "age_secs": 0, "attention": 0, "members": 1, "depth": 0,
+            "tone": "live", "ball": ball,
+        }))
+    };
+    let quiet = base(serde_json::Value::Null).expect("a row");
+    assert!(!quiet.driven, "a row that does not say is not running");
+    assert_eq!(quiet.ball, None);
+    assert!(
+        base(json!("bl-428f"))
+            .expect_err("not an object")
+            .contains("\"ball\"")
+    );
+    assert!(base(json!({})).expect_err("no id").contains("\"id\""));
 }

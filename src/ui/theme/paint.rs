@@ -14,6 +14,8 @@ use egui::{Color32, Pos2, Rect, Response, Sense, Stroke, vec2};
 
 use super::{BRAND, INK, INK_FAINT, INK_WEAK, RADIUS, RULE, space, type_scale};
 
+/// The chat row: the bar's fixed columns.
+mod chat;
 /// The button, the toggle seat: the one home of egui's own controls.
 mod control;
 /// The two fields that take text: the one-line box and the composer.
@@ -29,6 +31,7 @@ mod row;
 /// The round send door at the box's trailing end.
 mod send;
 
+pub use chat::{Chat, Seats, name_column};
 pub use control::{button, seat, toggle};
 pub use item::{STACK, detail, hairline, item, laid, title};
 pub use knob::slider;

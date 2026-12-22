@@ -58,13 +58,15 @@ it looks like and where a person's eye goes first.
 **The window is one column beside a bar** (DESIGN §4.42, bl-7859; §4.44,
 bl-f772; it was two columns until the operator's ruling of 2026-10-12, and
 three before that). The **bar** on the left lists the aimed workspace's
-conversations: a glyph column a few characters wide until the pointer is
-over it, then its rows in full — state glyph, name, the first line beneath in
-weak ink, the age at the right — collapsed, the glyph and as much of the
-name as the dragged width holds — staying open 0.75 s after the pointer
-leaves, or always while pinned (the pin at its head, persisted); its edge
-drags either width, and both are remembered (DESIGN §4.45). `+ new` is
-at its head on the right; its foot is the **workspace**, the one place a
+chats (DESIGN §4.48 item 9): collapsed, a column a few characters wide — the
+preferences' gear, `+`, and for each chat the `!` where it wants a person and
+as much of its name as the dragged width holds — until the pointer is over
+it, then top to bottom the gear and the pin, `+ new` with its chord, the
+filter, and the chats, each one line in fixed columns: the triangle that
+shows its sub-agents, the agent's name, `!`, the ball count, the
+running-agent count, the short title. It stays open 0.75 s after the pointer
+leaves, or always while pinned (the pin persisted); its edge
+drags either width, and both are remembered (DESIGN §4.45). Its foot is the **workspace**, the one place a
 workspace is chosen, a dropup opening upward. Over the transcript stands the
 column's **head**: the seat's mark at its right end, a door to the settings
 pane, and left of it the **tab strip**, one tab per conversation opened in
@@ -81,7 +83,8 @@ no shape and no yield; the one dragged edge is the bar's. **Every control tells*
 
 **The eye lands on green.** The ask above the prompt is a green-framed box;
 a dropup's check is green for the moment its list is fresh; the switcher's
-asking rows wear `?` in green. The prompt line does not change while a
+asking rows wear `?` in green, and a chat that wants a person wears `!` in
+green on the bar. The prompt line does not change while a
 conversation asks (bl-81d0). A window with nothing waiting has nothing green on it.
 
 **The status bar is the conversation's line and the seat's** (DESIGN §4.42,
@@ -182,10 +185,10 @@ conversations at 48 a row scrolls twice as much; a control is its word plus
 its padding, no taller than it needs. **A row with lines beneath its head
 stands as tall as its lines** (`theme::paint::Row`; bl-2997): the head at
 the body's own height, each line beneath at its own, `XXS` of air above and
-below and none between — the bar's two-line row is `XXS + BODY's height +
-SMALL's height + XXS`, about a sixth under the `ROW + SMALL's height + XXS`
-of a head centred in `ROW` with a line hung beneath, which spent a third of
-the block on air. A block's corner is `RADIUS 6` in
+below and none between — a head over one small line is `XXS + BODY's
+height + SMALL's height + XXS`, about a sixth under the `ROW + SMALL's
+height + XXS` of a head centred in `ROW` with a line hung beneath, which
+spent a third of the block on air. A block's corner is `RADIUS 6` in
 proportion; a state's rule is `RULE 3`, as on the phone.
 
 ## 5. Anatomy
@@ -211,24 +214,34 @@ wash under the pointer and the brand ring while it holds the keyboard, as any
 door — and the tab strip wrapping in the room left of it, each run whole.
 With no tab open the mark stands alone.
 
-**The bar's head** (`bar::head`): two links at `HEADING` with `S` of air
-inside each seat (`theme::paint::heading_link`; bl-bc9d) — the pin in
-`INK_WEAK` at the left, `+ new` in `INK_WEAK` at the right — the one place
-a link is larger than its word, because a target a pointer reaches for at
-the top of a column is reached for often.
+**The bar's head** (`bar::head`): links at `HEADING` with `S` of air
+inside each seat (`theme::paint::heading_link`; bl-bc9d) — the gear `⚙` in
+`INK_WEAK` at the left, always, the preferences' door; and right of it, only
+while the bar is open, the pin with its word. The one place a link is larger
+than its word, because a target a pointer reaches for at the top of a column
+is reached for often. `+ new` is the row under it.
 
-**A bar row** (`bar::rows`): the row above as a two-line block (bl-2997).
-The head is led by the conversation's state glyph in its state's ink, then
-`ConvRow::display` in `INK` (the selected one's in the brand) at `BODY`, the
-age at the right end in `INK_WEAK` at `SMALL`; beneath it the preview's
-first line at the left in `INK_WEAK` at `SMALL`, cut with `…` at the width
-the name leaves it, and `ConvRow::name` at the right end in the same ink and
-size (`theme::paint::Row::tail`), only where it differs from the display.
-`XXS` of air above and below and none between the lines (§4). While the
-pointer is over it — `🗑` in `INK_FAINT` at the head's right end under a seat
-of its own (`theme::paint::Row::door`; bl-e837), lit with the wash like every
-door, the age stepping left of it; the row keeps its wash while the pointer
-is on the trashcan. Collapsed, the glyph and the display alone, one line. **The deletion's confirmation**
+**A bar row** (`bar::rows`, `theme::paint::Chat`): one line, `ROW` tall, in
+**fixed columns** that stand at one x on every row of the list, each slot
+keeping its width when it has nothing to say:
+`⏵` · name · `!` · `⏺N` · `▶N` · title.
+The triangle, `⏵` shut and `⏷` shown, at `SMALL` in `INK_WEAK` (`INK` under
+the pointer) under a seat of its own, on a chat that has sub-agents; the
+agent's name in `INK` at `BODY` (the selected one's in the brand), cut with
+`…` at its column, which is as wide as the widest name listed and at most
+45% of the row; `!` in the attention accent — **the one mark** for asking,
+flagged, unread and failed alike; the balls under it as `⏺N` in `INK_WEAK`
+and the agents running under it as `▶N` in the working accent, each blank
+at zero — **two counts are never two bare numbers**, so each wears its own
+glyph and its own ink; then the short title in `INK_WEAK`, cut at the width
+left. A sub-agent's row is the same row, its triangle and name stood in a
+step a level INSIDE the name's column, so the columns after it do not move.
+The state rule stands at the left edge as on any row. While the pointer is
+over it — `🗑` in `INK_FAINT` at the right end under a seat of its own
+(bl-e837), lit with the wash like every door; the row keeps its wash while
+the pointer is on the trashcan or the triangle. Collapsed, the `!` slot and
+the name alone. Over the rows, a `PINNED` heading in the brand at `SMALL`
+only while a chat is kept, and the age separators. **The deletion's confirmation**
 (`bar::confirm`): the overlay's box in the error accent, on the prompt — its name
 on the first line with *Enter deletes · Esc keeps* at the line's other end in
 `INK_WEAK` at `SMALL`, the conversation's name in `INK`, then `keep` in
@@ -279,7 +292,7 @@ lines and never taller.
 `RADIUS` corners over the transcript, `S` under the top of the pane and `L`
 in from each side, padded `S`. **Its head** (bl-751f): its name on the first
 line in `INK` at `HEADING` — **the name is the word that opens it**, so
-`/attention`, the bar's `attention` row and the pane's title are one word —
+`/attention` and the pane's title are one word —
 with what it is open on beside it in `INK_WEAK` and the way out at the
 line's other end — *ESC* in `INK_WEAK` at `SMALL` inside a `HAIRLINE` seat,
 and a click on it is the key (bl-a4bd); under the name, the menu's own
@@ -292,8 +305,7 @@ sentence in `INK_WEAK` from a fixed column (`slash::COLUMN`), and on the
 first row of each subject (*this conversation*, *this workspace*,
 *everywhere*) the subject at the right end in `INK_FAINT` at `SMALL` where
 the row has the room (bl-751f) — and the chosen one wears `RAISED`. The
-help pane lays the same words and the keys in the same two columns. The
-bar's page rows lead with `attention`, the one a count lights.
+help pane lays the same words and the keys in the same two columns.
 
 **The item — the one shape a pane's body is laid in** (bl-fba7;
 `theme::paint::item`, `laid`). What a thing is called in `INK`; what it is, a

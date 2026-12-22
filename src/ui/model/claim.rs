@@ -78,6 +78,8 @@ impl Model {
             // Nothing has run yet, so nothing has failed: this row is the
             // window's own word for a send the server has not confirmed.
             failure: None,
+            driven: false,
+            ball: None,
         })
     }
 

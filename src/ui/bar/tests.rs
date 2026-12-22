@@ -3,13 +3,15 @@
 
 use super::{DESK, EMPTY, LINGER, NOTHING_AIMED, open_width};
 use crate::paint_probe::{Seen, frame::Window, seen_of};
-use crate::test_support::window::{conv, seated};
+use crate::test_support::window::seated;
 use crate::ui::{Model, theme};
 
-/// A row is its whole block.
+/// A row is its whole width.
 mod block;
 /// What bounds the two widths: the defaults, the floor, the ceiling.
 mod bounds;
+/// The chat row's fixed columns, its triangle, and the collapsed row.
+mod columns;
 /// The edge, dragged: which width a drag writes, and the state it keeps.
 mod drag;
 /// The edge's ease between its two widths.
@@ -23,7 +25,7 @@ mod head;
 mod linger;
 /// The trashcan on a row under the pointer, and the confirmation it opens.
 mod trash;
-/// The open bar's pages, filter, kept group and age separators.
+/// The open bar's `new`, filter, kept group and age separators.
 mod verbs;
 
 /// **One frame at `time` on the input clock**, the pointer at `at` (or gone),
@@ -70,8 +72,8 @@ pub(super) fn bar(output: &egui::FullOutput) -> Vec<Seen> {
         .collect()
 }
 
-/// The seated conversation's open row, glyph and name.
-pub(super) const ROW: &str = "✔ port the paint probe";
+/// The seated conversation's row: its name, the one run of words it paints.
+pub(super) const ROW: &str = "port the paint probe";
 
 /// **The width the bar's panel stood at** on the last frame.
 pub(super) fn panel(ctx: &egui::Context) -> f32 {
@@ -99,8 +101,8 @@ pub(super) fn said(output: &egui::FullOutput) -> Vec<String> {
     bar(output).into_iter().map(|run| run.text).collect()
 }
 
-/// **Whether the bar stood open on `output`**: its head says the pin's word
-/// open and the glyph alone shut, from the first frame — the signal that
+/// **Whether the bar stood open on `output`**: its head carries the pin
+/// open and the gear alone shut, from the first frame — the signal that
 /// waits on neither the eased width nor a font's measure of a name, now a
 /// name is elided at whatever width the bar has (bl-773e).
 pub(super) fn opened(output: &egui::FullOutput) -> bool {
@@ -141,60 +143,6 @@ fn the_pointer_opens_it_and_it_lingers_after() {
         !open(&tick(&ctx, &mut model, 6.0, None)),
         "the pointer gone"
     );
-}
-
-/// **An open row**: the glyph in its state's ink, the display in body ink
-/// (the selected one's in the brand), the age at the right end, the preview
-/// beneath in weak ink with the addressable name at its right end — where it
-/// differs from the display, and once at the head where it is the display
-/// (bl-2997) — indented by its depth; and a click selects it.
-#[test]
-fn an_open_row_says_its_state_name_age_and_first_line_and_a_click_selects() {
-    let mut model = seated();
-    model.bar.pinned = true;
-    let mut child = conv("20260830T051300Z-c3d4", "the child");
-    child.depth = 1;
-    child.preview = "first line\nsecond line".to_owned();
-    child.attention = 1;
-    child.name = Some("c3d4".to_owned());
-    model.convs.push(child);
-    model.opened.insert("20260830T051200Z-a1b2".to_owned());
-    let ctx = egui::Context::default();
-    let runs = bar(&tick(&ctx, &mut model, 0.0, None));
-    let find = |text: &str| {
-        runs.iter()
-            .find(|run| run.text == text)
-            .unwrap_or_else(|| panic!("{text:?} in {runs:?}"))
-    };
-    let selected = find(ROW);
-    let quiet = theme::state_ink(&crate::reply::convs::AgentState::Quiescent);
-    assert_eq!(selected.ink, quiet, "the glyph in its state's ink");
-    let asking = find("? the child");
-    assert_eq!(asking.ink, theme::accent(theme::State::Attention));
-    assert!(asking.laid.min.x > selected.laid.min.x, "indented");
-    assert_eq!(find("42s").ink, theme::INK_WEAK);
-    let (first, name) = (find("first line"), find("c3d4"));
-    assert_eq!(first.ink, theme::INK_WEAK);
-    assert_eq!(name.ink, theme::INK_WEAK, "the name in weak ink");
-    assert!(
-        name.laid.min.x > first.laid.max.x,
-        "at the line's right end"
-    );
-    assert!(
-        (name.laid.center().y - first.laid.center().y).abs() < 1.0,
-        "on the preview's line"
-    );
-    assert!(!runs.iter().any(|run| run.text.contains("second line")));
-    let said = |text: &str| runs.iter().filter(|run| run.text.contains(text)).count();
-    assert_eq!(
-        said("port the paint probe"),
-        1,
-        "a display that is the name says it once"
-    );
-    let window = Window::sized(DESK, 900.0);
-    let mut body = |ctx: &egui::Context| crate::ui::render(ctx, &mut model);
-    crate::test_support::window::click(&window, "? the child", &mut body);
-    assert_eq!(model.conversation.as_deref(), Some("20260830T051300Z-c3d4"));
 }
 
 /// **What it says with nothing to list**, open: the workspace answered empty, the
@@ -271,8 +219,16 @@ fn the_rows_and_new_wear_their_tags_and_the_pin_none() {
             .find_map(|node| node.author_id().map(str::to_owned))
     };
     let prefix = crate::ui::act::PREFIX;
-    let row = tag(ROW).expect("the row is tagged");
-    assert!(row.starts_with(&format!("{prefix}{}", crate::verbs::TRANSCRIPT.word)));
+    // The tab over the column wears the same name, so the row is the node
+    // of that name tagged as a row is.
+    let row = format!("{prefix}{}", crate::verbs::TRANSCRIPT.word);
+    assert!(
+        harness
+            .query_all_by_label(ROW)
+            .filter_map(|node| node.author_id().map(str::to_owned))
+            .any(|tag| tag.starts_with(&row)),
+        "the row is tagged"
+    );
     let new = tag(crate::ui::roster::workspace::NEW).expect("+ new is tagged");
     assert!(new.contains(crate::verbs::PREPARE), "{new}");
     let unpin = theme::worded(theme::glyph::PIN, super::UNPIN);

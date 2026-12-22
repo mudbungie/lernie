@@ -15,8 +15,8 @@
 //! window's own pending row wears (`crate::ui::model::claim`).
 //!
 //! **What this build does not carry.** The row also spells the stop cascade's
-//! two gates, the strict child count, a bound ball, an alignment verdict, the
-//! in-flight class and — since REMOTE §9.9 — `last_active_unix`, the absolute
+//! wider gate, the strict child count, an alignment verdict, the in-flight
+//! class and — since REMOTE §9.9 — `last_active_unix`, the absolute
 //! stamp beside the [`ConvRow::age_secs`] distance this pane already paints.
 //! Each belongs to a control or a badge that does not exist here yet; rung 4
 //! of [`super`]'s policy rides them through unread, and each arrives with the
@@ -84,6 +84,15 @@ pub struct ConvRow {
     /// from the other would be holding a second opinion about a reading it did
     /// not take.
     pub failure: Option<String>,
+    /// **Whether this agent itself holds a driver right now** — the wire's
+    /// `stoppable` (REMOTE §9.4). Not [`state`](Self::state), which is the
+    /// badge over the whole subtree: a quiet root with a working child reads
+    /// live and drives nothing. It is what the bar counts a chat's running
+    /// agents by, and a row that does not say reads as not running.
+    pub driven: bool,
+    /// **The ball this conversation was started on**, by id — absent for a
+    /// conversation begun on none. What the bar counts a chat's balls by.
+    pub ball: Option<String>,
 }
 
 /// The badge state of a conversation. **Rung 3**: an unknown word keeps its
@@ -191,6 +200,8 @@ pub(crate) fn row(v: &Value) -> Result<ConvRow, String> {
         depth: fields::count(o, "depth")?,
         tone: Tone::of(&fields::text(o, "tone")?),
         failure: fields::opt_text(o, "failure")?,
+        driven: fields::opt_flag(o, "stoppable")?.unwrap_or(false),
+        ball: fields::nested(o, "ball", |ball| fields::text(ball, "id"))?,
     })
 }
 

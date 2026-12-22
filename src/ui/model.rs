@@ -132,6 +132,7 @@ pub use sent::Sent;
 pub use servers::Servers;
 pub use spine::Forking;
 pub use start::{Phase, Spread, Start};
+pub use subtree::Tally;
 pub use tabs::Tab;
 pub use trail::{Trail, Trailing};
 pub use tuning::{Edit, Tuning};

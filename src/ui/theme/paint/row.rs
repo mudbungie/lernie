@@ -261,7 +261,7 @@ impl Row {
 }
 
 /// How much height one line of a block takes at `style`: the font's own.
-fn tall(ui: &egui::Ui, style: &egui::TextStyle) -> f32 {
+pub(super) fn tall(ui: &egui::Ui, style: &egui::TextStyle) -> f32 {
     let font = style.resolve(ui.style());
     ui.fonts(|fonts| fonts.row_height(&font))
 }
@@ -271,7 +271,7 @@ fn tall(ui: &egui::Ui, style: &egui::TextStyle) -> f32 {
 ///
 /// The first `lead` bytes are the mark and wear the first ink; the rest wear
 /// the second.
-fn elided(
+pub(super) fn elided(
     ui: &egui::Ui,
     said: &str,
     lead: usize,

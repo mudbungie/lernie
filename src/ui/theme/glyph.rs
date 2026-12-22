@@ -58,3 +58,17 @@ pub const PIN: &str = "📌";
 /// **A row's trashcan** (DESIGN §4.44 item 1; bl-e837), at its right end
 /// while the pointer is over it, in faint ink.
 pub const TRASH: &str = "🗑";
+/// **The preferences' door** at the bar's head, collapsed and open.
+pub const GEAR: &str = "⚙";
+/// **A chat's sub-agents, hidden and shown**: the triangle at a bar row's
+/// left end. The body font has no `▸` or `▾`; it has the [`DROP`] family.
+pub const FOLDED: &str = "⏵";
+pub const UNFOLDED: &str = "⏷";
+/// **A chat wants a person** — the one mark for unread, asking, flagged and
+/// failed alike, in the attention accent.
+pub const ALERT: &str = "!";
+/// **What leads a bar row's two counts**, so two numbers side by side are
+/// never two bare numbers: a ball before the balls, a play mark before the
+/// agents running.
+pub const BALLS: &str = "⏺";
+pub const AGENTS: &str = "▶";

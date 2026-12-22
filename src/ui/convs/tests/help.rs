@@ -58,6 +58,8 @@ fn a_failure_clause_stands_between_the_state_and_the_click() {
         state: AgentState::Stopped,
         uncertain: true,
         failure: Some("no credential for provider row \"work\"".to_owned()),
+        driven: false,
+        ball: None,
         ..conv("id", "a refusing conversation")
     };
     assert_eq!(
@@ -65,5 +67,26 @@ fn a_failure_clause_stands_between_the_state_and_the_click() {
         format!(
             "stopped, as far as anyone has looked · no credential for provider row \"work\"{CLICK}"
         )
+    );
+}
+
+/// **The bar's two columns of words**: the name the agent answers to and
+/// the title where the display says more; a display that is the name has no
+/// title, and a row with no name it answers to is called by its display.
+#[test]
+fn a_row_is_named_and_titled_apart_only_where_the_two_differ() {
+    let mut row = crate::test_support::window::conv("x", "talking about sports");
+    row.name = Some("TidyHeron".to_owned());
+    let named = |row: &ConvRow| crate::ui::convs::named(row);
+    assert_eq!(
+        named(&row),
+        ("TidyHeron".to_owned(), "talking about sports".to_owned())
+    );
+    row.name = Some(row.display.clone());
+    assert_eq!(named(&row).1, "");
+    row.name = None;
+    assert_eq!(
+        named(&row),
+        ("talking about sports".to_owned(), String::new())
     );
 }

@@ -18,6 +18,8 @@ fn row(display: &str, depth: u64, members: u64) -> ConvRow {
         depth,
         tone: Tone::Plain,
         failure: None,
+        driven: false,
+        ball: None,
     }
 }
 

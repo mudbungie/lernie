@@ -5,11 +5,30 @@
 use super::World;
 use crate::test_support::window::seated;
 
-/// **The bar pinned open** over a seated window: its rows in full, the pin
-/// saying `unpin`, `+ new` at its head and the workspace at its foot.
+/// **The bar pinned open** over a seated window: the gear and the pin at
+/// its head, `+ new`, the filter, and the chats in their columns — the
+/// seated one, quiet; one with a title, a ball, and its sub-agents shown,
+/// one running and one failed; and one asking.
 pub(super) fn opened() -> World {
+    use crate::test_support::window::conv;
     let mut model = seated();
     model.bar.pinned = true;
+    let mut chat = conv("20260830T051300Z-c3d4", "talking about sports");
+    chat.name = Some("TidyHeron".to_owned());
+    chat.members = 3;
+    chat.ball = Some("bl-0001".to_owned());
+    model.opened.insert(chat.root_id.clone());
+    let mut running = conv("20260830T051400Z-e5f6", "score the fixtures");
+    running.name = Some("BriskOtter".to_owned());
+    running.depth = 1;
+    running.driven = true;
+    running.ball = Some("bl-0002".to_owned());
+    let mut failed = conv("20260830T051500Z-a7b8", "CalmWren");
+    failed.depth = 1;
+    failed.failure = Some("no credential".to_owned());
+    let mut asking = conv("20260830T051600Z-c9d0", "QuietMoth");
+    asking.attention = 1;
+    model.convs.extend([chat, running, failed, asking]);
     World { name: "bar", model }
 }
 

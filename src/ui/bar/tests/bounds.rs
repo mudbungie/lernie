@@ -30,12 +30,12 @@ fn the_widths_are_three_tenths_of_the_desk_and_a_glyph_column() {
         near(open_width(sizes[0].1), 160.0),
         "two fifths of the phone"
     );
-    let head = format!("{} p", theme::glyph::AT_REST);
+    let head = "p";
     let collapsed = |model: &mut crate::ui::Model| {
         let ctx = egui::Context::default();
         bar(&tick(&ctx, model, 0.0, None))
             .into_iter()
-            .find(|run| run.text.starts_with(&head))
+            .find(|run| run.text.starts_with(head))
             .expect("the collapsed row")
     };
     let row = collapsed(&mut seated());

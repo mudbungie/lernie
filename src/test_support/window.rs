@@ -62,6 +62,8 @@ pub(crate) fn conv(id: &str, display: &str) -> ConvRow {
         depth: 0,
         tone: Tone::Plain,
         failure: None,
+        driven: false,
+        ball: None,
     }
 }
 

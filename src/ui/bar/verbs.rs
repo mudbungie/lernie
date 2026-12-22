@@ -1,19 +1,18 @@
-//! **The open bar's verb rows and its filter** (DESIGN §4.48 item 5): the
-//! baseline's pages under *New session*, and its *Search sessions* — read
-//! here off what the seat already has rather than authored a second time.
+//! **`new` and the filter** (DESIGN §4.48 items 5 and 9): the two things
+//! that stand between the bar's head and its chats.
 //!
-//! **`+ new` leads**, the head's door re-laid as a row with its chord as the
-//! row's aside; then **every page of the completion menu**
-//! (`crate::ui::slash::Row::page`), each a door firing its `/word` through
-//! the menu's own door (`crate::ui::slash::fire`), wearing the word's tags
-//! and its summary as its help. A page added to the menu is a row here with
-//! no second edit, and a word is a word: no row gains a chord for being one.
+//! **`new` is the first row under the head**, `+` alone collapsed and `+ new`
+//! with its chord at the row's right end open.
 //!
-//! **The filter narrows the bar's rows on this seat**, by their own words —
-//! `display`, `name` and the preview — with the menu's matcher
+//! **The filter narrows the bar's chats on this seat**, by their own words —
+//! the agent's name, the title and the preview — with the menu's matcher
 //! (`crate::ui::slash::narrows`). It is not `/find`, which asks every server
 //! to search content and answers in its own pane, so its hint says *filter*
 //! and its help says so. Esc in it clears it.
+//!
+//! **The pages that stood here are gone** (bl-3976): a list of slash words
+//! under `new` was a second menu, and what each opened is reached from the
+//! preferences at the head. The words themselves still open their panes.
 
 use crate::ui::keys::{self, Act};
 use crate::ui::{Model, slash, theme};
@@ -21,13 +20,9 @@ use crate::ui::{Model, slash, theme};
 /// The filter's hint.
 pub const FILTER: &str = "filter";
 /// What the filter does, and what it is not.
-pub const FILTER_HELP: &str = "narrows this bar's conversations by their words, here on this seat — /find searches the servers";
+pub const FILTER_HELP: &str = "narrows this list by an agent's name or a title, here on this seat — /find searches the servers";
 /// The `+ new` row's word, after [`super::PLUS`].
 pub const NEW: &str = "new";
-/// The glyph a page's row leads with: the menu's own lead, since the row
-/// fires the menu's word.
-pub const PAGE_MARK: &str = "/";
-
 /// **`+ new`, the first row under the head** while a workspace is aimed and
 /// the box can take the caret: `+ new` with its chord at the right end open,
 /// `+` alone collapsed — one seat under one id in both, so a pointer that
@@ -81,31 +76,8 @@ fn row(
     .paint(ui)
 }
 
-/// **Paint the pages' rows and the filter**, and fire what was clicked.
-pub(super) fn render(ui: &mut egui::Ui, model: &mut Model) {
-    let asking = crate::ui::status::waiting::waiting(model);
-    let mut fired = None;
-    // **The page that calls for you leads** (bl-751f): `attention` is the
-    // one a count lights, so it stands first and the rest keep the menu's
-    // order beneath it.
-    let mut pages: Vec<_> = slash::rows(model)
-        .into_iter()
-        .filter(|page| page.page)
-        .collect();
-    pages.sort_by_key(|page| page.word != crate::ui::queue::WORD);
-    for page in pages {
-        let count = (page.word == crate::ui::queue::WORD && asking > 0)
-            .then(|| (asking.to_string(), Some(theme::State::Attention)));
-        let help = keys::cited_word(page.summary, page.word);
-        let seat = row(ui, PAGE_MARK, page.word, count, help);
-        crate::ui::act::tag(&seat, page.ops);
-        if seat.clicked() {
-            fired = Some(page.word);
-        }
-    }
-    if let Some(word) = fired {
-        slash::fire(model, word, "");
-    }
+/// **Paint the filter**: the chats' own box, under `new` and over the list.
+pub(super) fn filter(ui: &mut egui::Ui, model: &mut Model) {
     ui.add_space(theme::space::XS);
     let id = egui::Id::new(keys::FILTER_ID);
     let field = theme::paint::field(ui, id, &mut model.bar.sift, FILTER, FILTER_HELP);

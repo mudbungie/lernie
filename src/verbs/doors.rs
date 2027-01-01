@@ -240,7 +240,7 @@ pub const REGISTER: Door = Door {
     detail: "Claims the offer an operator minted for this box. The URL is the \
              whole of what was handed over — \
              `https://<host>/yog/register/<code>`, by eye, by paste or off a \
-             QR symbol — and it works once. This box makes its own P-256 key, \
+             QR symbol — and it works once. This box makes its own ML-DSA-87 key, \
              sends only the public half over HTTPS (verified against the \
              public web's certificate roots), and files what comes back with \
              its private key as an entry under <data root>/wire/workspaces/, \

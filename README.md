@@ -229,7 +229,7 @@ lernie register https://<host>/yog/register/<code>
 ```
 
 or the same act in the window, under *Settings › Servers › register*. lernie
-makes its own P-256 key, sends only the public half over HTTPS, and files what
+makes its own ML-DSA-87 key, sends only the public half over HTTPS, and files what
 comes back — with the private key — as `wire/workspaces/<workspace>/`. It
 prints a six-character confirmation word; the operator approves the offer whose
 row shows that word (`lernie offers <workspace>`, then `lernie approve

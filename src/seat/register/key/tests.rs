@@ -74,17 +74,23 @@ fn base64_pads_as_the_standard_does() {
     }
 }
 
-/// **A made key is a P-256 pair in the two encodings the entry and the claim
-/// need**: 91 bytes of `SubjectPublicKeyInfo`, and a PKCS#8 private key that
+/// **A made key is an ML-DSA-87 pair in the two encodings the entry and the claim
+/// need**: 2614 bytes of `SubjectPublicKeyInfo`, and a PKCS#8 private key that
 /// rustls reads back out of its PEM. Two makes are two keys.
 #[test]
-fn a_made_key_is_p256_and_reads_back_as_the_entrys_private_key() {
+fn a_made_key_is_ml_dsa_87_and_reads_back_as_the_entrys_private_key() {
     let made = make().expect("a key");
-    assert_eq!(made.spki.len(), 91);
-    assert_eq!(made.spki.get(26), Some(&0x04), "an uncompressed point");
+    assert_eq!(made.spki.len(), 2614);
     let text = pem("PRIVATE KEY", &made.pkcs8);
     let read = PrivateKeyDer::from_pem_slice(text.as_bytes()).expect("PKCS#8 PEM");
     assert_eq!(read.secret_der(), made.pkcs8.as_slice());
+    let signer = rustls::crypto::aws_lc_rs::sign::any_supported_type(&read).expect("a key");
+    assert!(
+        signer
+            .choose_scheme(&[rustls::SignatureScheme::ML_DSA_87])
+            .is_some(),
+        "it signs a handshake as ML-DSA-87"
+    );
     let public = pem("PUBLIC KEY", &made.spki);
     assert!(SubjectPublicKeyInfoDer::from_pem_slice(public.as_bytes()).is_ok());
     assert_ne!(make().expect("another").spki, made.spki);

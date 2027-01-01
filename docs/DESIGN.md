@@ -240,9 +240,11 @@ of X25519. A server that has the hybrid group agrees it; a server that has
 only X25519 agrees X25519, in the same flight, so the seat and the server
 upgrade in either order. The provider was `ring` until that ruling and
 `aws-lc-sys` was banned for building C; `ring` has no post-quantum group in
-any version, so the ban was lifted and the C toolchain is the price. **This
-covers the key exchange only**: the certificates and their signatures are
-still classical, because no post-quantum signature exists in this stack yet.
+any version, so the ban was lifted and the C toolchain is the price. **The
+certificates are post-quantum too** (operator ruling 2026-12-31): the wire is
+minted in ML-DSA-87, by the rollout in yog's REMOTE §15.5, and the same provider
+verifies and signs with it. A server still on ECDSA P-256 is reached until that
+rollout's last step.
 
 **The server's name comes off the address and from nowhere else** (§8): an IP
 literal is an IP identity, anything else a DNS name. There is no server-name
@@ -7225,9 +7227,9 @@ happens:
    bracketed), an optional port, the fixed path and a code of letters and
    digits. Anything else refuses before a socket opens — a claim is single-use
    and a guess at what was meant could spend it.
-2. **This box makes a P-256 key pair** with `ring` (`register/key.rs`): the
-   private half as PKCS#8, the public half as a 91-byte DER
-   `SubjectPublicKeyInfo`.
+2. **This box makes an ML-DSA-87 key pair** (`register/key.rs`): the private
+   half is 32 random bytes from `ring`, as PKCS#8; the public half, which
+   rustls derives from it, is a 2614-byte DER `SubjectPublicKeyInfo`.
 3. **The public half is POSTed** as PEM in `{"public_key": …}`
    (`register/https.rs`). No HTTP library is linked: it is one HTTP/1.1
    request hand-written over `rustls`, with a `Content-Length` and
@@ -7600,7 +7602,7 @@ item 1's foot and item 3, and §4.48 item 4's pills.
 | `src/seat/model.rs` | the role assignment, against the list the same seat can already fetch (§4.10, bl-1e5a): the read that goes ahead of the write, the warning a listing nobody offers earns, and every way a silent read costs the assignment nothing. | ~95 |
 | `src/seat/register.rs` | **registering this box** (§4.50): the claim in the order it happens — URL read, key made, public half POSTed, answer filed, word computed, the wire dialled once — and the one text both doors say. | ~150 |
 | `src/seat/register/url.rs` | the registration URL read as host, port and code, strictly; the `Host` header's spelling of it. | ~95 |
-| `src/seat/register/key.rs` | the P-256 pair this box makes, its DER and PEM (the crate's one base64 encoder), and the confirmation word, pinned to yog's vector. | ~120 |
+| `src/seat/register/key.rs` | the ML-DSA-87 pair this box makes, its DER and PEM (the crate's one base64 encoder), and the confirmation word, pinned to yog's vector. | ~120 |
 | `src/seat/register/https.rs` | the one HTTPS request: a hand-written HTTP/1.1 POST over `rustls`, bounded in time and size, against roots the caller passes; and the public web's roots. | ~135 |
 | `src/seat/register/entry.rs` | the door's answer read as its six fields, the workspace name refused unless it is one path component, and the entry filed `0600` and never over one that exists. | ~125 |
 | `src/ui/register.rs` | *Settings › Servers › register* (§4.50): the URL field, the button, and the outcome. Fires nothing on the wire itself. | ~75 |

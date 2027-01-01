@@ -6,7 +6,7 @@
 //!
 //! 1. The URL is read ([`url`]); anything that is not a registration URL
 //!    refuses before a socket opens.
-//! 2. This box makes a P-256 key pair ([`key`]). The private half is never
+//! 2. This box makes an ML-DSA-87 key pair ([`key`]). The private half is never
 //!    sent anywhere.
 //! 3. The public half is POSTed to the URL over HTTPS, verified against the
 //!    roots the caller passes ([`https`]). Anything but `200` is *this offer

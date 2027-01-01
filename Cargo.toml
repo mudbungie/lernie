@@ -137,7 +137,7 @@ publish = true
 #     error-plumbing layer that would justify one.
 #   ring — named directly, first for the rendezvous (yog's docs/REMOTE.md
 #     §13.2), which is retired (§15.4), and now for the one key this box makes
-#     when it registers itself (§15.1 step 2): a P-256 pair and the SHA-256
+#     when it registers itself (§15.1 step 2): an ML-DSA-87 pair and the SHA-256
 #     under the confirmation word. It arrived as the provider rustls then
 #     linked, so naming it added no crate; since 2026-12-03 (bl-e800) rustls
 #     links `aws-lc-rs` instead and this is `ring`'s one use. Moving the key

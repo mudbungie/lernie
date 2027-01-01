@@ -24,7 +24,8 @@
 //! second flight — the seat and the server upgrade in either order. It was
 //! `ring` until that ruling; `ring` has no post-quantum group in any version,
 //! which is the whole reason the C build `aws-lc-sys` brings is now accepted.
-//! The certificates and their signatures are untouched and still classical.
+//! The certificates are ML-DSA-87 (yog REMOTE §15.5), which the same provider
+//! verifies and signs with; a server still on P-256 is reached the same way.
 
 use std::path::Path;
 use std::sync::Arc;

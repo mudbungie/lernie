@@ -2,6 +2,7 @@
 title = "registration makes an ML-DSA-87 key, and the client completes mTLS on an ML-DSA-87 trust root"
 created = 1798781420
 updated = 1798781420
+claimant = "Snobby"
 priority = 2
 root_commit = "3efc0d263898c425a0ff2bb042938233e838f436"
 tags = ["security"]
